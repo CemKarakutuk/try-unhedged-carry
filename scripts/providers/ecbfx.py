@@ -15,7 +15,7 @@ import pandas as pd
 
 from . import http
 
-CURRENCIES = ["BRL", "MXN", "ZAR", "HUF", "IDR", "INR", "USD", "GBP", "JPY"]
+CURRENCIES = ["TRY", "BRL", "MXN", "ZAR", "HUF", "IDR", "INR", "USD", "GBP", "JPY"]
 BASE = "https://data-api.ecb.europa.eu/service/data/EXR/D.{c}.EUR.SP00.A"
 DOCS = "https://data.ecb.europa.eu/data/datasets/EXR"
 

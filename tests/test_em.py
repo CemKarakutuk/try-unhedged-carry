@@ -195,23 +195,31 @@ def test_out_of_range_values_rejected(em_sandbox, monkeypatch):
 
 
 # ── update_em: conventions ───────────────────────────────────────────────
-def test_day_count_normalisation():
+def test_accrual_index_conventions():
     import update_em as U
-    r = pd.Series([13.65, 5.0, 5.0])
-    assert math.isclose(U.to_cc(r, 252).iloc[0], 100 * math.log(1.1365))
-    assert math.isclose(U.to_cc(r, 360).iloc[1], 100 * 365 * math.log(1 + 0.05 / 360))
-    assert math.isclose(U.to_cc(r, 365).iloc[2], 100 * 365 * math.log(1 + 0.05 / 365))
-    assert U.to_cc(r, 360).iloc[1] > U.to_cc(r, 365).iloc[2]                 # same quote, ACT/360 earns more
+    days = pd.DatetimeIndex(["2026-01-05", "2026-01-06", "2026-01-09", "2026-01-12", "2026-01-30"])
+    fix = pd.Series([3.6, 3.6, 3.6], index=pd.DatetimeIndex(["2026-01-05", "2026-01-06", "2026-01-09"]))
+    i360 = U.index_at(fix, 360, days)
+    assert math.isclose(i360.iloc[1] / i360.iloc[0], 1 + 0.036 / 360)                 # one night
+    assert math.isclose(i360.iloc[3] / i360.iloc[2], 1 + 0.036 * 3 / 360)             # weekend: 3 calendar days
+    assert np.isnan(i360.iloc[4])                                                    # > 10 days past last fixing
+    sel = pd.Series([15.0, 15.0], index=pd.DatetimeIndex(["2026-01-09", "2026-01-12"]))
+    i252 = U.index_at(sel, 252, pd.DatetimeIndex(["2026-01-09", "2026-01-12", "2026-01-13"]))
+    assert math.isclose(i252.iloc[1] / i252.iloc[0], 1.15 ** (1 / 252))              # weekend = one business day
+    assert math.isclose(i252.iloc[2] / i252.iloc[0], 1.15 ** (2 / 252))
 
 
-def test_forward_fill_own_calendar_with_limit():
+def test_policy_fallback_only_fills_gaps():
     import update_em as U
-    grid = pd.date_range("2026-01-01", "2026-01-20")
-    s = pd.Series([1.0, 2.0], index=pd.DatetimeIndex(["2026-01-02", "2026-01-15"]))
-    g = U.on_grid(s, grid, limit=10)
-    assert g["2026-01-01"] != g["2026-01-01"]                     # nothing before the first fixing
-    assert g["2026-01-12"] == 1.0 and np.isnan(g["2026-01-13"])    # carried at most 10 days
-    assert g["2026-01-15"] == 2.0 and np.isnan(g["2026-01-16"])    # never past the last observation
+    m = pd.Series(5.0, index=pd.bdate_range("2026-01-01", "2026-01-31").delete(slice(5, 20)))   # 3-week gap
+    pol = pd.Series(4.0, index=pd.date_range("2025-12-01", "2026-01-31"))
+    fix, flag = U.with_policy_fallback(m, pol, 360)
+    gap = flag[flag].index
+    assert len(gap) and gap.min() > pd.Timestamp("2026-01-17") and gap.max() < pd.Timestamp("2026-01-29")
+    assert (fix[flag] == 4.0).all() and (fix[~flag] == 5.0).all()
+    assert not flag[fix.index < m.index[0]].any()                                    # nothing before the market series
+    only_pol, f2 = U.with_policy_fallback(pd.Series(dtype="float64", index=pd.DatetimeIndex([])), pol, 360)
+    assert f2.all() and len(only_pol) == len(pol[pol.index >= U.START])
 
 
 def test_trm_moved_to_trade_date():
@@ -227,22 +235,41 @@ def test_trm_moved_to_trade_date():
 def test_build_on_repository_data(em_sandbox):
     import update_em as U
     assert U.main() == 0
-    js = json.loads((em_sandbox / "em_spreads.json").read_text())
+    js = json.loads((em_sandbox / "em_carry.json").read_text())
     n = len(js["dates"])
-    assert js["dates"][0] == "2019-01-01" and n > 2800
-    for c, v in js["em"].items():
-        assert len(v["cc"]) == n and len(v["src"]) == n and len(v["native"]) == n
-    for c, v in js["funding"].items():
-        assert len(v["cc"]) == n
-    for c, v in js["fxEur"].items():
-        assert len(v) == n
-    i = js["dates"].index("2025-06-30")
-    brl, usd = js["em"]["BRL"], js["funding"]["USD"]
-    assert brl["src"][i] == "m" and math.isclose(brl["cc"][i], round(100 * math.log1p(brl["native"][i] / 100), 4), abs_tol=1e-4)
-    assert js["em"]["ZAR"]["splice"]["before_en"] == "SABOR"
-    inr = js["em"]["INR"]
-    assert inr["rate"].startswith("WACR") and inr["first"] <= "2019-01-02"
-    assert inr["src"][js["dates"].index("2025-06-30")] == "m"
+    assert js["dates"][0] == "2019-01-02" and n > 1900
+    assert set(js["cur"]) == {"TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR"}
+    for grp in ("cur", "funding"):
+        for c, v in js[grp].items():
+            assert len(v["idx"]) == n and len(v["fx"]) == n
+    assert js["cur"]["ZAR"]["splice"]["before_en"] == "SABOR"
+    assert js["cur"]["INR"]["rate"] == "WACR" and js["cur"]["INR"]["pol"].count("1") == 0
+
+
+def test_try_carry_matches_main_study(em_sandbox):
+    """TRY computed with ECB mid rates must track the main study (CBRT mid rates)."""
+    import update_em as U
+    U.main()
+    em = json.loads((em_sandbox / "em_carry.json").read_text())
+    main = json.loads((em_sandbox / "dataset.json").read_text())
+
+    def returns(dates, ic, ifd, s, n=365):
+        d = pd.to_datetime(dates)
+        out = {}
+        for i in range(len(d)):
+            j = d.searchsorted(d[i] + pd.Timedelta(days=n))
+            if j >= len(d) or None in (ic[i], ic[j], ifd[i], ifd[j], s[i], s[j]):
+                continue
+            out[d[i]] = s[i] / s[j] * ic[j] / ic[i] - ifd[j] / ifd[i]
+        return pd.Series(out)
+    c, f = em["cur"]["TRY"], em["funding"]["USD"]
+    ours = returns(em["dates"], c["idx"], f["idx"], [a / b for a, b in zip(c["fx"], f["fx"])])
+    m = main["cur"]["USD"]
+    theirs = returns(main["dates"], main["tl"]["idx"], m["idx"], [(a + b) / 2 for a, b in zip(m["buy"], m["sell"])])
+    j = pd.concat([ours, theirs], axis=1, join="inner").dropna()
+    diff = (j.iloc[:, 0] - j.iloc[:, 1]) * 100
+    assert len(j) > 1500 and j.corr().iloc[0, 1] > 0.999
+    assert abs(diff.mean()) < 0.1 and diff.abs().quantile(0.9) < 1.0                # pp
 
 
 def release(day, rate, vol="11,189.62"):

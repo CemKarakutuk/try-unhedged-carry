@@ -107,14 +107,23 @@ passes and a human has reviewed the diagnostics printed in the workflow log; the
 Monthly inputs are used only from the first day of the second month after the reference
 month (no look-ahead) and held constant, never interpolated.
 
-## Emerging-market overnight spreads (`em.html`)
+## TRY vs emerging-market carry (`em.html`)
 
-Daily since 1 January 2019: overnight rate of BRL, MXN, ZAR, COP, HUF, IDR and INR minus
-SOFR, €STR, SONIA or TONA. Both legs are first converted to one basis (continuously
-compounded, 365-day year): `c = 365·ln(1 + r/(100·B))` for a simple ACT/B rate,
-`c = ln(1 + r/100)` for the Selic (252 business days). Each rate is carried over its own
-market's holidays (max. 10 days, never past its last observation); missing days fall back
-to the BIS policy rate and are flagged.
+The position of the main study, built for TRY and seven other currencies (BRL, MXN, ZAR,
+COP, HUF, IDR, INR) with the same funding legs: borrow overnight in USD/EUR/GBP/JPY,
+convert, earn the target currency's overnight rate, convert back after n days.
+`R = S(t0)/S(t1) · I_C(t1)/I_C(t0) − I_F(t1)/I_F(t0)`, S = target currency per unit of
+funding currency. The page shows the n-day return for every opening day, or TRY's return
+minus each other currency's, with the date-axis-only zoom of the main chart.
+
+Each accrual index accrues on its own market's fixing dates in its own convention (Selic:
+`(1+r)^(1/252)` per business day; others simple ACT/B, as `update_data.accrual_index`), at
+most 10 days past the last fixing. FX: ECB reference rates for every currency, TRY
+included, so all legs use one fixing (14:10 CET); valuation days are ECB fixing days; COP
+via the BanRep TRM moved to the day it was set. TRY here therefore uses ECB mid rates
+instead of the CBRT buy/sell rates of the main study; a test checks that the 365-day TRY
+returns of both stay within 0.1 pp on average (correlation > 0.999). Days without a market
+rate use the BIS policy rate and are drawn dashed.
 
 | Ccy | Rate | Source (one fetcher each, `scripts/providers/`) | Convention | Kind |
 | --- | --- | --- | --- | --- |
@@ -126,11 +135,12 @@ to the BIS policy rate and are flagged.
 | IDR | INDONIA | Bank Indonesia page form (`bi.py`) | ACT/360 (checked against the INDONIA Index) | scraping |
 | INR | WACR (call money) | RBI daily "Money Market Operations" releases (`rbi.py`) | ACT/365 | scraping |
 | – | policy rates | BIS WS_CBPOL (`bis.py`) | – | backup / check |
-| FX | EUR crosses | ECB EXR (`ecbfx.py`); COP: BanRep TRM, fallback Frankfurter BANREP | – | API |
+| FX | EUR crosses incl. TRY | ECB EXR (`ecbfx.py`); COP: BanRep TRM, fallback Frankfurter BANREP | – | API |
 
-Raw observations: `data/raw/{brl,mxn,zar,cop,huf,idr,fx_ecb,cop_trm,bis_cbpol}.csv`
+Raw observations: `data/raw/{brl,mxn,zar,cop,huf,idr,inr,fx_ecb,cop_trm,bis_cbpol}.csv`
 (incremental, merged cell by cell, a failing source keeps its last valid file; status in
-`data/em_status.json`). Output: `data/em_spreads.json`, `data/em_spreads.csv`.
+`data/em_status.json`). TLREF and funding rates come from `data/store/`. Output:
+`data/em_carry.json`, `data/em_carry.csv` (accrual indices and FX per EUR on valuation days).
 Workflow `.github/workflows/em-guncelle.yml`: Saturdays 20:30 Türkiye time.
 Secret: `BANXICO_TOKEN` (free token from Banxico SIE API).
 

@@ -212,7 +212,16 @@ input[type=number].days { width: 110px; }
 .st-stale { color: #b26a00; }
 .st-unavailable, .st-validation_failed { color: #c62828; }
 
-/* Ana grafik: dönem / yıllıklandırılmış seçimi (sol üst) */
-.chart-box { position: relative; }
-.chart-mode { position: absolute; top: 8px; left: 12px; z-index: 5; background: var(--panel); }
-.seg-sm button { padding: 4px 10px; font-size: .82rem; }
+/* ── EM karşılaştırma sayfasına geçiş ─────────────────────────────────── */
+.cta {
+  display: inline-grid; grid-template-columns: auto auto; column-gap: 14px; align-items: center;
+  margin: 10px 0 2px; padding: 9px 16px; max-width: 100%;
+  border: 1px solid var(--accent); border-radius: 8px; background: #f4f8fc;
+  color: var(--accent-dark); text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.cta-main { font-weight: 600; font-size: .98rem; }
+.cta-sub { grid-column: 1; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+.cta-arrow { grid-column: 2; grid-row: 1 / span 2; font-size: 1.3rem; color: var(--accent); }
+.cta:hover { background: var(--accent); color: #fff; }
+.cta:hover .cta-sub, .cta:hover .cta-arrow { color: #fff; }
