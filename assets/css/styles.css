@@ -212,6 +212,11 @@ input[type=number].days { width: 110px; }
 .st-stale { color: #b26a00; }
 .st-unavailable, .st-validation_failed { color: #c62828; }
 
+/* Ana grafik: dönem / yıllıklandırılmış seçimi (sol üst) */
+.chart-box { position: relative; }
+.chart-mode { position: absolute; top: 8px; left: 12px; z-index: 5; background: var(--panel); }
+.seg-sm button { padding: 4px 10px; font-size: .82rem; }
+
 /* ── EM karşılaştırma sayfasına geçiş ─────────────────────────────────── */
 .cta {
   display: inline-grid; grid-template-columns: auto auto; column-gap: 14px; align-items: center;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=7">
+<link rel="stylesheet" href="assets/css/styles.css?v=8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
@@ -21,9 +21,6 @@
   .swatch.dash { background: none !important; border-top: 2px dashed currentColor; height: 0; }
   #statTable td:first-child { white-space: nowrap; }
   #statTable .note { color: var(--muted); font-size: .8rem; }
-  .chart-wrap { position: relative; }
-  .chart-corner { position: absolute; top: 10px; left: 12px; z-index: 5; background: var(--panel); }
-  .chart-corner button { padding: 4px 10px; font-size: .8rem; }
   .status-ok { color: var(--gain); } .status-bad { color: var(--loss); }
 </style>
 </head>
@@ -75,8 +72,8 @@
 
   <section class="block" id="bulgu">
     <h2><span class="num">1</span><span id="chartTitle">Carry trade getirisi</span></h2>
-    <div class="chart-wrap">
-      <div class="seg chart-corner" role="radiogroup" aria-label="Getiri ölçüsü" id="annSeg">
+    <div class="chart-box">
+      <div class="seg seg-sm chart-mode" role="radiogroup" aria-label="Getiri ölçüsü" id="annSeg">
         <button type="button" role="radio" data-c="per" aria-checked="true"><span data-lang="tr">Dönem getirisi</span><span data-lang="en">Period return</span></button>
         <button type="button" role="radio" data-c="ann" aria-checked="false"><span data-lang="tr">Yıllıklandırılmış</span><span data-lang="en">Annualised</span></button>
       </div>
