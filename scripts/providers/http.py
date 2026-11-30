@@ -13,7 +13,9 @@ from __future__ import annotations
 import gzip
 import os
 import random
+import ssl
 import time
+import urllib.parse
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -58,9 +60,32 @@ class Response:
         return self.body.decode("utf-8-sig", errors="replace")
 
 
+# Hosts whose servers omit an intermediate certificate from the TLS handshake.
+# Browsers fetch it themselves; OpenSSL/Python do not. The intermediate (public,
+# from the CA's own repository, chain checked against the system root) is added
+# to the trust store for that host only; verification itself stays strict.
+CERTS = os.path.join(os.path.dirname(__file__), "certs")
+EXTRA_INTERMEDIATES = {
+    "suameca.banrep.gov.co": "geotrust_ev_rsa_ca_g2.pem",   # GeoTrust EV RSA CA G2 -> DigiCert Global Root G2
+}
+_contexts: dict[str, ssl.SSLContext] = {}
+
+
+def ssl_context(url: str) -> ssl.SSLContext | None:
+    host = urllib.parse.urlsplit(url).hostname or ""
+    pem = EXTRA_INTERMEDIATES.get(host)
+    if pem is None:
+        return None
+    if host not in _contexts:
+        ctx = ssl.create_default_context()
+        ctx.load_verify_locations(cafile=os.path.join(CERTS, pem))
+        _contexts[host] = ctx
+    return _contexts[host]
+
+
 # Tests replace this with a fake to simulate failures without network access.
 def _default_opener(req: urllib.request.Request, timeout: float):
-    return urllib.request.urlopen(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout, context=ssl_context(req.full_url))
 
 
 opener = _default_opener
@@ -68,7 +93,8 @@ sleeper = time.sleep
 
 
 def get(url: str, headers: dict | None = None, *, timeout: float | None = None,
-        retries: int | None = None, label: str = "") -> Response:
+        retries: int | None = None, label: str = "", data: bytes | None = None) -> Response:
+    """GET (or POST when `data` is given, e.g. an ASP.NET form postback)."""
     timeout = DEFAULT_TIMEOUT if timeout is None else timeout
     retries = DEFAULT_RETRIES if retries is None else retries
     hdrs = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
@@ -77,7 +103,7 @@ def get(url: str, headers: dict | None = None, *, timeout: float | None = None,
     for attempt in range(retries + 1):
         wait = None
         try:
-            req = urllib.request.Request(url, headers=hdrs, method="GET")
+            req = urllib.request.Request(url, data=data, headers=hdrs, method="POST" if data is not None else "GET")
             with opener(req, timeout) as r:
                 body = r.read()
                 if (r.headers.get("Content-Encoding") or "").lower() == "gzip":

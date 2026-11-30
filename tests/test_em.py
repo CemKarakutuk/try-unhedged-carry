@@ -1,0 +1,309 @@
+"""EM overnight-rate providers, store safety and spread build (all offline)."""
+import json
+import math
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from providers import banrep, banxico, bcb, bi, bis, ecbfx, http, mnb, sarb
+
+
+# ── Providers: parsing ────────────────────────────────────────────────────
+def test_bcb_parse_and_chunks():
+    df = bcb.parse('[{"data":"26/11/2026","valor":"13.65"},{"data":"27/11/2026","valor":"13.65"}]')
+    assert list(df.index.strftime("%Y-%m-%d")) == ["2026-11-26", "2026-11-27"] and df["rate"].iloc[-1] == 13.65
+    parts = list(bcb.chunks(pd.Timestamp("2019-01-01"), pd.Timestamp("2026-11-30")))
+    assert parts[0][0] == pd.Timestamp("2019-01-01") and parts[-1][1] == pd.Timestamp("2026-11-30")
+    assert all((b - a).days < 3653 for a, b in parts)                     # SGS: at most 10 years per request
+    assert all(parts[i + 1][0] - parts[i][1] == pd.Timedelta(days=1) for i in range(len(parts) - 1))
+    with pytest.raises(http.ProviderError):
+        bcb.parse('{"erro": "x"}')
+
+
+def bmx(title="TIIE de Fondeo a un día hábil bancario", sid="SF331451", dato="7.25"):
+    return json.dumps({"bmx": {"series": [{"idSerie": sid, "titulo": title,
+                                           "datos": [{"fecha": "26/11/2026", "dato": dato},
+                                                     {"fecha": "27/11/2026", "dato": "N/E"}]}]}})
+
+
+def test_banxico_parse_checks_title_and_missing():
+    df, titles = banxico.parse(bmx())
+    assert df["tiie_fondeo"].dropna().to_dict() == {pd.Timestamp("2026-11-26"): 7.25}
+    with pytest.raises(http.ProviderError, match="not a funding"):
+        banxico.parse(bmx(title="TIIE a 28 días"))
+    with pytest.raises(http.ProviderError, match="unexpected series"):
+        banxico.parse(bmx(sid="SF43783"))
+
+
+def test_banxico_token_required_and_masked(monkeypatch):
+    monkeypatch.delenv("BANXICO_TOKEN", raising=False)
+    with pytest.raises(http.ProviderError, match="BANXICO_TOKEN"):
+        banxico.fetch(pd.Timestamp("2026-11-01"), pd.Timestamp("2026-11-30"))
+    monkeypatch.setenv("BANXICO_TOKEN", "tok-secret-123")
+    seen = {}
+
+    def opener(req, timeout):
+        seen["hdr"] = req.get_header("Bmx-token")
+        raise http.urllib.error.HTTPError(req.full_url, 401, "tok-secret-123 rejected", {}, None)
+    monkeypatch.setattr(http, "opener", opener)
+    with pytest.raises(http.ProviderError) as e:
+        banxico.fetch(pd.Timestamp("2026-11-01"), pd.Timestamp("2026-11-30"))
+    assert seen["hdr"] == "tok-secret-123" and "tok-secret-123" not in str(e.value)
+    assert "tok-secret-123" not in seen.get("url", "")
+
+
+def test_sarb_parse_checks_description():
+    rows = [{"Period": "2026-11-27T00:00:00", "Description": "South African Overnight Index Average (ZARONIA)", "Value": 7.122}]
+    s = sarb.parse(json.dumps(rows), "MMRD855A")
+    assert s.name == "zaronia" and s.iloc[0] == 7.122
+    with pytest.raises(http.ProviderError):
+        sarb.parse(json.dumps(rows), "MMRD851A")                    # SABOR code must describe SABOR
+
+
+def test_banrep_suameca_bogota_dates_and_checks():
+    payload = [{"id": 241, "nombre": "Indicador Bancario de Referencia (IBR) overnight, nominal",
+                "unidad": "Tasa nominal, base 360", "data": [[1795669200000, 11.423], [1795755600000, 11.403]]}]
+    s = banrep.parse_suameca(json.dumps(payload), banrep.IBR)
+    assert list(s.index.strftime("%Y-%m-%d")) == ["2026-11-26", "2026-11-27"]   # midnight UTC-5, not UTC
+    payload[0]["unidad"] = "Tasa efectiva"
+    with pytest.raises(http.ProviderError):
+        banrep.parse_suameca(json.dumps(payload), banrep.IBR)
+
+
+def test_frankfurter_trm_expands_validity_blocks():
+    rows = [{"date": "2026-11-25", "base": "USD", "quote": "COP", "rate": 3592.03},
+            {"date": "2026-11-26", "base": "USD", "quote": "COP", "rate": 3630.89},
+            {"date": "2026-11-28", "base": "USD", "quote": "COP", "rate": 3498.46}]
+    s = banrep.parse_frankfurter(json.dumps(rows), pd.Timestamp("2026-11-28"))
+    assert s.to_dict() == {pd.Timestamp("2026-11-25"): 3592.03, pd.Timestamp("2026-11-26"): 3630.89,
+                           pd.Timestamp("2026-11-27"): 3630.89, pd.Timestamp("2026-11-28"): 3498.46}
+
+
+def test_mnb_parse_year_sheets(monkeypatch):
+    import datetime as dt
+    sheets = {
+        "2010": pd.DataFrame([["Date", "HUFONIA", "Turnover"], ["dátum", "HUFONIA", "forgalom"],
+                              [dt.datetime(2010, 12, 31), 5.1, 1], [dt.datetime(2011, 1, 3), 5.2, 1]]),
+        "2011": pd.DataFrame([["Date", "HUFONIA", "Turnover"], ["dátum", "HUFONIA", "forgalom"],
+                              [dt.datetime(2011, 1, 3), 5.2, 1], [dt.datetime(2011, 1, 4), None, 1]]),
+        "info": pd.DataFrame([["A HUFONIA definíciója"]]),
+    }
+    monkeypatch.setattr(pd, "read_excel", lambda *a, **k: sheets)
+    df = mnb.parse(b"x")
+    assert list(df.index.strftime("%Y-%m-%d")) == ["2010-12-31", "2011-01-03"]     # duplicate collapsed, blank dropped
+    sheets["2011"].iloc[0, 1] = "Turnover"
+    sheets["2011"].iloc[1, 1] = "forgalom"
+    with pytest.raises(http.ProviderError):
+        mnb.parse(b"x")
+
+
+BI_PAGE = """
+<form><input type="hidden" name="__VIEWSTATE" value="abc" />
+<input type="text" name="ctl00$PlaceHolderMain$g_f2e9b24b_3422_4563_9e4a_0f108e569fd4$ctl00$dtBulanFrom" value="" /></form>
+<table><tr><th>Publication Date</th><th>INDONIA(%)</th></tr><tr><td></td><td></td></tr>
+<tr><td>30 Nov 2026</td><td>5.45919</td></tr><tr><td>27 Nov 2026</td><td>5.48291</td></tr></table>
+<table><tr><th>Publication Date</th><th>Compounded INDONIA</th><th>INDONIA Index</th></tr>
+<tr><td>30 Days (%)</td><td>90 Days (%)</td><td>180 Days (%)</td><td>360 Days (%)</td></tr>
+<tr><td>30 Nov 2026</td><td>5.20864</td><td>5.44917</td><td>5.80691</td><td>5.09628</td><td>1.453794858</td></tr>
+<tr><td>27 Nov 2026</td><td>5.17160</td><td>5.47085</td><td>5.80882</td><td>5.08439</td><td>1.453130909</td></tr></table>
+"""
+
+
+def test_bi_parse_and_act360():
+    assert bi.form_state(BI_PAGE)["__VIEWSTATE"] == "abc"
+    r = bi.parse(BI_PAGE)["rate"]
+    idx = bi.parse_index(BI_PAGE)
+    # INDONIA of 27 Nov accrues 3 calendar days to 30 Nov on an ACT/360 basis (live values from BI)
+    implied = (idx.iloc[1] / idx.iloc[0] - 1) * 360 / 3 * 100
+    assert abs(implied - r.loc["2026-11-27"]) < 2e-3
+    assert abs((idx.iloc[1] / idx.iloc[0] - 1) * 365 / 3 * 100 - r.loc["2026-11-27"]) > 0.05
+    with pytest.raises(http.ProviderError):
+        bi.parse("<table><tr><th>Date</th><th>JIBOR</th></tr></table>")
+
+
+def test_bis_and_ecb_parse():
+    b = bis.parse("REF_AREA,TIME_PERIOD,OBS_VALUE\nBR,2026-11-24,13.75\nIN,2026-11-24,5.5\nUS,2026-11-24,4\n")
+    assert set(b.columns) == {"BRL", "INR"} and b.loc["2026-11-24", "BRL"] == 13.75
+    e = ecbfx.parse("CURRENCY,CURRENCY_DENOM,EXR_TYPE,TIME_PERIOD,OBS_VALUE\n"
+                    "USD,EUR,SP00,2026-11-30,1.0894\nBRL,EUR,SP00,2026-11-30,6.0563\n")
+    assert e.loc["2026-11-30", "USD"] == 1.0894 and list(e.columns) == ["BRL", "USD"]
+    with pytest.raises(http.ProviderError):
+        ecbfx.parse("CURRENCY,CURRENCY_DENOM,EXR_TYPE,TIME_PERIOD,OBS_VALUE\nUSD,GBP,SP00,2026-11-30,1\n")
+
+
+def test_intermediate_ca_only_for_listed_host():
+    assert http.ssl_context("https://suameca.banrep.gov.co/x") is not None
+    assert http.ssl_context("https://api.bcb.gov.br/x") is None
+
+
+# ── fetch_em: last valid data are kept ───────────────────────────────────
+@pytest.fixture
+def em_sandbox(sandbox, monkeypatch):
+    import em_sources
+    import fetch_em
+    import update_em
+    monkeypatch.setattr(em_sources, "RAW", sandbox / "raw")
+    monkeypatch.setattr(fetch_em, "STATUS_PATH", sandbox / "em_status.json")
+    monkeypatch.setattr(update_em, "RAW", sandbox / "raw")
+    monkeypatch.setattr(update_em, "STORE", sandbox / "store")
+    monkeypatch.setattr(update_em, "OUT_JSON", sandbox / "em_spreads.json")
+    monkeypatch.setattr(update_em, "OUT_CSV", sandbox / "em_spreads.csv")
+    monkeypatch.setenv("PIPELINE_TODAY", "2026-11-30")
+    return sandbox
+
+
+def run_em(monkeypatch, key, fetch):
+    import em_sources
+    import fetch_em
+    monkeypatch.setattr(em_sources.EM_BY_KEY[key], "fetch", fetch)
+    return fetch_em.main(["--only", key])
+
+
+def test_failing_source_keeps_last_valid_file(em_sandbox, monkeypatch):
+    p = em_sandbox / "raw" / "brl.csv"
+    before = p.read_text()
+
+    def boom(a, b):
+        raise http.ProviderError("BCB: HTTP 503 after 5 attempts")
+    assert run_em(monkeypatch, "brl", boom) == 0
+    assert p.read_text() == before
+    st = json.loads((em_sandbox / "em_status.json").read_text())
+    brl = next(s for s in st["sources"] if s["key"] == "brl")
+    assert brl["status"] == "unavailable" and "503" in brl["message"]
+
+
+def test_truncated_response_cannot_shorten_history(em_sandbox, monkeypatch):
+    p = em_sandbox / "raw" / "brl.csv"
+    before = p.read_text()
+    calls = {}
+
+    def short(a, b):
+        calls["start"] = a
+        return pd.DataFrame({"rate": [13.65]}, index=pd.DatetimeIndex(["2026-11-30"], name="date"))
+    run_em(monkeypatch, "brl", short)
+    after = p.read_text()
+    assert after.startswith(before) and after.count("\n") == before.count("\n") + 1     # appended, nothing lost
+    assert calls["start"] == pd.Timestamp("2026-11-27") - pd.Timedelta(days=30)          # incremental window
+
+
+def test_out_of_range_values_rejected(em_sandbox, monkeypatch):
+    p = em_sandbox / "raw" / "huf.csv"
+    before = p.read_text()
+    run_em(monkeypatch, "huf", lambda a, b: pd.DataFrame({"rate": [550.0]}, index=pd.DatetimeIndex(["2026-11-27"], name="date")))
+    assert p.read_text() == before
+
+
+# ── update_em: conventions ───────────────────────────────────────────────
+def test_day_count_normalisation():
+    import update_em as U
+    r = pd.Series([13.65, 5.0, 5.0])
+    assert math.isclose(U.to_cc(r, 252).iloc[0], 100 * math.log(1.1365))
+    assert math.isclose(U.to_cc(r, 360).iloc[1], 100 * 365 * math.log(1 + 0.05 / 360))
+    assert math.isclose(U.to_cc(r, 365).iloc[2], 100 * 365 * math.log(1 + 0.05 / 365))
+    assert U.to_cc(r, 360).iloc[1] > U.to_cc(r, 365).iloc[2]                 # same quote, ACT/360 earns more
+
+
+def test_forward_fill_own_calendar_with_limit():
+    import update_em as U
+    grid = pd.date_range("2026-01-01", "2026-01-20")
+    s = pd.Series([1.0, 2.0], index=pd.DatetimeIndex(["2026-01-02", "2026-01-15"]))
+    g = U.on_grid(s, grid, limit=10)
+    assert g["2026-01-01"] != g["2026-01-01"]                     # nothing before the first fixing
+    assert g["2026-01-12"] == 1.0 and np.isnan(g["2026-01-13"])    # carried at most 10 days
+    assert g["2026-01-15"] == 2.0 and np.isnan(g["2026-01-16"])    # never past the last observation
+
+
+def test_trm_moved_to_trade_date():
+    import update_em as U
+    trm = pd.Series([3592.03, 3630.89, 3630.89, 3498.46, 3498.46, 3498.46],
+                    index=pd.date_range("2026-11-25", "2026-11-30"))
+    t = U.trm_by_trade_date(trm)
+    # valid 26–27 Nov (set 25 Nov; US holiday 26 Nov), valid 28–30 Nov (set Friday 27 Nov)
+    assert t.to_dict() == {pd.Timestamp("2026-11-24"): 3592.03, pd.Timestamp("2026-11-25"): 3630.89,
+                           pd.Timestamp("2026-11-27"): 3498.46}
+
+
+def test_build_on_repository_data(em_sandbox):
+    import update_em as U
+    assert U.main() == 0
+    js = json.loads((em_sandbox / "em_spreads.json").read_text())
+    n = len(js["dates"])
+    assert js["dates"][0] == "2019-01-01" and n > 2800
+    for c, v in js["em"].items():
+        assert len(v["cc"]) == n and len(v["src"]) == n and len(v["native"]) == n
+    for c, v in js["funding"].items():
+        assert len(v["cc"]) == n
+    for c, v in js["fxEur"].items():
+        assert len(v) == n
+    i = js["dates"].index("2025-06-30")
+    brl, usd = js["em"]["BRL"], js["funding"]["USD"]
+    assert brl["src"][i] == "m" and math.isclose(brl["cc"][i], round(100 * math.log1p(brl["native"][i] / 100), 4), abs_tol=1e-4)
+    assert js["em"]["ZAR"]["splice"]["before_en"] == "SABOR"
+    inr = js["em"]["INR"]
+    assert inr["rate"].startswith("WACR") and inr["first"] <= "2019-01-02"
+    assert inr["src"][js["dates"].index("2025-06-30")] == "m"
+
+
+def release(day, rate, vol="11,189.62"):
+    return (f"<html><body><h2>Money Market Operations as on {day}</h2>"
+            "<!-- <table><tr><td>MONEY MARKETS</td></tr><tr><td>A. Overnight Segment</td></tr>"
+            "<tr><td>I. Call Money</td><td>1.00</td><td>9.99</td><td>9.00-9.99</td></tr></table> -->"
+            "<table><tr><td>Volume (One Leg)</td><td>Weighted Average Rate</td><td>Range</td></tr>"
+            "<tr><td>A. Overnight Segment (I+II+III+IV)</td><td>7,47,993.99</td><td>5.73</td><td>4.30-6.50</td></tr>"
+            f"<tr><td>I. Call Money</td><td>{vol}</td><td>{rate}</td><td>4.30-6.00</td></tr>"
+            "<tr><td>II. Triparty Repo</td><td>5,36,241.70</td><td>5.73</td><td>5.10-6.00</td></tr>"
+            "<tr><td>B. Term Segment</td></tr><tr><td>I. Notice Money **</td><td>338.19</td><td>5.36</td><td>-</td></tr>"
+            "</table></body></html>")
+
+
+ARCHIVE_PAGE = ('<form method="post"><input type="hidden" name="__VIEWSTATE" value="v" />'
+                '<input type="hidden" name="hdnYear" value="" /><input type="hidden" name="hdnMonth" value="" /></form>'
+                "<a class='link2' href=BS_PressReleaseDisplay.aspx?prid=64067>Money Market Operations as on November 29, 2026</a>"
+                "<a class='link2' href=BS_PressReleaseDisplay.aspx?prid=64063>Money Market Operations as on November 27, 2026</a>"
+                "<a class='link2' href=BS_PressReleaseDisplay.aspx?prid=64076>RBI issues Call Money Directions, 2026</a>")
+
+
+def test_rbi_release_parse_ignores_comments_and_empty_days():
+    from providers import rbi
+    assert rbi.parse_release(release("November 27, 2026", "5.74")) == (pd.Timestamp("2026-11-27"), 5.74)
+    assert rbi.parse_release(release("November 28, 2026", "-", vol="0.00")) == (pd.Timestamp("2026-11-28"), None)
+    assert rbi.parse_release(release("March 21, 2019", "-", vol="-")) == (pd.Timestamp("2019-03-21"), None)   # Holi
+    with pytest.raises(http.ProviderError, match="Call Money row"):
+        rbi.parse_release("<h2>Money Market Operations as on November 27, 2026</h2><p>no table</p>")
+    assert rbi.parse_archive(ARCHIVE_PAGE) == [(64067, pd.Timestamp("2026-11-29")), (64063, pd.Timestamp("2026-11-27"))]
+
+
+class Resp(__import__("io").BytesIO):
+    status = 200
+    headers = {"Content-Type": "text/html"}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_rbi_fetch_month_and_title_check(monkeypatch):
+    from providers import rbi
+    monkeypatch.setenv("RBI_DELAY", "0")
+    pages = {"64063": release("November 27, 2026", "5.74"), "64067": release("November 29, 2026", "-", vol="0.00")}
+    posts = []
+
+    def opener(req, timeout):
+        url = req.full_url
+        if "prid=" in url:
+            body = pages[url.split("prid=")[1]]
+        else:
+            if req.data is not None:
+                posts.append(req.data.decode())
+            body = ARCHIVE_PAGE
+        return Resp(body.encode())
+    monkeypatch.setattr(http, "opener", opener)
+    df = rbi.fetch(pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-30"))
+    assert df["rate"].to_dict() == {pd.Timestamp("2026-11-27"): 5.74}
+    assert len(posts) == 1 and "hdnYear=2026" in posts[0] and "hdnMonth=11" in posts[0]
+    pages["64063"] = release("November 26, 2026", "5.74")                  # body date differs from title
+    with pytest.raises(http.ProviderError, match="title says"):
+        rbi.fetch(pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-30"))

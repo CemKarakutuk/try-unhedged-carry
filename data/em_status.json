@@ -1,0 +1,296 @@
+{
+ "generated": "2026-11-30T17:23:38Z",
+ "schema": 1,
+ "sources": [
+  {
+   "key": "brl",
+   "provider": "Banco Central do Brasil (SGS 1178)",
+   "url": "https://dadosabertos.bcb.gov.br/dataset/1178-taxa-de-juros---selic-anualizada-base-252",
+   "group": "auto",
+   "unit": "percent p.a., Selic, 252 business-day compounding",
+   "file": "data/raw/brl.csv",
+   "lag_tr": "Aynı iş günü",
+   "lag_en": "Same business day",
+   "coverage": {
+    "rate": {
+     "first": "2019-01-02",
+     "last": "2026-11-27",
+     "count": 1986
+    }
+   },
+   "lastAttempt": "2026-11-30T15:53:58Z",
+   "lastSuccess": "2026-11-30T15:53:58Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "mxn",
+   "provider": "Banco de México (SIE SF331451, SF43936)",
+   "url": "https://www.banxico.org.mx/SieAPIRest/service/v1/",
+   "group": "auto",
+   "unit": "percent p.a., simple, ACT/360",
+   "file": "data/raw/mxn.csv",
+   "lag_tr": "Ertesi iş günü",
+   "lag_en": "Next business day",
+   "coverage": {
+    "tiie_fondeo": {
+     "first": null,
+     "last": null,
+     "count": 0
+    },
+    "fondeo_bancario": {
+     "first": null,
+     "last": null,
+     "count": 0
+    }
+   },
+   "lastAttempt": "2026-11-30T15:53:59Z",
+   "lastSuccess": null,
+   "status": "unavailable",
+   "message": "Banxico: BANXICO_TOKEN is not set (GitHub secret / local env)"
+  },
+  {
+   "key": "zar",
+   "provider": "South African Reserve Bank (MMRD855A, MMRD851A)",
+   "url": "https://custom.resbank.co.za/SarbWebApi/Help",
+   "group": "auto",
+   "unit": "percent p.a., simple, ACT/365",
+   "file": "data/raw/zar.csv",
+   "lag_tr": "Ertesi iş günü",
+   "lag_en": "Next business day",
+   "coverage": {
+    "zaronia": {
+     "first": "2022-08-01",
+     "last": "2026-11-27",
+     "count": 1078
+    },
+    "sabor": {
+     "first": "2019-01-02",
+     "last": "2026-11-27",
+     "count": 2043
+    }
+   },
+   "lastAttempt": "2026-11-30T15:53:59Z",
+   "lastSuccess": "2026-11-30T15:53:59Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "fx_ecb",
+   "provider": "European Central Bank (EXR)",
+   "url": "https://data.ecb.europa.eu/data/datasets/EXR",
+   "group": "auto",
+   "unit": "units of currency per 1 EUR, 14:10 CET",
+   "file": "data/raw/fx_ecb.csv",
+   "lag_tr": "Aynı gün 16:00 CET",
+   "lag_en": "Same day, 16:00 CET",
+   "coverage": {
+    "BRL": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "MXN": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "ZAR": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "HUF": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "IDR": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "INR": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "USD": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "GBP": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    },
+    "JPY": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 2027
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:02Z",
+   "lastSuccess": "2026-11-30T15:54:02Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "cop_trm",
+   "provider": "Banco de la República (TRM; fallback Frankfurter BANREP)",
+   "url": "https://suameca.banrep.gov.co/estadisticas-economicas/",
+   "group": "auto",
+   "unit": "COP per USD, dated the day it is valid (set on the previous business day)",
+   "file": "data/raw/cop_trm.csv",
+   "lag_tr": "Önceki iş günü belirlenir",
+   "lag_en": "Set on the previous business day",
+   "coverage": {
+    "trm": {
+     "first": "2019-01-01",
+     "last": "2026-11-30",
+     "count": 2891
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:07Z",
+   "lastSuccess": "2026-11-30T15:54:07Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "cop",
+   "provider": "Banco de la República (IBR overnight, SUAMECA 241)",
+   "url": "https://suameca.banrep.gov.co/estadisticas-economicas/",
+   "group": "semi",
+   "unit": "percent p.a., nominal, ACT/360",
+   "file": "data/raw/cop.csv",
+   "lag_tr": "Aynı gün 11:45 (Bogotá)",
+   "lag_en": "Same day, 11:45 Bogotá",
+   "coverage": {
+    "rate": {
+     "first": "2019-01-02",
+     "last": "2026-11-27",
+     "count": 1929
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:09Z",
+   "lastSuccess": "2026-11-30T15:54:09Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "huf",
+   "provider": "Magyar Nemzeti Bank (HUFONIA)",
+   "url": "https://statisztika.mnb.hu/statistical-topics/monetary-policy-statistics/data-related-to-the-set-of-monetary-policy-instruments/hufonia",
+   "group": "semi",
+   "unit": "percent p.a., simple, ACT/360",
+   "file": "data/raw/huf.csv",
+   "lag_tr": "Ertesi iş günü 10:30",
+   "lag_en": "Next business day, 10:30",
+   "coverage": {
+    "rate": {
+     "first": "2019-01-02",
+     "last": "2026-11-26",
+     "count": 1995
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:10Z",
+   "lastSuccess": "2026-11-30T15:54:10Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "idr",
+   "provider": "Bank Indonesia (INDONIA)",
+   "url": "https://www.bi.go.id/en/statistik/indikator/indonia.aspx",
+   "group": "semi",
+   "unit": "percent p.a., simple, ACT/360",
+   "file": "data/raw/idr.csv",
+   "lag_tr": "Aynı iş günü",
+   "lag_en": "Same business day",
+   "coverage": {
+    "rate": {
+     "first": "2019-01-02",
+     "last": "2026-11-30",
+     "count": 1915
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:10Z",
+   "lastSuccess": "2026-11-30T15:54:10Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "inr",
+   "provider": "Reserve Bank of India (WACR, Money Market Operations)",
+   "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx",
+   "group": "semi",
+   "unit": "percent p.a., simple, ACT/365",
+   "file": "data/raw/inr.csv",
+   "lag_tr": "Ertesi iş günü",
+   "lag_en": "Next business day",
+   "coverage": {
+    "rate": {
+     "first": "2019-01-01",
+     "last": "2026-11-27",
+     "count": 2119
+    }
+   },
+   "lastAttempt": "2026-11-30T17:23:07Z",
+   "lastSuccess": "2026-11-30T17:23:07Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  },
+  {
+   "key": "bis_cbpol",
+   "provider": "BIS (WS_CBPOL)",
+   "url": "https://data.bis.org/topics/CBPOL",
+   "group": "check",
+   "unit": "percent p.a., central bank policy rate",
+   "file": "data/raw/bis_cbpol.csv",
+   "lag_tr": "BIS güncellemesine bağlı (haftalık)",
+   "lag_en": "Depends on BIS update (weekly)",
+   "coverage": {
+    "BRL": {
+     "first": "2019-01-01",
+     "last": "2026-11-24",
+     "count": 2885
+    },
+    "MXN": {
+     "first": "2019-01-01",
+     "last": "2026-11-24",
+     "count": 2873
+    },
+    "ZAR": {
+     "first": "2019-01-02",
+     "last": "2026-11-20",
+     "count": 2375
+    },
+    "COP": {
+     "first": "2019-01-01",
+     "last": "2026-11-20",
+     "count": 2880
+    },
+    "HUF": {
+     "first": "2019-01-02",
+     "last": "2026-11-18",
+     "count": 1992
+    },
+    "IDR": {
+     "first": "2019-01-02",
+     "last": "2026-11-19",
+     "count": 1908
+    },
+    "INR": {
+     "first": "2019-01-01",
+     "last": "2026-10-19",
+     "count": 2086
+    }
+   },
+   "lastAttempt": "2026-11-30T15:54:27Z",
+   "lastSuccess": "2026-11-30T15:54:27Z",
+   "status": "ok",
+   "message": "api: +0 new, 0 revised"
+  }
+ ]
+}

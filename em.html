@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EM Overnight Spreads</title>
+<meta name="description" content="Overnight rate spreads of seven emerging-market currencies against SOFR, €STR, SONIA and TONA, daily since 2019">
+<link rel="canonical" href="https://cemkarakutuk.github.io/tryunhedgedcarrytrade/em.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css?v=6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
+<style>
+  .em-nav { margin: 2px 0 6px; font-size: .9rem; }
+  .chart-em { height: clamp(420px, calc(100vh - 360px), 640px); background: var(--chart-bg); border-color: var(--rule-soft); }
+  .seg.wide button { min-width: 56px; }
+  td.flag { color: var(--muted); }
+  .status-ok { color: var(--gain); } .status-bad { color: var(--loss); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1><span data-lang="tr">Gelişmekte olan piyasalar: gecelik faiz farkları</span><span data-lang="en">Emerging markets: overnight rate spreads</span></h1>
+    <p class="subtitle">
+      <span data-lang="tr">Yedi para biriminin gecelik referans faizi eksi SOFR, €STR, SONIA veya TONA, 2019'dan bu yana günlük</span>
+      <span data-lang="en">Seven currencies' overnight reference rate minus SOFR, €STR, SONIA or TONA, daily since 2019</span>
+    </p>
+    <p class="em-nav"><a href="./"><span data-lang="tr">← TRY carry trade çalışması</span><span data-lang="en">← TRY carry trade study</span></a></p>
+    <p class="meta" id="metaLine">Veri yükleniyor…</p>
+    <button type="button" id="langBtn">English</button>
+  </div>
+</header>
+
+<section class="controls" aria-label="Ayarlar">
+  <div class="wrap controls-inner">
+    <div class="ctl">
+      <span class="ctl-label" id="emLabel"><span data-lang="tr">Para birimi</span><span data-lang="en">Currency</span></span>
+      <div class="seg wide" role="radiogroup" aria-labelledby="emLabel" id="emSeg">
+        <button type="button" role="radio" data-c="BRL" aria-checked="true">BRL</button>
+        <button type="button" role="radio" data-c="MXN" aria-checked="false">MXN</button>
+        <button type="button" role="radio" data-c="ZAR" aria-checked="false">ZAR</button>
+        <button type="button" role="radio" data-c="COP" aria-checked="false">COP</button>
+        <button type="button" role="radio" data-c="HUF" aria-checked="false">HUF</button>
+        <button type="button" role="radio" data-c="IDR" aria-checked="false">IDR</button>
+        <button type="button" role="radio" data-c="INR" aria-checked="false">INR</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="fLabel"><span data-lang="tr">Fonlama</span><span data-lang="en">Funding</span></span>
+      <div class="seg" role="radiogroup" aria-labelledby="fLabel" id="fSeg">
+        <button type="button" role="radio" data-c="USD" aria-checked="true" title="SOFR">USD</button>
+        <button type="button" role="radio" data-c="EUR" aria-checked="false" title="€STR">EUR</button>
+        <button type="button" role="radio" data-c="GBP" aria-checked="false" title="SONIA">GBP</button>
+        <button type="button" role="radio" data-c="JPY" aria-checked="false" title="TONA">JPY</button>
+      </div>
+    </div>
+    <div class="ctl checks">
+      <span class="ctl-label"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
+      <div class="check-row">
+        <label><input type="checkbox" id="showLegs"> <span data-lang="tr">İki faiz ayrı</span><span data-lang="en">Both rates</span></label>
+        <label><input type="checkbox" id="showPolicy"> <span data-lang="tr">Politika faizi (BIS)</span><span data-lang="en">Policy rate (BIS)</span></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section class="block" id="spread">
+    <h2><span class="num">1</span><span id="chartTitle">Faiz farkı</span></h2>
+    <div id="emChart" class="chart chart-em" role="img" aria-label="Gecelik faiz farkı"></div>
+    <p class="figcap below" id="caption"></p>
+    <p class="chart-note">
+      <span data-lang="tr">Fark = gelişmekte olan piyasa gecelik faizi − fonlama gecelik faizi, yüzde puan. İki faiz de önce aynı esasa çevrilir: sürekli bileşik, 365 günlük yıl. Tatillerde her faiz kendi piyasasının son fiksingiyle devam eder. Çift tıklama tüm döneme döner.</span>
+      <span data-lang="en">Spread = emerging-market overnight rate − funding overnight rate, in percentage points. Both rates are first put on the same basis: continuously compounded, 365-day year. On holidays each rate carries its own market's last fixing. Double-click to return to the full period.</span>
+    </p>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <button type="button" class="btn" id="dlChart"><span data-lang="tr">Grafik verisini indir (CSV)</span><span data-lang="en">Download chart data (CSV)</span></button>
+    </div>
+  </section>
+
+  <section class="block" id="latest">
+    <h2><span class="num">2</span><span data-lang="tr">Son değerler</span><span data-lang="en">Latest values</span></h2>
+    <p class="figcap" id="latestCap"></p>
+    <div class="scroll"><table id="latestTable"></table></div>
+  </section>
+
+  <section class="block prose" id="yontem">
+    <h2><span class="num">3</span><span data-lang="tr">Yöntem</span><span data-lang="en">Method</span></h2>
+    <p data-lang="tr">Gecelik faizler farklı gün sayım esaslarıyla yayımlanır. Karşılaştırmadan önce her biri sürekli bileşik, 365 günlük yıl esasına çevrilir. Basit faiz r (yüzde) ACT/B esasıyla kote ediliyorsa bir takvim günlük getirisi kullanılır: c = 365 · ln(1 + r / (100·B)). Selic 252 iş günü üzerinden bileşik kote edildiği için c = ln(1 + r / 100). Fark, iki faizin c değerleri arasındaki farktır.</p>
+    <p data-lang="en">Overnight rates are published with different day-count conventions. Before comparison each is converted to a continuously compounded rate on a 365-day year. For a simple rate r (percent) quoted ACT/B, one calendar day of accrual is used: c = 365 · ln(1 + r / (100·B)). The Selic is quoted compounded over 252 business days, so c = ln(1 + r / 100). The spread is the difference between the two c values.</p>
+    <div class="scroll"><table class="compact" id="convTable"></table></div>
+    <p data-lang="tr">Her seri takvim günlerine kendi piyasasının son fiksingiyle taşınır (en fazla 10 gün, son gözlemden sonra asla). Bu süre içinde piyasa fiksingi olmayan günlerde BIS politika faizi kullanılır ve grafikte kesikli çizgiyle ayrı gösterilir. MXN serisi Banxico anahtarı tanımlanana kadar bu yedeği kullanır. INR için RBI'ın para politikası hedefi olan ağırlıklı ortalama gecelik borç para faizi (WACR) kullanılır; kaynak RBI'ın günlük Money Market Operations duyurularıdır. ZAR için 1 Ağustos 2022 öncesinde SABOR, sonrasında SARB'ın yayımladığı ZARONIA kullanılır.</p>
+    <p data-lang="en">Each series is carried over calendar days with its own market's last fixing (at most 10 days, never past its last observation). Days with no market fixing within that limit use the BIS policy rate and are drawn separately as a dashed line. MXN uses this fallback until the Banxico key is configured. INR uses the RBI weighted average call money rate (WACR), the operating target of RBI policy, from RBI's daily Money Market Operations releases. For ZAR, SABOR is used before 1 August 2022 and ZARONIA as published by the SARB from then on.</p>
+    <p data-lang="tr">Kurlar (indirilebilir veride): ECB referans kurları (EUR başına); USD, GBP ve JPY çaprazları euro üzerinden hesaplanır. COP için Banco de la República TRM'si (USD başına), geçerli olduğu günden belirlendiği iş gününe kaydırılarak ECB USD kuruyla çaprazlanır.</p>
+    <p data-lang="en">Exchange rates (in the downloadable data): ECB reference rates (per EUR); USD, GBP and JPY crosses are taken through the euro. For COP, Banco de la República's TRM (per USD) is moved from the day it is valid to the business day it was set and crossed with the ECB USD rate.</p>
+  </section>
+
+  <section class="block prose" id="veri">
+    <h2><span class="num">4</span><span data-lang="tr">Veri ve kaynaklar</span><span data-lang="en">Data and sources</span></h2>
+    <p class="note" data-lang="tr">Veriler her cumartesi 20:30'da (Türkiye saati) resmî kaynaklardan otomatik çekilir. Bir kaynak hata verirse o kaynağın son geçerli verisi korunur.</p>
+    <p class="note" data-lang="en">Data are retrieved automatically from the official sources every Saturday at 20:30 Türkiye time. If a source fails, its last valid data are kept.</p>
+    <details class="rolls status-panel" id="dataStatus" open>
+      <summary><span data-lang="tr">Veri durumu</span><span data-lang="en">Data status</span></summary>
+      <div class="scroll"><table id="statusTable"></table></div>
+    </details>
+    <p class="downloads">
+      <a class="btn" href="data/em_spreads.csv" download><span data-lang="tr">Faiz ve kur verisi (CSV)</span><span data-lang="en">Rates and FX data (CSV)</span></a>
+      <a class="btn ghost" href="data/em_spreads.json" download>JSON</a>
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="contact"><strong><span data-lang="tr">Hazırlayan:</span><span data-lang="en">Author:</span></strong> Cem Karakutuk · <a href="mailto:cemkarakutuk@hotmail.com">cemkarakutuk@hotmail.com</a></p>
+    <p><span data-lang="tr">Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Verilerin hakları ilgili yayıncılara aittir.</span><span data-lang="en">This site is for academic purposes and does not constitute investment advice. The data belong to their respective publishers.</span></p>
+  </div>
+</footer>
+
+<script src="assets/js/em.js?v=2"></script>
+</body>
+</html>

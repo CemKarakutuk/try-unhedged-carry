@@ -102,10 +102,43 @@ into the store instead of replacing anything, so a short download can no longer 
 `update_reserves.py` contains the analyst methodology (analytical balance sheet A02 − A10,
 minus an estimated foreign swap stock from IRFCL II.2 + II.3, minus domestic buy-side plus
 sell-side swap stocks). The estimate is **not published** until every automatic check
-passes and a human has reviewed the diagnostics printed in the workflow log; then
-change `PUBLISH_SWAP_ESTIMATE: "0"` to `"1"` in the "Build reserve datasets" step of the workflow.
+passes and a human has reviewed the diagnostics printed in the workflow log; then set
+`PUBLISH_SWAP_ESTIMATE: "1"` as an `env` entry of the "Build reserve datasets" step.
 Monthly inputs are used only from the first day of the second month after the reference
 month (no look-ahead) and held constant, never interpolated.
+
+## Emerging-market overnight spreads (`em.html`)
+
+Daily since 1 January 2019: overnight rate of BRL, MXN, ZAR, COP, HUF, IDR and INR minus
+SOFR, €STR, SONIA or TONA. Both legs are first converted to one basis (continuously
+compounded, 365-day year): `c = 365·ln(1 + r/(100·B))` for a simple ACT/B rate,
+`c = ln(1 + r/100)` for the Selic (252 business days). Each rate is carried over its own
+market's holidays (max. 10 days, never past its last observation); missing days fall back
+to the BIS policy rate and are flagged.
+
+| Ccy | Rate | Source (one fetcher each, `scripts/providers/`) | Convention | Kind |
+| --- | --- | --- | --- | --- |
+| BRL | Selic | BCB SGS 1178 (`bcb.py`, ≤10-year chunks) | 252 bd compounding | API |
+| MXN | TIIE de Fondeo | Banxico SIE SF331451, before it SF43936 (`banxico.py`) | ACT/360 | API, `BANXICO_TOKEN` |
+| ZAR | ZARONIA / SABOR | SARB Web API MMRD855A / MMRD851A (`sarb.py`) | ACT/365 | API |
+| COP | IBR overnight | BanRep SUAMECA series 241 (`banrep.py`) | nominal ACT/360 | portal back-end |
+| HUF | HUFONIA | MNB `hufonia.xls` (`mnb.py`) | ACT/360 | file |
+| IDR | INDONIA | Bank Indonesia page form (`bi.py`) | ACT/360 (checked against the INDONIA Index) | scraping |
+| INR | WACR (call money) | RBI daily "Money Market Operations" releases (`rbi.py`) | ACT/365 | scraping |
+| – | policy rates | BIS WS_CBPOL (`bis.py`) | – | backup / check |
+| FX | EUR crosses | ECB EXR (`ecbfx.py`); COP: BanRep TRM, fallback Frankfurter BANREP | – | API |
+
+Raw observations: `data/raw/{brl,mxn,zar,cop,huf,idr,fx_ecb,cop_trm,bis_cbpol}.csv`
+(incremental, merged cell by cell, a failing source keeps its last valid file; status in
+`data/em_status.json`). Output: `data/em_spreads.json`, `data/em_spreads.csv`.
+Workflow `.github/workflows/em-guncelle.yml`: Saturdays 20:30 Türkiye time.
+Secret: `BANXICO_TOKEN` (free token from Banxico SIE API).
+
+```bash
+python scripts/fetch_em.py [--full] [--group auto|semi|check] [--only brl,zar]
+python scripts/update_em.py
+python scripts/validate_em.py --baseline <copy of data/>
+```
 
 ## License
 
