@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-USER_AGENT = "tryunhedgedcarrytrade-data-bot/1.0 (+https://github.com/CemKarakutuk/tryunhedgedcarrytrade)"
+USER_AGENT = "try-unhedged-carry-data-bot/1.0 (+https://github.com/CemKarakutuk/try-unhedged-carry)"
 DEFAULT_TIMEOUT = float(os.environ.get("HTTP_TIMEOUT", "60"))
 DEFAULT_RETRIES = int(os.environ.get("HTTP_RETRIES", "4"))
 BACKOFF_BASE = float(os.environ.get("HTTP_BACKOFF", "2"))

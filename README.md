@@ -4,7 +4,7 @@ Türkçe ve İngilizce · *Site is bilingual (TR/EN); use the language button in
 
 An interactive, open-data study of the classic carry trade into the Turkish lira: borrow overnight in **New York (SOFR)**, **Frankfurt (€STR)**, **London (SONIA)** or **Tokyo (TONA)**, convert into lira, and earn the lira overnight reference rate **TLREF**. Daily, from 2 January 2019 (€STR from 1 October 2019) to the present.
 
-Companion to the deposit-based study [Carry trade returns and TL deposit rate policy](https://cemkarakutuk.github.io/trcarryreturn/), which uses weighted-average TL deposit rates back to 2002. This study uses the overnight rate the institutional market actually trades, over a shorter but daily window.
+Companion to the deposit-based study [TRY Deposit Returns & Dollarization Analytics](https://cemkarakutuk.github.io/try-deposit-analytics/), which uses weighted-average TL deposit rates back to 2002. This study uses the overnight rate the institutional market actually trades, over a shorter but daily window.
 
 ## What the site does
 
