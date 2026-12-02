@@ -36,9 +36,8 @@
 
   const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false };
   // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye
-  // koyu antrasit. Rezerv açıldığında öne çıkar: kalın çizilir, carry çizgileri soluklaşır.
+  // koyu antrasit ve kalın çizilir.
   const RES_COLOR = "#1c2530";
-  const CARRY_DIM = 0.45;
   const resSer = () => {
     const sel = $("resSeries"), ser = S.res && S.res.series;
     if (!ser) return null;
@@ -159,7 +158,6 @@
     if (k.showRes) {
       const R = resSer(), rx = [], ry = [], rc = [], est = R.kind === "estimate";
       R.dates.forEach((d, i) => { if (d >= x0 && R.values[i] != null) { rx.push(d); ry.push(R.values[i]); rc.push(fdate(d)); } });
-      for (const t of traces) t.opacity = CARRY_DIM;
       traces.push({ x: rx, y: ry, yaxis: "y2", customdata: rc, type: "scatter", mode: "lines",
         name: `<b>${L("TCMB rezervi (sağ eksen)", "CBRT reserves (right axis)")}</b>`,
         line: { color: RES_COLOR, width: 2.8, dash: est ? "8px,3px" : "solid" },
