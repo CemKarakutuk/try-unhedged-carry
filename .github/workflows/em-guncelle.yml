@@ -1,0 +1,133 @@
+name: EM spread güncelle
+
+# Weekly update of the emerging-market overnight spreads (BRL, MXN, ZAR, COP, HUF, IDR, INR).
+#  * Every Saturday 20:30 Türkiye time (UTC+3, no DST) = 17:30 UTC, the same slot as the EVDS update.
+#    GitHub may start scheduled runs a few minutes late.
+#  * "Run workflow" for a manual update; tick "full" for a complete back-fill from 2019
+#    (merged into the existing files, nothing is ever deleted).
+#
+# Order: offline tests -> snapshot -> automatic sources (official APIs) -> semi-automatic
+# sources (portal back-ends, file download, form scraping) -> BIS check -> build spreads ->
+# validate against the snapshot -> commit only if something changed -> Pages build.
+# Each source is independent: one failing source keeps its last valid file (see
+# data/em_status.json) and does not stop the others.
+on:
+  schedule:
+    - cron: "30 17 * * 6"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Full back-fill from 2019 (merged; no observation is deleted)"
+        type: boolean
+        default: false
+      accept_revisions:
+        description: "Accept large revisions of old observations (only after checking the log)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: veri-guncelle        # shared with the TRY workflow: never two commits at once
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUNBUFFERED: "1"
+      HTTP_TIMEOUT: "90"
+      HTTP_RETRIES: "4"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install --quiet -r requirements.txt
+
+      - name: Run tests (offline)
+        id: tests
+        run: python -m pytest -q
+
+      - name: Snapshot last valid data
+        run: cp -r data "$RUNNER_TEMP/data_before"
+
+      - name: Automatic sources (BCB, Banxico, SARB, ECB, BanRep TRM)
+        env:
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+          FULL: ${{ inputs.full && '--full' || '' }}
+          REVS: ${{ inputs.accept_revisions && '--accept-revisions' || '' }}
+        run: python scripts/fetch_em.py --group auto $FULL $REVS
+
+      - name: Semi-automatic sources (BanRep IBR, MNB HUFONIA, BI INDONIA, RBI WACR)
+        env:
+          FULL: ${{ inputs.full && '--full' || '' }}
+          REVS: ${{ inputs.accept_revisions && '--accept-revisions' || '' }}
+        run: python scripts/fetch_em.py --group semi $FULL $REVS
+
+      - name: Backup and check (BIS policy rates)
+        env:
+          FULL: ${{ inputs.full && '--full' || '' }}
+        run: python scripts/fetch_em.py --group check $FULL
+
+      - name: Build spread dataset
+        run: python scripts/update_em.py
+
+      - name: Validate (restore last valid data on failure)
+        id: validate
+        continue-on-error: true
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}      # used only to scan public files for leaks
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+        run: python scripts/validate_em.py --baseline "$RUNNER_TEMP/data_before" --restore-on-fail
+
+      - name: Restore last valid data after a crash
+        if: failure() && steps.tests.outcome == 'success'
+        run: |
+          rm -rf data && cp -r "$RUNNER_TEMP/data_before" data
+          echo "::error::Build step failed; previous valid data kept and nothing committed."
+
+      - name: Commit changes
+        id: commit
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/
+          if git diff --staged --quiet; then
+            echo "No new observations; nothing committed."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --staged --stat
+          git commit -q -m "EM spread verisi güncellendi ($(TZ=Europe/Istanbul date +'%d.%m.%Y %H:%M'))"
+          for i in 1 2 3; do
+            git push && break
+            echo "Push rejected; rebasing on the latest main (attempt $i)"
+            git pull --rebase -q
+          done
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Request GitHub Pages build
+        if: steps.commit.outputs.pushed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status' \
+            || echo "::warning::Pages build request was refused; the push itself may still trigger a build."
+
+      - name: Report validation failure
+        if: steps.validate.outcome == 'failure'
+        run: |
+          echo "::error::EM data failed validation. The previous valid data are still published; see the log above."
+          exit 1
