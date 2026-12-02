@@ -81,6 +81,15 @@
       <span class="ctl-label"><span data-lang="tr">Para birimleri</span><span data-lang="en">Currencies</span></span>
       <div class="cur-checks" id="curChecks"></div>
     </div>
+    <div class="ctl checks">
+      <span class="ctl-label"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
+      <div class="check-row">
+        <label><input type="checkbox" id="showRes"> <span data-lang="tr">TCMB rezervleri</span><span data-lang="en">CBRT reserves</span></label>
+      </div>
+      <label class="res-pick" id="resPick" hidden><span class="sr-only"><span data-lang="tr">Rezerv serisi</span><span data-lang="en">Reserve series</span></span>
+        <select id="resSeries"></select>
+      </label>
+    </div>
   </div>
 </section>
 
@@ -119,6 +128,12 @@
     <p data-lang="tr">Piyasa faizi bulunmayan günlerde BIS politika faizi kullanılır ve bu pozisyonlar grafikte kesikli çizgiyle ayrılır. MXN, Banxico anahtarı tanımlanana kadar bu yedekle hesaplanır. ZAR için 1 Ağustos 2022 öncesinde SABOR kullanılır.</p>
     <p data-lang="en">Days without a market rate use the BIS policy rate, and positions that rely on it are drawn as dashed lines. MXN uses this fallback until the Banxico key is configured. For ZAR, SABOR is used before 1 August 2022.</p>
     <div class="scroll"><table class="compact" id="convTable"></table></div>
+    <p data-lang="tr"><strong>TCMB rezervleri.</strong> İsteğe bağlı olarak sağ eksende, milyar USD; ana çalışmanın rezerv verisidir (data/reserves.json, her iş günü güncellenir). Rezerv çizgisi bugüne kadar uzanır; carry çizgileri ise vade sonu gelmiş pozisyonlarda biter.</p>
+    <p data-lang="en"><strong>CBRT reserves.</strong> Optional, on the right axis, in USD billions; the main study's reserve data (data/reserves.json, updated every business day). The reserve line runs to the latest observation, whereas the carry lines end with the last position that has reached maturity.</p>
+    <div id="resDisclosure" hidden>
+      <p class="note" data-lang="tr">Günlük swap hariç net rezervler, TCMB analitik bilançosu, gösterge niteliğindeki döviz kurları, yurt içi swap pozisyonları ve aylık uluslararası rezervler ve döviz likiditesi istatistikleri kullanılarak bağımsız olarak tahmin edilmektedir. Yurt dışı swap pozisyonları mevcut son aylık gözlemlerden tahmin edilmekte ve yeni veri yayımlanana kadar sabit tutulmaktadır. Bu nedenle günlük tahminler gerçekleşen rezerv pozisyonlarından farklılaşabilir. Bu seri TCMB tarafından yayımlanan resmî bir rezerv serisi değildir.</p>
+      <p class="note" data-lang="en">Daily swap-adjusted net reserves are independently estimated using CBRT analytical balance sheet data, indicative exchange rates, domestic swap positions and monthly international reserves and foreign currency liquidity statistics. Foreign swap positions are estimated using the latest available monthly observations and held constant until new data become available. Consequently, daily estimates may differ from actual reserve positions. These estimates are not an official CBRT reserve series.</p>
+    </div>
   </section>
 
   <section class="block prose" id="veri">
@@ -144,6 +159,6 @@
   </div>
 </footer>
 
-<script src="assets/js/em.js?v=8"></script>
+<script src="assets/js/em.js?v=9"></script>
 </body>
 </html>

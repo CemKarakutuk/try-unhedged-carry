@@ -33,13 +33,23 @@
   const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
   const CITY = { USD: ["New York'tan", "New York"], EUR: ["Frankfurt'tan", "Frankfurt"], GBP: ["Londra'dan", "London"], JPY: ["Tokyo'dan", "Tokyo"] };
 
-  const S = { d: null, st: null, N: 0, rows: {}, keepZoom: false };
+  const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false };
+  // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye nötr gri
+  const RES_COLOR = "#4f5b66";
+  const resSer = () => {
+    const sel = $("resSeries"), ser = S.res && S.res.series;
+    if (!ser) return null;
+    const key = sel && ser[sel.value] ? sel.value : (ser.net ? "net" : Object.keys(ser)[0]);
+    const r = ser[key];
+    return r && r.dates && r.dates.length ? Object.assign({ key }, r) : null;
+  };
   const sel = (id) => document.querySelector(`#${id} [aria-checked=true]`).dataset.c;
   const chosen = () => Object.keys(COLOR).filter((c) => { const b = $("ck_" + c); return b && b.checked; });
   const cfg = () => ({
     f: sel("fSeg"), mode: sel("modeSeg"),
     days: Math.max(1, Math.min(2500, Math.round(parseFloat($("days").value) || 365))),
     curs: chosen(), ann: sel("annSeg") === "ann",
+    showRes: !!($("showRes") && $("showRes").checked && resSer()),
   });
 
   // ── Hesap ─────────────────────────────────────────────────────────────
@@ -141,13 +151,21 @@
       return;
     }
     if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
-    S.trData = traces;
+    S.trData = traces.slice();
     const [x0, x1] = fullRange(k);
+    if (k.showRes) {
+      const R = resSer(), rx = [], ry = [], rc = [], est = R.kind === "estimate";
+      R.dates.forEach((d, i) => { if (d >= x0 && R.values[i] != null) { rx.push(d); ry.push(R.values[i]); rc.push(fdate(d)); } });
+      traces.push({ x: rx, y: ry, yaxis: "y2", customdata: rc, type: "scatter", mode: "lines",
+        name: L("TCMB rezervi (sağ eksen)", "CBRT reserves (right axis)"),
+        line: { color: RES_COLOR, width: 1.6, dash: est ? "dash" : "solid" },
+        hovertemplate: `${esc(L(R.label_tr, R.label_en))}: %{y:,.1f} ${L("mlr $", "bn $")} (%{customdata})<extra></extra>` });
+    }
     const ink = css("--ink"), rule = css("--rule"), narrow = window.innerWidth < 700;
     const layout = {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: css("--sans") || "IBM Plex Sans, sans-serif", color: ink, size: 12.5 },
-      margin: { l: 58, r: 18, t: narrow ? 50 : 52, b: narrow ? 64 : 44 }, hovermode: "x unified", dragmode: "zoom",
+      margin: { l: 58, r: k.showRes ? 62 : 18, t: narrow ? 50 : 52, b: narrow ? (k.showRes ? 84 : 64) : 44 }, hovermode: "x unified", dragmode: "zoom",
       hoverlabel: { bgcolor: "#ffffff", bordercolor: rule, font: { color: ink, size: 12.5 } },
       // köşedeki dönem/yıllık seçicisine yer açmak için gösterge sağda; dar ekranda grafiğin altında
       legend: narrow ? { orientation: "h", x: 0, y: -0.1, yanchor: "top", font: { color: ink, size: 12 } }
@@ -162,6 +180,11 @@
           : (k.ann ? L("TRY − diğer, yıllıklandırılmış (puan)", "TRY − other, annualised (pp)") : L("TRY getirisi − diğer (yüzde puan)", "TRY return − other (percentage points)")),
           font: { color: css("--muted"), size: 12 } } },
     };
+    if (k.showRes) {
+      layout.yaxis2 = { overlaying: "y", side: "right", fixedrange: true, showgrid: false, zeroline: false,
+        range: y2Range(x0, x1), autorange: false, tickfont: { color: RES_COLOR },
+        title: { text: L("Rezerv (milyar USD)", "Reserves (USD bn)"), font: { color: RES_COLOR, size: 12 } } };
+    }
     const prevRange = gd.layout && gd.layout.xaxis && gd.layout.xaxis.autorange !== true && gd.layout.xaxis.range;
     if (prevRange && S.keepZoom) layout.xaxis.range = prevRange.slice();
     Plotly.react(gd, traces, layout, plotConfig());
@@ -178,7 +201,17 @@
     const D = S.d.dates;
     let lo = null, hi = null;
     for (const c of series(k)) for (let i = 0; i < S.N; i++) if (value(k, c, i)) { if (lo == null || D[i] < lo) lo = D[i]; if (hi == null || D[i] > hi) hi = D[i]; }
+    if (k.showRes && hi != null) { const rd = resSer().dates, last = rd[rd.length - 1]; if (last > hi) hi = last; }
     return [lo, hi];
+  }
+  /* Görünen aralıktaki rezerv değerlerine göre sağ eksen sınırları */
+  function y2Range(lo, hi) {
+    const R = resSer();
+    let mn = Infinity, mx = -Infinity;
+    if (R) R.dates.forEach((d, i) => { const v = R.values[i]; if (v != null && d >= lo && d <= hi) { mn = Math.min(mn, v); mx = Math.max(mx, v); } });
+    if (!isFinite(mn)) return [0, 1];
+    const pad = Math.max((mx - mn) * 0.08, 0.5);
+    return [mn - pad, mx + pad];
   }
   function yRange(lo, hi) {
     let mn = Infinity, mx = -Infinity;
@@ -205,7 +238,8 @@
     const xt = days > (narrow ? 1300 : 900) ? { "xaxis.dtick": narrow ? "M24" : "M12", "xaxis.tickformat": "%Y", "xaxis.ticklabelmode": "period" }
       : days > (narrow ? 500 : 300) ? { "xaxis.dtick": "M3", "xaxis.tickformat": "%b %Y", "xaxis.ticklabelmode": "instant" }
       : { "xaxis.dtick": "M1", "xaxis.tickformat": "%b %Y", "xaxis.ticklabelmode": "instant" };
-    Plotly.relayout(gd, Object.assign({ "yaxis.range": yRange(lo, hi), "yaxis.autorange": false }, xt));
+    const y2 = cfg().showRes ? { "yaxis2.range": y2Range(lo, hi), "yaxis2.autorange": false } : {};
+    Plotly.relayout(gd, Object.assign({ "yaxis.range": yRange(lo, hi), "yaxis.autorange": false }, y2, xt));
   }
   function onRelayout(ev) {
     // Kendi y ekseni güncellemelerimiz de bu olayı tetikler; yalnızca tarih aralığı değişince ölçekle
@@ -316,6 +350,18 @@
       `<label><input type="checkbox" id="ck_${c}"${DEFAULT.includes(c) ? " checked" : ""}> <span class="swatch" style="background:${COLOR[c]}"></span>${c}</label>`).join("");
     for (const c of Object.keys(COLOR)) { const b = $("ck_" + c); if (b) b.addEventListener("change", () => { S.keepZoom = true; render(); S.keepZoom = false; }); }
   }
+  /* Rezerv seçeneği: reserves.json'daki seriler (tahmin serisi yalnızca ana çalışmada yayımlandıysa gelir) */
+  function renderResOptions() {
+    const sel = $("resSeries"), box = $("resPick");
+    const ser = (S.res && S.res.series) || {};
+    const keys = ["gross", "net", "netExSwapEst"].filter((k) => ser[k] && ser[k].dates && ser[k].dates.length);
+    if (!keys.length) { box.hidden = true; $("showRes").disabled = true; $("showRes").checked = false; return; }
+    const cur = sel.value || safeGet("tlref-res") || "net";
+    sel.innerHTML = keys.map((k) => `<option value="${k}">${esc(L(ser[k].label_tr, ser[k].label_en))}</option>`).join("");
+    sel.value = keys.includes(cur) ? cur : (keys.includes("net") ? "net" : keys[0]);
+    box.hidden = !$("showRes").checked;
+    $("resDisclosure").hidden = !ser.netExSwapEst;
+  }
   function applyLanguage() {
     document.documentElement.lang = LANG;
     $("langBtn").textContent = isEN() ? "Türkçe" : "English";
@@ -324,6 +370,7 @@
     $("metaLine").textContent = L(
       `Değerleme günleri: ${fdate(m.start)} – ${fdate(m.end)} · Kurlar: ${m.fx_tr} · Son TLREF: ${fdate(tl.last)}`,
       `Valuation days: ${fdate(m.start)} – ${fdate(m.end)} · FX: ${m.fx_en} · Latest TLREF: ${fdate(tl.last)}`);
+    renderResOptions();
     S.keepZoom = true; render(); S.keepZoom = false;
     convTable(); statusTable();
   }
@@ -346,13 +393,18 @@
     let t = null;
     $("days").addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 250); });
     $("dlMain").addEventListener("click", download);
+    $("showRes").addEventListener("change", () => { $("resPick").hidden = !$("showRes").checked; S.keepZoom = true; render(); S.keepZoom = false; });
+    $("resSeries").addEventListener("change", () => { safeSet("tlref-res", $("resSeries").value); S.keepZoom = true; render(); S.keepZoom = false; });
     document.documentElement.lang = LANG;
     try {
-      const [d, st] = await Promise.all([
+      // Rezerv dosyası isteğe bağlıdır: yüklenemezse seçenek kapanır, carry grafiği etkilenmez
+      const opt = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const [d, st, res] = await Promise.all([
         fetch("data/em_carry.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-        fetch("data/em_status.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        opt("data/em_status.json"), opt("data/reserves.json"),
       ]);
       S.d = d; S.st = st; S.N = d.dates.length;
+      S.res = res && res.series && res.series.net ? res : null;
       buildChecks();
       applyLanguage();
     } catch (err) {
