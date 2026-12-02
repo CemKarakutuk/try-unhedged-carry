@@ -2,102 +2,94 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TL Mevduat Getirileri ve Dolarizasyon Analizi</title>
-<meta name="description" content="Türkiye'de TL mevduata ödenen faizin, kur hareketi sonrasında döviz ve altın cinsinden sağladığı getirinin analizi (2002–günümüz).">
-<!-- Paylaşım önizlemesi (sosyal medya kartı) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Unhedged TRY Carry Trade</title>
+<meta name="description" content="A Historical Analysis of Overnight Funding Rates and FX-Adjusted Returns">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://cemkarakutuk.github.io/try-deposit-analytics/">
-<meta property="og:title" content="TL Mevduat Getirileri ve Dolarizasyon Analizi">
-<meta property="og:description" content="TL mevduata ödenen faizin, kur hareketi ve stopaj sonrasında döviz ve altın cinsinden sağladığı 12 aylık net getiri. Haftalık, 2002–günümüz, TCMB EVDS verisi.">
-<meta property="og:image" content="https://cemkarakutuk.github.io/try-deposit-analytics/assets/og-preview.png">
+<meta property="og:title" content="Global Unhedged TRY Carry Trade">
+<meta property="og:description" content="A Historical Analysis of Overnight Funding Rates and FX-Adjusted Returns">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://cemkarakutuk.github.io/try-unhedged-carry/">
+<meta property="og:site_name" content="Global Unhedged TRY Carry Trade">
+<meta property="og:image" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
+<meta property="og:image:secure_url" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="2002–2026 arasında USD carry trade'inin 12 aylık net getirisini gösteren grafik">
-<meta property="og:locale" content="tr_TR">
+<meta property="og:image:alt" content="365-day gross return of a USD-funded TLREF carry trade by opening date, 2019–2025">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TL Mevduat Getirileri ve Dolarizasyon Analizi">
-<meta name="twitter:description" content="TL mevduata ödenen faizin, kur hareketi ve stopaj sonrasında döviz ve altın cinsinden sağladığı 12 aylık net getiri. Haftalık, 2002–günümüz.">
-<meta name="twitter:image" content="https://cemkarakutuk.github.io/try-deposit-analytics/assets/og-preview.png">
+<meta name="twitter:title" content="Global Unhedged TRY Carry Trade">
+<meta name="twitter:description" content="A Historical Analysis of Overnight Funding Rates and FX-Adjusted Returns">
+<meta name="twitter:image" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
+<link rel="canonical" href="https://cemkarakutuk.github.io/try-unhedged-carry/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=6">
+<link rel="stylesheet" href="assets/css/styles.css?v=8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<!--PLOTLY-->
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<script>window.Plotly || document.write('<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"><\/script>')</script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
+<!--/PLOTLY-->
+<script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" }, options: { enableMenu: false } };</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 </head>
 <body>
 
 <header class="masthead">
   <div class="wrap">
-    <h1>TL Mevduat Getirileri ve Dolarizasyon Analizi</h1>
-    <p class="subtitle">TL mevduata yatırılan dövizin 12 aylık net getirisi, haftalık, 2002–günümüz</p>
+    <h1>Global Unhedged TRY Carry Trade</h1>
+    <p class="subtitle">
+      <span data-lang="tr">Gecelik fonlama faizleri ve kur etkisine göre düzeltilmiş getirilerin tarihsel analizi</span>
+      <span data-lang="en">A Historical Analysis of Overnight Funding Rates and FX-Adjusted Returns</span>
+    </p>
     <p class="meta" id="metaLine">Veri yükleniyor…</p>
+    <a class="cta" href="em.html">
+      <span class="cta-main"><span data-lang="tr">TRY carry'yi diğer gelişmekte olan piyasalarla karşılaştırın</span><span data-lang="en">Compare the TRY carry with other emerging markets</span></span>
+      <span class="cta-sub">BRL · MXN · ZAR · COP · HUF · IDR · INR</span>
+      <span class="cta-arrow" aria-hidden="true">→</span>
+    </a>
+    <button type="button" id="langBtn">English</button>
   </div>
 </header>
 
 <section class="controls" aria-label="Analiz ayarları">
   <div class="wrap controls-inner">
     <div class="ctl">
-      <span class="ctl-label" id="curLabel">Döviz</span>
+      <span class="ctl-label" id="curLabel"><span data-lang="tr">Borçlanılan döviz</span><span data-lang="en">Funding currency</span></span>
       <div class="seg" role="radiogroup" aria-labelledby="curLabel" id="curSeg">
-        <button type="button" role="radio" data-cur="USD" aria-checked="true">USD</button>
-        <button type="button" role="radio" data-cur="EUR" aria-checked="false">EUR</button>
-        <button type="button" role="radio" data-cur="GBP" aria-checked="false">GBP</button>
-        <button type="button" role="radio" data-cur="XAU" aria-checked="false">Gram altın</button>
+        <button type="button" role="radio" data-cur="USD" aria-checked="true" title="New York · SOFR">USD</button>
+        <button type="button" role="radio" data-cur="EUR" aria-checked="false" title="Frankfurt · €STR">EUR</button>
+        <button type="button" role="radio" data-cur="GBP" aria-checked="false" title="London · SONIA">GBP</button>
+        <button type="button" role="radio" data-cur="JPY" aria-checked="false" title="Tokyo · TONA">JPY</button>
       </div>
     </div>
     <label class="ctl">
-      <span class="ctl-label">TL faiz serisi</span>
-      <select id="ser">
-        <option value="tum">Toplam (tüm vadeler)</option>
-        <option value="m1">1 aya kadar vadeli</option>
-        <option value="m3">3 aya kadar vadeli</option>
-        <option value="m6">6 aya kadar vadeli</option>
-        <option value="y1">1 yıla kadar vadeli</option>
-        <option value="y1p">1 yıl ve daha uzun vadeli</option>
-      </select>
+      <span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
+      <input id="days" class="days" type="number" min="1" max="2500" step="1" value="365">
     </label>
     <label class="ctl">
-      <span class="ctl-label">Vade (yenileme)</span>
-      <select id="term">
-        <option value="m1">1 ay</option>
-        <option value="m3">3 ay</option>
-        <option value="m6">6 ay</option>
-        <option value="y1" selected>1 yıl</option>
-        <option value="y1p">1 yıldan uzun</option>
-      </select>
-    </label>
-    <label class="ctl">
-      <span class="ctl-label">Stopaj</span>
-      <select id="taxMode">
-        <option value="period">Dönemin oranları</option>
-        <option value="fixed">Sabit oran</option>
-        <option value="none">Stopajsız (brüt)</option>
-      </select>
-    </label>
-    <label class="ctl" id="fixedWrap" hidden>
-      <span class="ctl-label">Sabit stopaj (%)</span>
-      <input id="fixedTax" type="number" min="0" max="100" step="0.5" value="15">
-    </label>
-    <label class="ctl">
-      <span class="ctl-label">Enflasyon ölçütü</span>
-      <select id="deflator">
-        <option value="tufe">TÜFE</option>
-        <option value="ufe">Yİ-ÜFE</option>
+      <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
+      <select id="margin">
+        <option value="0" data-tr="Yok (referans faiz)" data-en="None (reference rate)">Yok (referans faiz)</option>
+        <option value="25" data-tr="+25 bps" data-en="+25 bps">+25 bps</option>
+        <option value="50" data-tr="+50 bps" data-en="+50 bps">+50 bps</option>
+        <option value="100" data-tr="+100 bps" data-en="+100 bps">+100 bps</option>
+        <option value="150" data-tr="+150 bps" data-en="+150 bps">+150 bps</option>
+        <option value="250" data-tr="+250 bps" data-en="+250 bps">+250 bps</option>
+        <option value="300" data-tr="+300 bps" data-en="+300 bps">+300 bps</option>
       </select>
     </label>
     <div class="ctl checks">
-      <span class="ctl-label">Gösterim</span>
+      <span class="ctl-label"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
       <div class="check-row">
-        <label><input type="checkbox" id="spread" checked> Kur makası</label>
-        <label><input type="checkbox" id="annualize"> Yıllıklandır</label>
-        <label><input type="checkbox" id="showTl"> TL nominal</label>
-        <label><input type="checkbox" id="showReal" checked> Reel TL</label>
-        <label><input type="checkbox" id="showEvents" checked> Olaylar</label>
+        <label><input type="checkbox" id="spread" checked> <span data-lang="tr">Kur makası</span><span data-lang="en">FX spread</span></label>
+        <label><input type="checkbox" id="showEvents" checked> <span data-lang="tr">Olaylar</span><span data-lang="en">Events</span></label>
+        <label><input type="checkbox" id="showRes"> <span data-lang="tr">TCMB rezervleri</span><span data-lang="en">CBRT reserves</span></label>
       </div>
+      <label class="res-pick" id="resPick" hidden><span class="sr-only"><span data-lang="tr">Rezerv serisi</span><span data-lang="en">Reserve series</span></span>
+        <select id="resSeries"></select>
+      </label>
     </div>
   </div>
 </section>
@@ -105,118 +97,277 @@
 <main class="wrap">
 
   <section class="block" id="bulgu">
-    <h2><span class="num">1</span>Carry trade getirisi: 12 aylık pencere</h2>
-    <div id="mainChart" class="chart chart-main" role="img" aria-label="Başlangıç haftasına göre 12 aylık carry trade getirisi"></div>
+    <h2><span class="num">1</span><span id="chartTitle">Carry trade getirisi</span></h2>
+    <div class="chart-box">
+      <div class="seg seg-sm chart-mode" role="radiogroup" id="modeSeg" aria-label="Getiri gösterimi / Return display">
+        <button type="button" role="radio" data-mode="period" aria-checked="true"><span data-lang="tr">Dönem getirisi</span><span data-lang="en">Period return</span></button>
+        <button type="button" role="radio" data-mode="annual" aria-checked="false"><span data-lang="tr">Yıllıklandırılmış</span><span data-lang="en">Annualised</span></button>
+      </div>
+      <div id="mainChart" class="chart chart-main" role="img" aria-label="Carry trade getirisi"></div>
+    </div>
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
-      Düz çizgi tamamlanmış 12 aylık dönemleri, kesikli çizgi henüz 52 haftası dolmamış dönemlerin bugüne kadar gerçekleşen kümülatif getirisini gösterir.
-      "Yıllıklandır" seçilirse kesikli çizgi 13–51 haftadır (1 aylık vadede 5–51 haftadır) süren dönemlerin yıllık bileşik getirisine döner. Bir haftaya tıklayarak o tarihten bugüne, grafiği yakınlaştırarak da görünen aralık için dönem analizini açabilirsiniz. Çift tıklama tüm döneme döner.
+      <span data-lang="tr">Her nokta, o gün açılıp girilen gün sayısı sonunda kapatılan pozisyonun o süredeki getirisidir; grafiğin sol üstünden yıllıklandırılmış getiriye geçebilirsiniz. Bir güne tıklayarak aşağıdaki hesaplamayı o tarihten başlatabilirsiniz. Çift tıklama tüm döneme döner.</span>
+      <span data-lang="en">Each point is the return of a position opened on that day and closed after the entered number of days, over that period; switch to the annualised return at the top left of the chart. Click a day to start the calculation below from that date. Double-click to return to the full period.</span>
     </p>
     <p class="intro">
-      Bu çalışma; yerleşik yatırımcıların döviz ve kur korumalı mevduattan (KKM) Türk lirası mevduata yönlendirilmesi ile yabancı carry trade akımlarının çekilmesi amacıyla TL mevduata sağlanan getiri düzeyini incelemektedir.
-      Ölçüt, TL mevduata yatırılan dövizin stopaj ve kur hareketi sonrasında aynı döviz cinsinden sağladığı net getiridir.
-      Varsayılan gösterim: toplam TL tasarruf mevduatı faizinin (TP.TRYTAS.MT06) yıllık işletildiği ABD doları carry trade'inin 12 aylık net getirisi.
+      <span data-lang="tr">Bu çalışma, düşük faizli bir para biriminde gecelik borçlanıp Türk lirası gecelik referans faizi TLREF ile değerlendirilen carry trade'in 2019'dan bu yana sağladığı brüt getiriyi inceler. Fonlama tarafında dört merkez bankasının gecelik risksiz referans faizleri kullanılır: ABD'de SOFR, euro bölgesinde €STR, Birleşik Krallık'ta SONIA ve Japonya'da TONA. Getiri, borçlanılan döviz cinsinden ve borçlanılan tutara göre hesaplanır.</span>
+      <span data-lang="en">This study examines the gross return since 2019 of borrowing overnight in a low-yielding currency and earning the Turkish lira overnight reference rate, TLREF. The funding legs use the overnight risk-free reference rates of four central banks: SOFR in the United States, €STR in the euro area, SONIA in the United Kingdom and TONA in Japan. The return is measured in the borrowed currency, relative to the amount borrowed.</span>
     </p>
     <div class="stats" id="stats"></div>
     <div class="toolbar">
-      <button type="button" class="btn" id="dlMain">Grafik verisini indir (CSV)</button>
+      <button type="button" class="btn" id="dlMain"><span data-lang="tr">Grafik verisini indir (CSV)</span><span data-lang="en">Download chart data (CSV)</span></button>
     </div>
   </section>
 
-  <section class="block" id="donem">
-    <h2><span class="num">2</span>Dönem analizi</h2>
-    <p class="lead">Başlangıç ve bitiş tarihini seçin ya da yukarıdaki grafikte bir haftaya tıklayın. Değerler seçilen dönem için kümülatiftir; yıllık bileşik karşılıkları kartlarda verilir.</p>
+  <section class="block" id="hesap">
+    <h2><span class="num">2</span><span data-lang="tr">Hesaplama</span><span data-lang="en">Calculation</span></h2>
+    <p class="lead">
+      <span data-lang="tr">Açılış tarihini seçin ya da grafikte bir güne tıklayın, gün sayısını yazın. Pozisyonun her değerleme günündeki TL bakiyesi, borcu, kuru ve değeri aşağıda hesaplanır.</span>
+      <span data-lang="en">Choose an opening date or click a day on the chart, then enter the number of days. The position's TL balance, debt, exchange rate and value on every valuation day are calculated below.</span>
+    </p>
     <div class="period-controls">
-      <label class="ctl"><span class="ctl-label">Başlangıç</span><input type="date" id="pStart"></label>
-      <label class="ctl"><span class="ctl-label">Bitiş</span><input type="date" id="pEnd"></label>
-      <label class="ctl"><span class="ctl-label" id="amtLabel">Tutar (USD)</span><input type="number" id="pAmount" min="1" step="1000" value="100000"></label>
-      <div class="quick">
-        <button type="button" class="btn ghost" data-quick="52" title="Başlangıçtan itibaren 1 yıl">1 yıl</button>
-        <button type="button" class="btn ghost" data-quick="156" title="Başlangıçtan itibaren 3 yıl">3 yıl</button>
-        <button type="button" class="btn ghost" data-quick="260" title="Başlangıçtan itibaren 5 yıl">5 yıl</button>
-        <button type="button" class="btn ghost" data-quick="toEnd" title="Başlangıçtan bugüne">Bugüne kadar</button>
-      </div>
+      <label class="ctl"><span class="ctl-label"><span data-lang="tr">Açılış tarihi</span><span data-lang="en">Opening date</span></span><input type="date" id="cStart"></label>
+      <label class="ctl"><span class="ctl-label"><span data-lang="tr">Gün sayısı</span><span data-lang="en">Number of days</span></span><input type="number" class="days" id="cDays" min="1" max="2900" step="1" value="365"></label>
+      <label class="ctl"><span class="ctl-label" id="amtLabel">Tutar (USD)</span><input type="number" id="cAmount" min="1" step="1000" value="100000"></label>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="chart-note" id="cumNote"></p>
-    <details class="rolls">
-      <summary>Mevduat dökümü: faiz, stopaj ve bakiye</summary>
-      <div class="scroll"><table id="rollTable"></table></div>
+    <p class="chart-note" id="calcNote"></p>
+    <details class="rolls" open>
+      <summary><span data-lang="tr">Hesap dökümü: her değerleme gününde faiz, borç, kur ve pozisyon değeri</span><span data-lang="en">Calculation detail: interest, debt, exchange rate and position value on each valuation day</span></summary>
+      <div class="toolbar">
+        <button type="button" class="btn" id="dlCalc"><span data-lang="tr">Hesap dökümünü indir (CSV)</span><span data-lang="en">Download calculation detail (CSV)</span></button>
+      </div>
+      <div class="scroll tall"><table id="rollTable"></table></div>
     </details>
   </section>
 
   <section class="block prose" id="yontem">
-    <h2><span class="num">3</span>Yöntem</h2>
+    <h2><span class="num">3</span><span data-lang="tr">Metodoloji</span><span data-lang="en">Methodology</span></h2>
     <div class="cols">
       <div>
-        <h3>Carry trade getirisi</h3>
-        <p>Yatırımcı başlangıç haftasında dövizini (ya da altınını) bankaya satarak TL'ye çevirir ve seçilen vadede TL mevduata yatırır.
-        Vade sonunda anapara ve net faiz, o haftanın faiz oranıyla yeniden yatırılır. Dönem sonunda TL bakiye tekrar dövize çevrilir.
-        Getiri, başlangıçtaki döviz tutarına göre döviz cinsinden hesaplanır.</p>
-        <p>Faiz serisi ile vade birbirinden bağımsız seçilir. Faiz her vadede <em>bakiye × yıllık oran × gün / 365</em> olarak işler;
-        vade sonunda anapara ve net faiz, o haftanın seçilen faiz serisi oranıyla yeniden yatırılır.
-        Vadeler 1 ay için 4, 3 ay için 13, 6 ay için 26, 1 yıl ve daha uzun vade için 52 haftadır.
-        Varsayılan gösterimde toplam (tüm vadeler) faiz serisi yıllık işletilir: başlangıç haftasının oranıyla 52 haftalık tek bir mevduat açılır, faiz vade sonunda bir kez tahakkuk eder ve "1 yıla kadar" stopajı uygulanır.
-        Bir faiz serisi seçildiğinde vade, serinin kendi vadesine ayarlanır; istenirse ayrıca değiştirilebilir.</p>
-        <h3>Stopaj</h3>
-        <p>Her vadede, vadenin açıldığı veya yenilendiği tarihte geçerli stopaj oranı brüt faizden düşülür.
-        Stopaj kademesi seçilen vadeye göre belirlenir: 1, 3 ve 6 aylık vadelerde "6 aya kadar",
-        1 yıllık vadede "1 yıla kadar", 1 yıldan uzun vadede "1 yıldan uzun" oranı uygulanır.</p>
-        <div class="scroll"><table id="taxTable" class="compact"></table></div>
+        <h3><span data-lang="tr">Carry Trade Getirisinin Hesaplanması</span><span data-lang="en">Calculating the Carry Trade Return</span></h3>
+        <div data-lang="tr">
+          <p>Bu model, yabancı para borçlanılarak Türk lirasına yatırım yapılan, kur riskinden korunmasız (unhedged) bir carry trade stratejisinin tarihsel getirilerini hesaplar.</p>
+          <p>Yatırımcı, açılış tarihinde yabancı para borçlanır ve TCMB döviz alış kurundan TL'ye çevirir. TL bakiye TLREF üzerinden faiz kazanırken yabancı para borcu da ilgili gecelik referans faiz ve seçilen borçlanma marjıyla büyür. Vade sonunda TL bakiye döviz satış kurundan yabancı paraya çevrilir ve birikmiş borç geri ödenir.</p>
+          <p>Borçlanma maliyeti sonrası teorik getiri:</p>
+        </div>
+        <div data-lang="en">
+          <p>This model calculates the historical returns of an unhedged carry trade strategy in which foreign currency is borrowed and invested in Turkish lira.</p>
+          <p>On the opening date the investor borrows foreign currency and converts it into TL at the CBRT foreign exchange buying rate. While the TL balance earns interest at TLREF, the foreign currency debt grows at the relevant overnight reference rate plus the selected borrowing margin. At maturity the TL balance is converted back into foreign currency at the selling rate and the accrued debt is repaid.</p>
+          <p>Theoretical return after borrowing cost:</p>
+        </div>
+        <div class="math">\[ R(t_0,t)=\frac{A(t_0)}{S(t)}\times\frac{I_{TL}(t)}{I_{TL}(t_0)}-\frac{I_{F,m}(t)}{I_{F,m}(t_0)} \]</div>
+        <ul class="vars" data-lang="tr">
+          <li>\(R\): Borçlanma maliyeti sonrası dönemsel getiri.</li>
+          <li>\(t_0,\ t\): Açılış ve kapanış tarihleri.</li>
+          <li>\(A(t_0)\): Açılış tarihindeki döviz alış kuru.</li>
+          <li>\(S(t)\): Kapanış tarihindeki döviz satış kuru.</li>
+          <li>\(I_{TL}\): TLREF bileşik faiz birikim endeksi.</li>
+          <li>\(I_{F,m}\): Borçlanma marjı dahil yabancı para faiz birikim endeksi.</li>
+        </ul>
+        <ul class="vars" data-lang="en">
+          <li>\(R\): Period return after borrowing cost.</li>
+          <li>\(t_0,\ t\): Opening and closing dates.</li>
+          <li>\(A(t_0)\): Foreign exchange buying rate on the opening date.</li>
+          <li>\(S(t)\): Foreign exchange selling rate on the closing date.</li>
+          <li>\(I_{TL}\): TLREF compounded accrual index.</li>
+          <li>\(I_{F,m}\): Foreign currency accrual index including the borrowing margin.</li>
+        </ul>
+        <div data-lang="tr">
+          <p>Endekslerin kapanış ve açılış değerleri arasındaki oran, ilgili dönemin birikim katsayısını gösterir.</p>
+          <p>Getiri, yabancı para borcunun anapara ve birikmiş faizinin geri ödenmesinden sonra kalan tutarın başlangıçta borçlanılan anaparaya oranıdır. <strong>Özkaynak getirisi (ROE) değildir.</strong> İşlem ücretleri, vergiler ve diğer uygulama maliyetleri dahil edilmemiştir.</p>
+        </div>
+        <div data-lang="en">
+          <p>The ratio of an index's closing value to its opening value gives the accrual factor for the period.</p>
+          <p>The return is the amount remaining after repaying the principal and accrued interest on the foreign currency debt, divided by the principal originally borrowed. <strong>It is not a return on equity (ROE).</strong> Transaction fees, taxes and other implementation costs are not included.</p>
+        </div>
+
+        <h3><span data-lang="tr">Gecelik Faiz Birikimi</span><span data-lang="en">Overnight Interest Accrual</span></h3>
+        <div data-lang="tr">
+          <p>Modelde TLREF (TRY), SOFR (USD), €STR (EUR), SONIA (GBP) ve TONA (JPY) kullanılır.</p>
+          <p>Her faiz oranı, ait olduğu işlem tarihinden sonraki işlem tarihine kadar geçerlidir. Hafta sonları ve tatillerde son geçerli oran, aradaki takvim günü sayısı kadar uygulanır.</p>
+        </div>
+        <div data-lang="en">
+          <p>The model uses TLREF (TRY), SOFR (USD), €STR (EUR), SONIA (GBP) and TONA (JPY).</p>
+          <p>Each rate applies from the trade date it refers to until the next trade date. Over weekends and holidays the last applicable rate is applied for the number of calendar days in between.</p>
+        </div>
+        <div class="math">\[ I(d_{i+1})=I(d_i)\left(1+\frac{r_i}{100}\times\frac{\Delta d_i}{B}\right) \]</div>
+        <ul class="vars" data-lang="tr">
+          <li>\(I(d_i)\): Dönem başındaki faiz birikim endeksi.</li>
+          <li>\(I(d_{i+1})\): Dönem sonundaki faiz birikim endeksi.</li>
+          <li>\(r_i\): Yıllık referans faiz oranı (%).</li>
+          <li>\(\Delta d_i\): İki işlem tarihi arasındaki takvim günü sayısı.</li>
+          <li>\(B\): Yıllık gün sayım bazı (360 veya 365).</li>
+        </ul>
+        <ul class="vars" data-lang="en">
+          <li>\(I(d_i)\): Accrual index at the start of the period.</li>
+          <li>\(I(d_{i+1})\): Accrual index at the end of the period.</li>
+          <li>\(r_i\): Annual reference rate (%).</li>
+          <li>\(\Delta d_i\): Number of calendar days between two trade dates.</li>
+          <li>\(B\): Annual day-count basis (360 or 365).</li>
+        </ul>
+        <p data-lang="tr">Her dönemde basit faiz uygulanır; dönemlerin birikim katsayıları çarpılarak bileşik faiz hesaplanır.</p>
+        <p data-lang="en">Simple interest is applied within each period; compound interest is obtained by multiplying the periods' accrual factors.</p>
+        <div class="scroll"><table class="compact">
+          <thead><tr><th><span data-lang="tr">Referans faiz</span><span data-lang="en">Reference rate</span></th><th><span data-lang="tr">Para birimi</span><span data-lang="en">Currency</span></th><th><span data-lang="tr">Gün sayımı</span><span data-lang="en">Day count</span></th></tr></thead>
+          <tbody>
+            <tr><td>TLREF</td><td>TRY</td><td>ACT/365</td></tr>
+            <tr><td>SOFR</td><td>USD</td><td>ACT/360</td></tr>
+            <tr><td>€STR</td><td>EUR</td><td>ACT/360</td></tr>
+            <tr><td>SONIA</td><td>GBP</td><td>ACT/365</td></tr>
+            <tr><td>TONA</td><td>JPY</td><td>ACT/365</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3><span data-lang="tr">Borçlanma Marjı</span><span data-lang="en">Borrowing Margin</span></h3>
+        <div data-lang="tr">
+          <p>Gecelik referans faizler, yatırımcıların gerçek borçlanma maliyetlerini doğrudan göstermez. Bu nedenle model, yabancı para fonlama faizine sabit bir borçlanma marjı eklenmesine izin verir.</p>
+          <p>Marj dahil yıllık fonlama faizi:</p>
+        </div>
+        <div data-lang="en">
+          <p>Overnight reference rates do not directly show investors' actual borrowing costs. The model therefore allows a fixed borrowing margin to be added to the foreign currency funding rate.</p>
+          <p>Annual funding rate including the margin:</p>
+        </div>
+        <div class="math">\[ r_{F,i}=r_{\mathrm{ref},i}+\frac{m}{100} \]</div>
+        <ul class="vars" data-lang="tr">
+          <li>\(r_{F,i}\): Marj dahil yıllık fonlama faizi (%).</li>
+          <li>\(r_{\mathrm{ref},i}\): İlgili gecelik referans faiz (%).</li>
+          <li>\(m\): Borçlanma marjı (baz puan, bps).</li>
+        </ul>
+        <ul class="vars" data-lang="en">
+          <li>\(r_{F,i}\): Annual funding rate including the margin (%).</li>
+          <li>\(r_{\mathrm{ref},i}\): The relevant overnight reference rate (%).</li>
+          <li>\(m\): Borrowing margin (basis points, bp).</li>
+        </ul>
+        <p data-lang="tr">Marj dahil fonlama endeksi:</p>
+        <p data-lang="en">Funding index including the margin:</p>
+        <div class="math">\[ I_{F,m}(d_{i+1})=I_{F,m}(d_i)\left(1+\frac{r_{F,i}}{100}\times\frac{\Delta d_i}{B_F}\right) \]</div>
+        <ul class="vars" data-lang="tr">
+          <li>\(I_{F,m}\): Marj dahil yabancı para fonlama endeksi.</li>
+          <li>\(\Delta d_i\): Geçen takvim günü sayısı.</li>
+          <li>\(B_F\): Yabancı para faizinin gün sayım bazı.</li>
+        </ul>
+        <ul class="vars" data-lang="en">
+          <li>\(I_{F,m}\): Foreign currency funding index including the margin.</li>
+          <li>\(\Delta d_i\): Number of calendar days elapsed.</li>
+          <li>\(B_F\): Day-count basis of the foreign currency rate.</li>
+        </ul>
+        <div data-lang="tr">
+          <p><strong>Marj seçenekleri:</strong> 0, +25, +50, +100, +150, +250 ve +300 bps.</p>
+          <p>Varsayılan marj <strong>0 bps</strong>'dir. Marj değiştirildiğinde tüm getiriler, grafikler ve tablolar yeniden hesaplanır. Seçenekler farklı fonlama maliyetlerini karşılaştırmak içindir; belirli kurumların gerçek borçlanma faizlerini temsil etmez.</p>
+          <p>Örneğin €STR −%0,58 ve marj +50 bps ise fonlama faizi −%0,08 olur.</p>
+        </div>
+        <div data-lang="en">
+          <p><strong>Margin options:</strong> 0, +25, +50, +100, +150, +250 and +300 bp.</p>
+          <p>The default margin is <strong>0 bp</strong>. When the margin is changed, all returns, charts and tables are recalculated. The options are for comparing different funding costs; they do not represent the actual borrowing rates of specific institutions.</p>
+          <p>For example, if €STR is −0.58% and the margin is +50 bp, the funding rate is −0.08%.</p>
+        </div>
       </div>
       <div>
-        <h3>Kur ve makas</h3>
-        <p>Kur makası açıkken giriş TCMB döviz alış kuruyla (döviz bankaya satılır), çıkış döviz satış kuruyla (döviz bankadan alınır) yapılır.
-        Kapalıyken iki uçta da alış kuru kullanılır. Bankaların uyguladığı makas TCMB makasından genellikle daha geniştir.
-        Gram altın için tek fiyat kullanıldığından makas uygulanmaz.</p>
-        <h3>Reel getiri</h3>
-        <p>Reel TL getiri, <em>(1 + nominal TL getiri) ÷ (1 + dönem enflasyonu) − 1</em> ile hesaplanır.
-        Dönem enflasyonu, başlangıç ve bitiş haftalarının ait olduğu ayların endeks değerlerinden bulunur.
-        Endeks verisi henüz açıklanmamış aylarda reel getiri hesaplanmaz.</p>
-        <h3>Yıllıklandırma</h3>
-        <p>52 haftadan kısa dönemlerde yıllık bileşik getiri <em>(1 + r)<sup>52/h</sup> − 1</em> ile hesaplanır (h: hafta).
-        Kısa dönemlerde kur oynaklığı yıllıklandırılmış değeri büyüttüğünden ana grafikte yalnızca en az 13 haftalık (1 aylık vadede en az 5 haftalık) dönemler gösterilir.
-        Ana grafikte yıllıklandırma isteğe bağlıdır: varsayılan olarak kesikli çizgi, 52 haftası dolmamış dönemlerin bugüne kadar gerçekleşen kümülatif getirisini <em>r</em> gösterir ve en kısa dönem sınırı uygulanmaz; yukarıdaki sınır yalnızca "Yıllıklandır" seçildiğinde geçerlidir. Tamamlanmış 12 aylık dönemler iki durumda da aynıdır.
-        Dönem sonu bir vadenin ortasına denk gelirse işlemiş faiz tahakkuk esasıyla hesaba katılır.</p>
-        <h3>Sınırlılıklar</h3>
-        <p>Faiz serileri bankaların akım bazlı ağırlıklı ortalamasıdır; bireysel yatırımcının elde ettiği oran farklı olabilir.
-        Döviz alımındaki işlem vergileri ve banka komisyonları modele dahil değildir.
-        EVDS haftalık kurları hafta ortalaması olarak indirildiğinde giriş ve çıkış kuru, gerçek işlem kurundan sapabilir; bu etki özellikle kur şoku haftalarında belirginleşir.</p>
-        <h3>Mevduat dolarizasyonu</h3>
-        <p>Sağ eksende gösterilebilen dört gösterge, yurt içi yerleşiklerin haftalık mevduat stokundan hesaplanır:
-        <em>Mevduat Dolarizasyonu = YP ÷ Toplam × 100</em> (P/N);
-        <em>Mevduat Dolarizasyonu (KKM Dahil) = (YP + KKM) ÷ Toplam × 100</em> ((P+Q)/N);
-        <em>Gerçek Kişi Mevduat Dolarizasyonu = Gerçek kişi YP ÷ (Gerçek kişi TL + Gerçek kişi YP) × 100</em> (T/(R+T));
-        <em>Tüzel Kişi Mevduat Dolarizasyonu = Tüzel kişi YP ÷ (Tüzel kişi TL + Tüzel kişi YP) × 100</em> (U/(S+U)).
-        Kıymetli maden hesapları YP mevduatın, KKM ise toplam (TL) mevduatın içinde yer aldığından ikisi de ayrıca eklenmez.
-        KKM dahil seri (kesikli çizgi) uygulamanın başladığı Aralık 2021'den itibaren hesaplanır; son gözlemden (Ağustos 2026) sonra KKM sıfır sayıldığından mevduat dolarizasyonuna eşittir.
-        Gerçek ve tüzel kişi ayrımı Haziran 2024'ten itibaren yayımlanmaktadır.</p>
+        <h3><span data-lang="tr">Döviz Kurları, Makas ve Kur Riski</span><span data-lang="en">Exchange Rates, Spread and Currency Risk</span></h3>
+        <div data-lang="tr">
+          <p>Modelde TCMB'nin USD/TRY, EUR/TRY, GBP/TRY ve JPY/TRY gösterge spot kurları kullanılır. JPY kurları 100 yen üzerinden yayımlandığından hesaplamada 100'e bölünür.</p>
+          <p><strong>Kur makası açıkken</strong> girişte döviz alış, çıkışta döviz satış kuru kullanılır. <strong>Kur makası kapalıyken</strong> her iki tarihte de orta kur kullanılır.</p>
+        </div>
+        <div data-lang="en">
+          <p>The model uses the CBRT's indicative spot rates for USD/TRY, EUR/TRY, GBP/TRY and JPY/TRY. Because JPY rates are published per 100 yen, they are divided by 100 in the calculation.</p>
+          <p><strong>With the FX spread enabled</strong>, the buying rate is used at entry and the selling rate at exit. <strong>With the FX spread disabled</strong>, the mid rate is used on both dates.</p>
+        </div>
+        <div class="math">\[ M(t)=\frac{A(t)+S(t)}{2} \]</div>
+        <p data-lang="tr">Burada \(M(t)\) orta kur, \(A(t)\) alış kuru, \(S(t)\) satış kurudur.</p>
+        <p data-lang="en">Here \(M(t)\) is the mid rate, \(A(t)\) the buying rate and \(S(t)\) the selling rate.</p>
+        <p data-lang="tr">Makas kapalıyken getiri:</p>
+        <p data-lang="en">Return with the spread disabled:</p>
+        <div class="math">\[ R_{\mathrm{mid}}(t_0,t)=\frac{M(t_0)}{M(t)}\times\frac{I_{TL}(t)}{I_{TL}(t_0)}-\frac{I_{F,m}(t)}{I_{F,m}(t_0)} \]</div>
+        <div data-lang="tr">
+          <p>\(R_{\mathrm{mid}}\), alış-satış makası hariç teorik getiridir. Diğer değişkenler ilk getiri formülüyle aynıdır.</p>
+          <p><strong>Strateji neden unhedged?</strong></p>
+          <p>Modelde yalnızca spot döviz kurları kullanılır. Yatırımcı girişte dövizini TL'ye çevirir, çıkışta ise o günün spot kurundan yeniden döviz alır. Çıkış kuru önceden sabitlenmediği için yatırımcı kur riskini taşır.</p>
+          <p>FX forward, gelecekteki döviz dönüşüm kurunu önceden belirler. FX swap ise farklı tarihlerde gerçekleşen iki bağlantılı döviz değişiminden oluşur. Bu işlemler uygun şekilde kullanıldığında kur riskinden korunma sağlayabilir.</p>
+          <p><strong>Bu modelde FX forward veya FX swap kullanılmaz.</strong> Dolayısıyla hesaplanan getiriler hedge edilmiş carry trade getirileri değildir. Offshore FX swap piyasasındaki swap-implied faizler ve likidite koşulları da modele dahil değildir.</p>
+        </div>
+        <div data-lang="en">
+          <p>\(R_{\mathrm{mid}}\) is the theoretical return excluding the buying-selling spread. The other variables are the same as in the first return formula.</p>
+          <p><strong>Why is the strategy unhedged?</strong></p>
+          <p>The model uses only spot exchange rates. The investor converts foreign currency into TL at entry and buys foreign currency back at that day's spot rate at exit. Because the exit rate is not fixed in advance, the investor bears currency risk.</p>
+          <p>An FX forward fixes the rate of a future currency conversion in advance. An FX swap consists of two linked currency exchanges on different dates. Used appropriately, these transactions can provide protection against currency risk.</p>
+          <p><strong>This model does not use FX forwards or FX swaps.</strong> The calculated returns are therefore not hedged carry trade returns. Swap-implied rates and liquidity conditions in the offshore FX swap market are not included in the model either.</p>
+        </div>
+
+        <h3><span data-lang="tr">Vade ve Değerleme</span><span data-lang="en">Holding Period and Valuation</span></h3>
+        <div data-lang="tr">
+          <p>Kullanıcı başlangıç tarihini ve hedef vadeyi seçer. Kapanış, hedef vadenin dolduğu gün veya sonrasındaki ilk mevcut değerleme tarihinde yapılır.</p>
+          <p>Hafta sonları ve tatiller nedeniyle gerçekleşen vade uzayabilir. Hesaplamalarda gerçek takvim günü sayısı kullanılır.</p>
+        </div>
+        <div data-lang="en">
+          <p>The user selects the opening date and the target holding period. The position is closed on the day the target period ends or on the first available valuation date after it.</p>
+          <p>Because of weekends and holidays the actual holding period can be longer. Calculations use the actual number of calendar days.</p>
+        </div>
+        <div class="math">\[ n=t-t_0 \]</div>
+        <p data-lang="tr">Burada \(n\), açılış ve kapanış arasında geçen takvim günü sayısıdır.</p>
+        <p data-lang="en">Here \(n\) is the number of calendar days between opening and closing.</p>
+        <p data-lang="tr">Farklı başlangıç tarihlerine aynı vade uygulanarak kayan vadeli (rolling) tarihsel getiri serileri oluşturulur.</p>
+        <p data-lang="en">Applying the same holding period to different opening dates produces rolling historical return series.</p>
+
+        <h3><span data-lang="tr">Sınırlılıklar</span><span data-lang="en">Limitations</span></h3>
+        <div data-lang="tr">
+          <p>Bu çalışma, gecelik referans faizler ve TCMB gösterge spot kurlarıyla oluşturulmuş teorik bir unhedged carry trade simülasyonudur.</p>
+          <p>Referans faizler gerçek borçlanma maliyetlerini, TCMB gösterge kurları ise gerçekleştirilebilir işlem fiyatlarını doğrudan yansıtmaz. Borçlanma marjı varsayımsaldır; işlem ücretleri, vergiler, teminat gereksinimleri ve likidite kısıtları modele dahil değildir.</p>
+          <p>Faizler ait oldukları işlem tarihlerine göre hesaplanır; verilerin yayımlanma saatleri ve gerçek zamanlı işlem imkânları dikkate alınmaz. Rolling getiriler örtüşen dönemler içerdiğinden gözlemler bağımsız değildir.</p>
+          <p><strong>Sonuçlar, fiilen elde edilebilir yatırım getirileri değil; faiz, kur ve fonlama maliyetlerinin tarihsel carry trade performansı üzerindeki teorik etkileridir.</strong></p>
+        </div>
+        <div data-lang="en">
+          <p>This study is a theoretical unhedged carry trade simulation built from overnight reference rates and CBRT indicative spot rates.</p>
+          <p>Reference rates do not directly reflect actual borrowing costs, and CBRT indicative rates do not directly reflect executable transaction prices. The borrowing margin is hypothetical; transaction fees, taxes, collateral requirements and liquidity constraints are not included in the model.</p>
+          <p>Interest is calculated according to the trade dates it refers to; data publication times and real-time trading possibilities are not taken into account. Because rolling returns contain overlapping periods, the observations are not independent.</p>
+          <p><strong>The results are not investment returns that could actually have been achieved; they are the theoretical effects of interest rates, exchange rates and funding costs on historical carry trade performance.</strong></p>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="block prose" id="veri">
-    <h2><span class="num">4</span>Veri ve kaynaklar</h2>
-    <h3 id="dataScopeTitle">Veri seçimi ve kapsam</h3>
-    <p id="dataScope">Kurumsal türev modellerine odaklanan çalışmalarda yaygın olarak kullanılan TLREF verisinin 2018/2019 öncesine uzanan bir geçmişi bulunmamaktadır.
-    Bu çalışmada zaman serisini 2000'lerin başına kadar kesintisiz uzatabilmek ve farklı makroekonomik rejimleri karşılaştırabilmek için
-    TCMB EVDS'de yayımlanan ağırlıklı ortalama TL tasarruf mevduatı faizleri (TP.TRYTAS.MT serileri) esas alınmıştır.
-    Çalışma bir yandan yurt içi yerleşiklerin döviz mevduatı ve KKM'den Türk lirasına geçiş kararlarındaki fiili fırsat maliyetini,
-    diğer yandan ödemeler dengesi finans hesabı altındaki mevduat yükümlülükleri (yurt dışı yerleşiklerin mevduat girişleri)
-    üzerinden gerçekleşen nakit carry dinamiklerini yansıtmayı amaçlamaktadır.</p>
+    <h2><span class="num">4</span><span data-lang="tr">Veri ve kaynaklar</span><span data-lang="en">Data and sources</span></h2>
+    <p data-lang="tr">TLREF serisi 2 Ocak 2019 işlem tarihinden itibaren kullanılır. €STR'nin ilk işlem tarihi 1 Ekim 2019, TONA'nın bu veri setindeki ilk işlem tarihi 4 Ocak 2019 olduğundan EUR ve JPY pozisyonları bu tarihlerden açılır.</p>
+    <p data-lang="en">The TLREF series is used from trade date 2 January 2019. The first €STR trade date is 1 October 2019 and the first TONA trade date in this dataset is 4 January 2019, so EUR and JPY positions open from those dates.</p>
     <ul class="sources">
-      <li><strong>Mevduat faizleri:</strong> TCMB EVDS, TL tasarruf mevduatı faiz oranları (akım, haftalık), TP.TRYTAS.MT01–MT06.</li>
-      <li><strong>Döviz kurları:</strong> TCMB EVDS, USD, EUR ve GBP döviz alış ve satış kurları (haftalık), TP.DK.*.A.YTL ve TP.DK.*.S.YTL.</li>
-      <li><strong>Gram altın:</strong> ICE, XAU/TRY (emtia CFD), haftalık TL/gram fiyatı.</li>
-      <li><strong>Fiyat endeksleri:</strong> TÜİK (EVDS üzerinden), TÜFE 2003=100 (TP.GENENDEKS.T1) ve Yİ-ÜFE (TP.TUFE1YI.T1), aylık.</li>
-      <li><strong>Stopaj oranları:</strong> Resmî Gazete'de yayımlanan Bakanlar Kurulu ve Cumhurbaşkanı kararları.</li>
-      <li><strong>Mevduat dolarizasyonu:</strong> TCMB EVDS, Haftalık Para ve Banka İstatistikleri, yurt içi yerleşiklerin mevduatı (haftalık, cuma stoku, bin TL):
-      toplam TP.HPBITABLO2.2, TL TP.HPBITABLO2.3, YP TP.HPBITABLO2.6, TL gerçek/tüzel kişi TP.HPBITABLO2.4/.5, YP gerçek/tüzel kişi TP.HPBITABLO2.7/.8.</li>
+      <li data-lang="tr"><strong>TLREF:</strong> Borsa İstanbul, EVDS TP.BISTTLREF.ORAN (günlük).</li>
+      <li data-lang="en"><strong>TLREF:</strong> Borsa İstanbul, EVDS TP.BISTTLREF.ORAN (daily).</li>
+      <li data-lang="tr"><strong>Döviz kurları:</strong> TCMB EVDS, USD, EUR, GBP ve JPY döviz alış ve satış kurları, TP.DK.*.A.YTL ve TP.DK.*.S.YTL (günlük; JPY 100 yen başına verilir).</li>
+      <li data-lang="en"><strong>Exchange rates:</strong> CBRT EVDS, USD, EUR, GBP and JPY buying and selling rates, TP.DK.*.A.YTL and TP.DK.*.S.YTL (daily; JPY quoted per 100 yen).</li>
+      <li data-lang="tr"><strong>SOFR:</strong> Federal Reserve Bank of New York. <strong>€STR:</strong> Avrupa Merkez Bankası. <strong>SONIA:</strong> Bank of England (IUDSOIA). <strong>TONA:</strong> Bank of Japan (FM01'STRDCLUCON).</li>
+      <li data-lang="tr"><strong>TCMB rezervleri:</strong> TCMB EVDS, haftalık brüt rezervler TP.AB.TOPLAM, altın TP.AB.C1 ve döviz TP.AB.C2 (milyon USD) ile Stand-By tanımlı net uluslararası rezervler TP.AB.N06 (bin TL). Net rezervler, bilanço tarihinde saat 15:30'da belirlenen TCMB USD döviz alış kuruyla milyar USD'ye çevrilir. Seçilen seri grafikte sağ eksende gösterilir.</li>
+      <li data-lang="en"><strong>SOFR:</strong> Federal Reserve Bank of New York. <strong>€STR:</strong> European Central Bank. <strong>SONIA:</strong> Bank of England (IUDSOIA). <strong>TONA:</strong> Bank of Japan (FM01'STRDCLUCON).</li>
+      <li data-lang="en"><strong>CBRT reserves:</strong> CBRT EVDS, weekly gross reserves TP.AB.TOPLAM, gold TP.AB.C1 and foreign currency TP.AB.C2 (USD millions), and Stand-By net international reserves TP.AB.N06 (thousand TL). Net reserves are converted to USD billions at the CBRT USD buying rate set at 15:30 on the balance-sheet date. The selected series is shown on the right axis of the chart.</li>
     </ul>
-    <p class="meta" id="updateNote">EVDS serileri her hafta (faiz, kur, mevduat) ve her ay (TÜFE, Yİ-ÜFE, politika faizi) otomatik olarak eklenir.</p>
+    <div id="resDisclosure" hidden>
+      <p class="note" data-lang="tr">Günlük swap hariç net rezervler, TCMB analitik bilançosu, gösterge niteliğindeki döviz kurları, yurt içi swap pozisyonları ve aylık uluslararası rezervler ve döviz likiditesi istatistikleri kullanılarak bağımsız olarak tahmin edilmektedir. Yurt dışı swap pozisyonları mevcut son aylık gözlemlerden tahmin edilmekte ve yeni veri yayımlanana kadar sabit tutulmaktadır. Bu nedenle günlük tahminler gerçekleşen rezerv pozisyonlarından farklılaşabilir. Bu seri TCMB tarafından yayımlanan resmî bir rezerv serisi değildir.</p>
+      <p class="note" data-lang="en">Daily swap-adjusted net reserves are independently estimated using CBRT analytical balance sheet data, indicative exchange rates, domestic swap positions and monthly international reserves and foreign currency liquidity statistics. Foreign swap positions are estimated using the latest available monthly observations and held constant until new data become available. Consequently, daily estimates may differ from actual reserve positions. These estimates are not an official CBRT reserve series.</p>
+    </div>
+    <p class="note" data-lang="tr">Veriler resmî kaynakların uç noktalarından her iş günü otomatik olarak çekilir (EVDS, New York Fed, ECB Data Portal, Bank of England, BOJ Time-Series Data Search). Bu hizmet, “Bank of Japan Time-Series Data Search” tarafından sağlanan API’yi kullanmaktadır; Japonya Merkez Bankası hizmetin içeriğini garanti etmez.</p>
+    <p class="note" data-lang="en">Data are retrieved automatically every business day from the official endpoints (EVDS, New York Fed, ECB Data Portal, Bank of England, BOJ Time-Series Data Search). This service uses the API provided by the "Bank of Japan Time-Series Data Search." The Bank of Japan does not guarantee the content of the service.</p>
+    <details class="rolls status-panel" id="dataStatus" hidden>
+      <summary><span data-lang="tr">Veri durumu</span><span data-lang="en">Data status</span></summary>
+      <div class="table-wrap">
+        <table class="status-table">
+          <thead><tr>
+            <th><span data-lang="tr">Seri</span><span data-lang="en">Series</span></th>
+            <th><span data-lang="tr">Durum</span><span data-lang="en">Status</span></th>
+            <th class="num"><span data-lang="tr">Son gözlem</span><span data-lang="en">Latest observation</span></th>
+            <th><span data-lang="tr">Sıklık</span><span data-lang="en">Frequency</span></th>
+            <th class="num"><span data-lang="tr">Kapsam (gözlem)</span><span data-lang="en">Coverage (obs.)</span></th>
+            <th class="num"><span data-lang="tr">Son başarılı güncelleme</span><span data-lang="en">Last successful update</span></th>
+          </tr></thead>
+          <tbody id="statusBody"></tbody>
+        </table>
+      </div>
+      <p class="meta" id="statusNote"></p>
+    </details>
     <p class="downloads">
-      <a class="btn" href="data/dataset.csv" download>Birleştirilmiş veri seti (CSV)</a>
+      <a class="btn" href="data/dataset.csv" download><span data-lang="tr">Birleştirilmiş veri seti (CSV)</span><span data-lang="en">Combined dataset (CSV)</span></a>
       <a class="btn ghost" href="data/dataset.json" download>JSON</a>
+      <a class="btn ghost" href="data/reserves.csv" download><span data-lang="tr">TCMB rezervleri (CSV)</span><span data-lang="en">CBRT reserves (CSV)</span></a>
     </p>
     <p class="meta" id="metaFiles"></p>
   </section>
@@ -225,11 +376,12 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p class="contact"><strong>Hazırlayan:</strong> Cem Karakutuk · <a href="mailto:cemkarakutuk@hotmail.com">cemkarakutuk@hotmail.com</a></p>
-    <p>Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Hesaplamalar tarayıcıda, açık veri ve belgelenmiş varsayımlarla yapılır.</p>
+    <p class="contact"><strong><span data-lang="tr">Hazırlayan:</span><span data-lang="en">Author:</span></strong> Cem Karakutuk · <a href="mailto:cemkarakutuk@hotmail.com">cemkarakutuk@hotmail.com</a></p>
+    <p><span data-lang="tr">Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Hesaplamalar tarayıcıda, açık veri ve belgelenmiş varsayımlarla yapılır.</span><span data-lang="en">This site is for academic purposes and does not constitute investment advice. Calculations run in the browser using open data and documented assumptions.</span></p>
   </div>
 </footer>
 
-<script src="assets/js/app.js?v=14"></script>
+<!--DATA-->
+<script src="assets/js/app.js?v=13"></script>
 </body>
 </html>
