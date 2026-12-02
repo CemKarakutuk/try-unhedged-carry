@@ -28,14 +28,17 @@
   const addDays = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
   const annualize = (r, n) => (r == null || n <= 0 || 1 + r <= 0) ? null : Math.pow(1 + r, 365 / n) - 1;
 
-  // Renk para birimine sabit bağlıdır (seçim değişse de değişmez); TRY sitenin ana mavisi
-  const COLOR = { TRY: "#2474b0", BRL: "#eb6834", MXN: "#1baf7a", ZAR: "#eda100", COP: "#e87ba4", HUF: "#008300", IDR: "#6250d6", INR: "#e34948" };
+  // Renk para birimine sabit bağlıdır (seçim değişse de değişmez); TRY sitenin ana mavisi.
+  // Varsayılan dörtlü (TRY, BRL, ZAR, INR) birbirinden en uzak tonlarda: mavi, yeşil, turuncu, mürdüm.
+  const COLOR = { TRY: "#2474b0", BRL: "#1b9e4b", MXN: "#6a3fb5", ZAR: "#ef8a00", COP: "#00a0a0", HUF: "#8c5a2b", IDR: "#7a8b00", INR: "#c2185b" };
   const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
   const CITY = { USD: ["New York'tan", "New York"], EUR: ["Frankfurt'tan", "Frankfurt"], GBP: ["Londra'dan", "London"], JPY: ["Tokyo'dan", "Tokyo"] };
 
   const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false };
-  // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye nötr gri
-  const RES_COLOR = "#4f5b66";
+  // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye
+  // koyu antrasit. Rezerv açıldığında öne çıkar: kalın çizilir, carry çizgileri soluklaşır.
+  const RES_COLOR = "#1c2530";
+  const CARRY_DIM = 0.45;
   const resSer = () => {
     const sel = $("resSeries"), ser = S.res && S.res.series;
     if (!ser) return null;
@@ -156,9 +159,10 @@
     if (k.showRes) {
       const R = resSer(), rx = [], ry = [], rc = [], est = R.kind === "estimate";
       R.dates.forEach((d, i) => { if (d >= x0 && R.values[i] != null) { rx.push(d); ry.push(R.values[i]); rc.push(fdate(d)); } });
+      for (const t of traces) t.opacity = CARRY_DIM;
       traces.push({ x: rx, y: ry, yaxis: "y2", customdata: rc, type: "scatter", mode: "lines",
-        name: L("TCMB rezervi (sağ eksen)", "CBRT reserves (right axis)"),
-        line: { color: RES_COLOR, width: 1.6, dash: est ? "dash" : "solid" },
+        name: `<b>${L("TCMB rezervi (sağ eksen)", "CBRT reserves (right axis)")}</b>`,
+        line: { color: RES_COLOR, width: 2.8, dash: est ? "8px,3px" : "solid" },
         hovertemplate: `${esc(L(R.label_tr, R.label_en))}: %{y:,.1f} ${L("mlr $", "bn $")} (%{customdata})<extra></extra>` });
     }
     const ink = css("--ink"), rule = css("--rule"), narrow = window.innerWidth < 700;
@@ -182,8 +186,8 @@
     };
     if (k.showRes) {
       layout.yaxis2 = { overlaying: "y", side: "right", fixedrange: true, showgrid: false, zeroline: false,
-        range: y2Range(x0, x1), autorange: false, tickfont: { color: RES_COLOR },
-        title: { text: L("Rezerv (milyar USD)", "Reserves (USD bn)"), font: { color: RES_COLOR, size: 12 } } };
+        range: y2Range(x0, x1), autorange: false, tickfont: { color: RES_COLOR, size: 12.5 },
+        title: { text: `<b>${L("Rezerv (milyar USD)", "Reserves (USD bn)")}</b>`, font: { color: RES_COLOR, size: 12.5 } } };
     }
     const prevRange = gd.layout && gd.layout.xaxis && gd.layout.xaxis.autorange !== true && gd.layout.xaxis.range;
     if (prevRange && S.keepZoom) layout.xaxis.range = prevRange.slice();
