@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T11:22:58Z",
+ "generated": "2026-12-04T12:16:31Z",
  "schema": 1,
  "sources": [
   {
@@ -18,14 +18,14 @@
      "count": 1990
     }
    },
-   "lastAttempt": "2026-12-04T11:21:34Z",
-   "lastSuccess": "2026-12-04T11:21:34Z",
+   "lastAttempt": "2026-12-04T12:14:47Z",
+   "lastSuccess": "2026-12-04T12:14:47Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "mxn",
-   "provider": "Banco de México (SIE SF331451, SF43936)",
+   "provider": "Banco de México (SIE SF331451, SF43773)",
    "url": "https://www.banxico.org.mx/SieAPIRest/service/v1/",
    "group": "auto",
    "unit": "percent p.a., simple, ACT/360",
@@ -34,20 +34,20 @@
    "lag_en": "Next business day",
    "coverage": {
     "tiie_fondeo": {
-     "first": null,
-     "last": null,
-     "count": 0
+     "first": "2019-01-02",
+     "last": "2026-12-03",
+     "count": 1993
     },
     "fondeo_bancario": {
-     "first": null,
-     "last": null,
-     "count": 0
+     "first": "2019-01-02",
+     "last": "2026-12-03",
+     "count": 1993
     }
    },
-   "lastAttempt": "2026-12-04T11:21:34Z",
-   "lastSuccess": null,
-   "status": "unavailable",
-   "message": "Banxico: series SF43936 is titled 'Valores gubernamentales                        Resultados de la subasta semanal Tasa de rendimiento                            Cetes a 28 días', not a funding ('fondeo') rate"
+   "lastAttempt": "2026-12-04T12:14:48Z",
+   "lastSuccess": "2026-12-04T12:14:48Z",
+   "status": "ok",
+   "message": "api: +3986 new, 0 revised"
   },
   {
    "key": "zar",
@@ -70,10 +70,10 @@
      "count": 2047
     }
    },
-   "lastAttempt": "2026-12-04T11:21:35Z",
-   "lastSuccess": "2026-12-04T11:21:35Z",
+   "lastAttempt": "2026-12-04T12:14:48Z",
+   "lastSuccess": "2026-12-04T12:14:48Z",
    "status": "ok",
-   "message": "api: +4 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "fx_ecb",
@@ -136,10 +136,10 @@
      "count": 2030
     }
    },
-   "lastAttempt": "2026-12-04T11:21:36Z",
-   "lastSuccess": "2026-12-04T11:21:36Z",
+   "lastAttempt": "2026-12-04T12:14:50Z",
+   "lastSuccess": "2026-12-04T12:14:50Z",
    "status": "ok",
-   "message": "api: +10 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "cop_trm",
@@ -157,10 +157,10 @@
      "count": 2895
     }
    },
-   "lastAttempt": "2026-12-04T11:22:03Z",
-   "lastSuccess": "2026-12-04T11:22:03Z",
+   "lastAttempt": "2026-12-04T12:14:57Z",
+   "lastSuccess": "2026-12-04T12:14:57Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "cop",
@@ -178,10 +178,10 @@
      "count": 1933
     }
    },
-   "lastAttempt": "2026-12-04T11:22:04Z",
-   "lastSuccess": "2026-12-04T11:22:04Z",
+   "lastAttempt": "2026-12-04T12:14:58Z",
+   "lastSuccess": "2026-12-04T12:14:58Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "huf",
@@ -199,10 +199,10 @@
      "count": 2000
     }
    },
-   "lastAttempt": "2026-12-04T11:22:05Z",
-   "lastSuccess": "2026-12-04T11:22:05Z",
+   "lastAttempt": "2026-12-04T12:14:58Z",
+   "lastSuccess": "2026-12-04T12:14:58Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "idr",
@@ -220,10 +220,10 @@
      "count": 1918
     }
    },
-   "lastAttempt": "2026-12-04T11:22:07Z",
-   "lastSuccess": "2026-12-04T11:22:07Z",
+   "lastAttempt": "2026-12-04T12:15:00Z",
+   "lastSuccess": "2026-12-04T12:15:00Z",
    "status": "ok",
-   "message": "api: +1 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "inr",
@@ -241,10 +241,10 @@
      "count": 2123
     }
    },
-   "lastAttempt": "2026-12-04T11:22:12Z",
-   "lastSuccess": "2026-12-04T11:22:12Z",
+   "lastAttempt": "2026-12-04T12:15:07Z",
+   "lastSuccess": "2026-12-04T12:15:07Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "bis_cbpol",
@@ -292,10 +292,10 @@
      "count": 2086
     }
    },
-   "lastAttempt": "2026-12-04T11:22:57Z",
-   "lastSuccess": "2026-12-04T11:22:57Z",
+   "lastAttempt": "2026-12-04T12:16:26Z",
+   "lastSuccess": "2026-12-04T12:16:26Z",
    "status": "ok",
-   "message": "api: +34 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   }
  ]
 }
