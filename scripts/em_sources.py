@@ -38,7 +38,7 @@ EM_DATASETS: list[EMDataset] = [
               lookback_days=30, ranges={"rate": RATE}, min_start={"rate": "2019-01-02"}, min_count={"rate": 1500},
               unit="percent p.a., Selic, 252 business-day compounding", group="auto",
               lag_tr="Aynı iş günü", lag_en="Same business day"),
-    EMDataset("mxn", "mxn.csv", ["tiie_fondeo", "fondeo_bancario"], "daily", "Banco de México (SIE SF331451, SF43936)",
+    EMDataset("mxn", "mxn.csv", ["tiie_fondeo", "fondeo_bancario"], "daily", "Banco de México (SIE SF331451, SF43773)",
               banxico.DOCS, banxico.fetch, lookback_days=30,
               ranges={"tiie_fondeo": RATE, "fondeo_bancario": RATE},
               unit="percent p.a., simple, ACT/360", group="auto",

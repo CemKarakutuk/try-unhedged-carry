@@ -128,7 +128,7 @@ rate use the BIS policy rate and are drawn dashed.
 | Ccy | Rate | Source (one fetcher each, `scripts/providers/`) | Convention | Kind |
 | --- | --- | --- | --- | --- |
 | BRL | Selic | BCB SGS 1178 (`bcb.py`, ≤10-year chunks) | 252 bd compounding | API |
-| MXN | TIIE de Fondeo | Banxico SIE SF331451, before it SF43936 (`banxico.py`) | ACT/360 | API, `BANXICO_TOKEN` |
+| MXN | TIIE de Fondeo | Banxico SIE SF331451, before it SF43773 (`banxico.py`) | ACT/360 | API, `BANXICO_TOKEN` |
 | ZAR | ZARONIA / SABOR | SARB Web API MMRD855A / MMRD851A (`sarb.py`) | ACT/365 | API |
 | COP | IBR overnight | BanRep SUAMECA series 241 (`banrep.py`) | nominal ACT/360 | portal back-end |
 | HUF | HUFONIA | MNB `hufonia.xls` (`mnb.py`) | ACT/360 | file |

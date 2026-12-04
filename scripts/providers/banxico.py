@@ -7,7 +7,7 @@
 
 Series (percent per year, simple interest, ACT/360):
   * SF331451  TIIE de Fondeo a un día hábil bancario  -> column "tiie_fondeo"
-  * SF43936   Tasa ponderada de fondeo bancario        -> column "fondeo_bancario"
+  * SF43773   Tasa de fondeo bancario (CA51 "Bancario") -> column "fondeo_bancario"
     (same overnight bank-funding operations; used where TIIE de Fondeo has no value)
 
 The series codes are checked against the titles the API returns: every returned
@@ -26,7 +26,7 @@ import pandas as pd
 
 from . import http
 
-SERIES = {"SF331451": "tiie_fondeo", "SF43936": "fondeo_bancario"}
+SERIES = {"SF331451": "tiie_fondeo", "SF43773": "fondeo_bancario"}
 BASE = "https://www.banxico.org.mx/SieAPIRest/service/v1/series"
 DOCS = "https://www.banxico.org.mx/SieAPIRest/service/v1/"
 TITLE_TOKEN = "fondeo"
