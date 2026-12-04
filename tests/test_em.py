@@ -1,6 +1,7 @@
 """EM overnight-rate providers, store safety and spread build (all offline)."""
 import json
 import math
+import os
 
 import numpy as np
 import pandas as pd
@@ -149,7 +150,10 @@ def em_sandbox(sandbox, monkeypatch):
     monkeypatch.setattr(update_em, "STORE", sandbox / "store")
     monkeypatch.setattr(update_em, "OUT_JSON", sandbox / "em_spreads.json")
     monkeypatch.setattr(update_em, "OUT_CSV", sandbox / "em_spreads.csv")
-    monkeypatch.setenv("PIPELINE_TODAY", "2026-11-30")
+    # The sandbox is a copy of the live data/raw, which grows with every run: freeze the clock at the
+    # business day after the last BRL observation, not at a fixed date that the data will overtake.
+    last = pd.read_csv(sandbox / "raw" / "brl.csv", usecols=["date"])["date"].max()
+    monkeypatch.setenv("PIPELINE_TODAY", f"{pd.Timestamp(last) + pd.offsets.BDay(1):%Y-%m-%d}")
     return sandbox
 
 
@@ -176,15 +180,17 @@ def test_failing_source_keeps_last_valid_file(em_sandbox, monkeypatch):
 def test_truncated_response_cannot_shorten_history(em_sandbox, monkeypatch):
     p = em_sandbox / "raw" / "brl.csv"
     before = p.read_text()
+    last = pd.Timestamp(pd.read_csv(p, usecols=["date"])["date"].max())
+    new = pd.Timestamp(os.environ["PIPELINE_TODAY"])                                    # next business day
     calls = {}
 
     def short(a, b):
         calls["start"] = a
-        return pd.DataFrame({"rate": [13.65]}, index=pd.DatetimeIndex(["2026-11-30"], name="date"))
+        return pd.DataFrame({"rate": [13.65]}, index=pd.DatetimeIndex([new], name="date"))
     run_em(monkeypatch, "brl", short)
     after = p.read_text()
     assert after.startswith(before) and after.count("\n") == before.count("\n") + 1     # appended, nothing lost
-    assert calls["start"] == pd.Timestamp("2026-11-27") - pd.Timedelta(days=30)          # incremental window
+    assert calls["start"] == last - pd.Timedelta(days=30)                                # incremental window
 
 
 def test_out_of_range_values_rejected(em_sandbox, monkeypatch):
