@@ -1,8 +1,10 @@
 name: Veri güncelle
 
 # Fully automated data update.
-#  * Scheduled every weekday at 09:30, 16:30 and 19:30 Türkiye time (UTC+3, no DST)
-#    = 06:30, 13:30 and 16:30 UTC. GitHub may start scheduled runs a few minutes late.
+#  * Scheduled eight times a day, spread over day and night, at irregular minutes.
+#    GitHub often delays or drops scheduled runs (especially at :00 and :30), so several
+#    spread-out slots make sure at least some of them run. Türkiye time = UTC+3 (no DST).
+#    The 00:07 UTC run is Tuesday–Saturday so it catches the previous weekday's late releases.
 #  * "Run workflow" (workflow_dispatch) for a manual update; tick "full" for a complete
 #    historical back-fill (merged into the existing data, nothing is ever deleted).
 #  * A push of a file into data/raw/ (old manual route) merges that file into the store.
@@ -14,7 +16,14 @@ name: Veri güncelle
 # data/data_status.json is committed, and the run is marked as failed.
 on:
   schedule:
-    - cron: "30 6,13,16 * * 1-5"
+    - cron: "7 0 * * 2-6"     # 03:07 TR, night
+    - cron: "43 3 * * 1-5"    # 06:43 TR
+    - cron: "19 6 * * 1-5"    # 09:19 TR
+    - cron: "26 9 * * 1-5"    # 12:26 TR
+    - cron: "4 13 * * 1-5"    # 16:04 TR (after SOFR, 08:00 New York)
+    - cron: "38 15 * * 1-5"   # 18:38 TR
+    - cron: "11 18 * * 1-5"   # 21:11 TR
+    - cron: "49 20 * * 1-5"   # 23:49 TR, night
   workflow_dispatch:
     inputs:
       full:
