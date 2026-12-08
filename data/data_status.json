@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T14:56:17Z",
+ "generated": "2026-12-08T18:48:37Z",
  "schema": 1,
  "sources": [
   {
@@ -18,8 +18,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-07",
    "count": 1965,
-   "lastAttempt": "2026-12-08T14:55:53Z",
-   "lastSuccess": "2026-12-08T14:55:53Z",
+   "lastAttempt": "2026-12-08T18:48:03Z",
+   "lastSuccess": "2026-12-08T18:48:03Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -40,8 +40,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-07",
    "count": 1980,
-   "lastAttempt": "2026-12-08T14:55:55Z",
-   "lastSuccess": "2026-12-08T14:55:55Z",
+   "lastAttempt": "2026-12-08T18:48:06Z",
+   "lastSuccess": "2026-12-08T18:48:06Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -62,8 +62,8 @@
    "firstObs": "2019-10-01",
    "lastObs": "2026-12-07",
    "count": 1841,
-   "lastAttempt": "2026-12-08T14:55:56Z",
-   "lastSuccess": "2026-12-08T14:55:56Z",
+   "lastAttempt": "2026-12-08T18:48:06Z",
+   "lastSuccess": "2026-12-08T18:48:06Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -84,8 +84,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-04",
    "count": 2004,
-   "lastAttempt": "2026-12-08T14:56:10Z",
-   "lastSuccess": "2026-12-08T14:56:10Z",
+   "lastAttempt": "2026-12-08T18:48:31Z",
+   "lastSuccess": "2026-12-08T18:48:31Z",
    "message": "",
    "ageDays": 2,
    "status": "current"
@@ -106,8 +106,8 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-12-04",
    "count": 1931,
-   "lastAttempt": "2026-12-08T14:56:12Z",
-   "lastSuccess": "2026-12-08T14:56:12Z",
+   "lastAttempt": "2026-12-08T18:48:32Z",
+   "lastSuccess": "2026-12-08T18:48:32Z",
    "message": "",
    "ageDays": 2,
    "status": "current"
@@ -129,8 +129,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T14:55:54Z",
-   "lastSuccess": "2026-12-08T14:55:54Z",
+   "lastAttempt": "2026-12-08T18:48:05Z",
+   "lastSuccess": "2026-12-08T18:48:05Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -152,8 +152,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T14:55:54Z",
-   "lastSuccess": "2026-12-08T14:55:54Z",
+   "lastAttempt": "2026-12-08T18:48:05Z",
+   "lastSuccess": "2026-12-08T18:48:05Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -175,8 +175,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T14:55:54Z",
-   "lastSuccess": "2026-12-08T14:55:54Z",
+   "lastAttempt": "2026-12-08T18:48:05Z",
+   "lastSuccess": "2026-12-08T18:48:05Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -198,8 +198,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T14:55:54Z",
-   "lastSuccess": "2026-12-08T14:55:54Z",
+   "lastAttempt": "2026-12-08T18:48:05Z",
+   "lastSuccess": "2026-12-08T18:48:05Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -221,8 +221,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-07",
    "count": 1989,
-   "lastAttempt": "2026-12-08T14:56:14Z",
-   "lastSuccess": "2026-12-08T14:56:14Z",
+   "lastAttempt": "2026-12-08T18:48:34Z",
+   "lastSuccess": "2026-12-08T18:48:34Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -246,8 +246,8 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-11-27",
    "count": 413,
-   "lastAttempt": "2026-12-08T14:56:12Z",
-   "lastSuccess": "2026-12-08T14:56:12Z",
+   "lastAttempt": "2026-12-08T18:48:33Z",
+   "lastSuccess": "2026-12-08T18:48:33Z",
    "message": "",
    "ageDays": 11,
    "status": "current"
@@ -267,12 +267,12 @@
    "expectedLag_tr": "Ertesi iş günü",
    "expectedLag_en": "Next business day",
    "firstObs": "2021-01-04",
-   "lastObs": "2026-12-07",
-   "count": 1488,
-   "lastAttempt": "2026-12-08T14:56:15Z",
-   "lastSuccess": "2026-12-08T14:56:15Z",
+   "lastObs": "2026-12-08",
+   "count": 1489,
+   "lastAttempt": "2026-12-08T18:48:35Z",
+   "lastSuccess": "2026-12-08T18:48:35Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 0,
    "status": "current"
   },
   {
@@ -292,8 +292,8 @@
    "firstObs": "2019-01-31",
    "lastObs": "2026-10-31",
    "count": 94,
-   "lastAttempt": "2026-12-08T14:56:16Z",
-   "lastSuccess": "2026-12-08T14:56:16Z",
+   "lastAttempt": "2026-12-08T18:48:36Z",
+   "lastSuccess": "2026-12-08T18:48:36Z",
    "message": "",
    "ageDays": 38,
    "status": "current"
