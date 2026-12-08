@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T21:35:19Z",
+ "generated": "2026-12-08T06:05:07Z",
  "methodologyVersion": "2.0.0",
  "unit": "USD billion",
  "sources": {
@@ -50,16 +50,16 @@
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-03",
-   "count": 1987
+   "lastObs": "2026-12-04",
+   "count": 1988
   },
   "TP.AB.A10": {
    "description": "Analytical balance sheet: total FX liabilities",
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-03",
-   "count": 1987
+   "lastObs": "2026-12-04",
+   "count": 1988
   },
   "TP.SWAPTEKTAR.TOTALSTOKALIMYONLU": {
    "description": "Domestic buy-side swap stock",
@@ -67,8 +67,8 @@
    "nativeUnit": "million USD",
    "conversion": "/ 1,000",
    "firstObs": "2021-01-04",
-   "lastObs": "2026-12-04",
-   "count": 1487
+   "lastObs": "2026-12-07",
+   "count": 1488
   },
   "TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU": {
    "description": "Domestic sell-side (reverse) swap stock",
@@ -76,8 +76,8 @@
    "nativeUnit": "million USD",
    "conversion": "/ 1,000",
    "firstObs": "2021-01-04",
-   "lastObs": "2026-12-04",
-   "count": 1487
+   "lastObs": "2026-12-07",
+   "count": 1488
   },
   "TP.DOVVARNC.K14": {
    "description": "IRFCL II.2 forwards, futures and swaps (net)",
