@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T23:56:03Z",
+ "generated": "2026-12-09T11:04:49Z",
  "schema": 1,
  "sources": [
   {
@@ -16,10 +16,10 @@
    "expectedLag_tr": "Aynı gün belirlenir, EVDS'de genellikle ertesi iş günü",
    "expectedLag_en": "Fixed same day; usually in EVDS next business day",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-07",
-   "count": 1965,
-   "lastAttempt": "2026-12-08T23:55:48Z",
-   "lastSuccess": "2026-12-08T23:55:48Z",
+   "lastObs": "2026-12-08",
+   "count": 1966,
+   "lastAttempt": "2026-12-09T11:04:37Z",
+   "lastSuccess": "2026-12-09T11:04:37Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -40,10 +40,10 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-07",
    "count": 1980,
-   "lastAttempt": "2026-12-08T23:55:50Z",
-   "lastSuccess": "2026-12-08T23:55:50Z",
+   "lastAttempt": "2026-12-09T11:04:40Z",
+   "lastSuccess": "2026-12-09T11:04:40Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -60,10 +60,10 @@
    "expectedLag_tr": "Ertesi TARGET2 iş günü 08:00 (CET)",
    "expectedLag_en": "Next TARGET2 business day, 08:00 CET",
    "firstObs": "2019-10-01",
-   "lastObs": "2026-12-07",
-   "count": 1841,
-   "lastAttempt": "2026-12-08T23:55:51Z",
-   "lastSuccess": "2026-12-08T23:55:51Z",
+   "lastObs": "2026-12-08",
+   "count": 1842,
+   "lastAttempt": "2026-12-09T11:04:40Z",
+   "lastSuccess": "2026-12-09T11:04:40Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -82,10 +82,10 @@
    "expectedLag_tr": "Ertesi Londra iş günü 09:00",
    "expectedLag_en": "Next London business day, 09:00",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-04",
-   "count": 2004,
-   "lastAttempt": "2026-12-08T23:55:56Z",
-   "lastSuccess": "2026-12-08T23:55:56Z",
+   "lastObs": "2026-12-07",
+   "count": 2005,
+   "lastAttempt": "2026-12-09T11:04:41Z",
+   "lastSuccess": "2026-12-09T11:04:41Z",
    "message": "",
    "ageDays": 2,
    "status": "current"
@@ -106,10 +106,10 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-12-07",
    "count": 1932,
-   "lastAttempt": "2026-12-08T23:55:57Z",
-   "lastSuccess": "2026-12-08T23:55:57Z",
+   "lastAttempt": "2026-12-09T11:04:42Z",
+   "lastSuccess": "2026-12-09T11:04:42Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -129,8 +129,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T23:55:49Z",
-   "lastSuccess": "2026-12-08T23:55:49Z",
+   "lastAttempt": "2026-12-09T11:04:39Z",
+   "lastSuccess": "2026-12-09T11:04:39Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -152,8 +152,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T23:55:49Z",
-   "lastSuccess": "2026-12-08T23:55:49Z",
+   "lastAttempt": "2026-12-09T11:04:39Z",
+   "lastSuccess": "2026-12-09T11:04:39Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -175,8 +175,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T23:55:49Z",
-   "lastSuccess": "2026-12-08T23:55:49Z",
+   "lastAttempt": "2026-12-09T11:04:39Z",
+   "lastSuccess": "2026-12-09T11:04:39Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -198,8 +198,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 1991,
-   "lastAttempt": "2026-12-08T23:55:49Z",
-   "lastSuccess": "2026-12-08T23:55:49Z",
+   "lastAttempt": "2026-12-09T11:04:39Z",
+   "lastSuccess": "2026-12-09T11:04:39Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -221,10 +221,10 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-07",
    "count": 1989,
-   "lastAttempt": "2026-12-08T23:56:00Z",
-   "lastSuccess": "2026-12-08T23:56:00Z",
+   "lastAttempt": "2026-12-09T11:04:44Z",
+   "lastSuccess": "2026-12-09T11:04:44Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -246,10 +246,10 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-11-27",
    "count": 413,
-   "lastAttempt": "2026-12-08T23:55:59Z",
-   "lastSuccess": "2026-12-08T23:55:59Z",
+   "lastAttempt": "2026-12-09T11:04:43Z",
+   "lastSuccess": "2026-12-09T11:04:43Z",
    "message": "",
-   "ageDays": 11,
+   "ageDays": 12,
    "status": "current"
   },
   {
@@ -269,10 +269,10 @@
    "firstObs": "2021-01-04",
    "lastObs": "2026-12-08",
    "count": 1489,
-   "lastAttempt": "2026-12-08T23:56:01Z",
-   "lastSuccess": "2026-12-08T23:56:01Z",
+   "lastAttempt": "2026-12-09T11:04:46Z",
+   "lastSuccess": "2026-12-09T11:04:46Z",
    "message": "",
-   "ageDays": 0,
+   "ageDays": 1,
    "status": "current"
   },
   {
@@ -292,10 +292,10 @@
    "firstObs": "2019-01-31",
    "lastObs": "2026-10-31",
    "count": 94,
-   "lastAttempt": "2026-12-08T23:56:03Z",
-   "lastSuccess": "2026-12-08T23:56:03Z",
+   "lastAttempt": "2026-12-09T11:04:47Z",
+   "lastSuccess": "2026-12-09T11:04:47Z",
    "message": "",
-   "ageDays": 38,
+   "ageDays": 39,
    "status": "current"
   }
  ]
