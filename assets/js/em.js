@@ -34,7 +34,7 @@
   const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
   const CITY = { USD: ["New York'tan", "New York"], EUR: ["Frankfurt'tan", "Frankfurt"], GBP: ["Londra'dan", "London"], JPY: ["Tokyo'dan", "Tokyo"] };
 
-  const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false };
+  const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false, range: null };  // range: seçili açılış aralığı [lo, hi] ya da tüm dönem için null
   // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye
   // koyu antrasit ve kalın çizilir.
   const RES_COLOR = "#1c2530";
@@ -188,7 +188,8 @@
         title: { text: `<b>${L("Rezerv (milyar USD)", "Reserves (USD bn)")}</b>`, font: { color: RES_COLOR, size: 12.5 } } };
     }
     const prevRange = gd.layout && gd.layout.xaxis && gd.layout.xaxis.autorange !== true && gd.layout.xaxis.range;
-    if (prevRange && S.keepZoom) layout.xaxis.range = prevRange.slice();
+    if (S.range) layout.xaxis.range = S.range.slice();          // seçili tarih aralığı her yeniden çizimde korunur
+    else if (prevRange && S.keepZoom) layout.xaxis.range = prevRange.slice();
     Plotly.react(gd, traces, layout, plotConfig());
     if (!gd.__bound) { gd.on("plotly_relayout", onRelayout); gd.__bound = true; }
     if (layout.xaxis.range) rescaleY();
@@ -197,12 +198,18 @@
       ? `Figure 1. Gross return of borrowing ${k.f} overnight at ${F.rate} in ${frEn}, converting into each currency and earning its overnight reference rate, held for ${nf(k.days)} days (in ${k.f}, %, ${k.ann ? "annualised: (1 + R)^(365/days) − 1" : "not annualised"})${k.mode === "diff" ? "; shown as the TRY return minus the other currency's return" : ""}. ECB mid rates, no FX spread. Each point shows the position opened on that day.`
       : `Şekil 1. ${frTr} ${F.rate} ile gecelik ${k.f} borçlanıp her para birimine çevrilen ve o para biriminin gecelik referans faiziyle değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.f} bazında, %, ${k.ann ? "yıllıklandırılmış: (1 + R)^(365/gün) − 1" : "yıllıklandırılmamış"})${k.mode === "diff" ? "; TRY getirisi eksi diğer para biriminin getirisi olarak" : ""}. ECB orta kurları, kur makası yok. Her nokta, o gün açılan pozisyonu gösterir.`;
     updateStats();
+    syncRange();
   }
 
-  function fullRange(k) {
+  /* Grafikte değeri olan ilk ve son açılış günü (rezerv çizgisi hariç) */
+  function openRange(k) {
     const D = S.d.dates;
     let lo = null, hi = null;
     for (const c of series(k)) for (let i = 0; i < S.N; i++) if (value(k, c, i)) { if (lo == null || D[i] < lo) lo = D[i]; if (hi == null || D[i] > hi) hi = D[i]; }
+    return [lo, hi];
+  }
+  function fullRange(k) {
+    let [lo, hi] = openRange(k);
     if (k.showRes && hi != null) { const rd = resSer().dates, last = rd[rd.length - 1]; if (last > hi) hi = last; }
     return [lo, hi];
   }
@@ -247,8 +254,41 @@
     // Kendi y ekseni güncellemelerimiz de bu olayı tetikler; yalnızca tarih aralığı değişince ölçekle
     const xKeys = Object.keys(ev || {}).some((key) => key.startsWith("xaxis.range") || key === "xaxis.autorange");
     if (!xKeys) return;
+    if (ev["xaxis.autorange"]) S.range = null;
+    else {
+      const a = ev["xaxis.range[0]"] != null ? ev["xaxis.range[0]"] : ev["xaxis.range"] && ev["xaxis.range"][0];
+      const b = ev["xaxis.range[1]"] != null ? ev["xaxis.range[1]"] : ev["xaxis.range"] && ev["xaxis.range"][1];
+      if (a != null && b != null) S.range = [String(a).slice(0, 10), String(b).slice(0, 10)];
+    }
     rescaleY();
     updateStats();
+    syncRange();
+  }
+
+  // ── Tarih aralığı seçimi ──────────────────────────────────────────────
+  /* Giriş kutularını seçili (ya da tüm) aralığa ve geçerli sınırlara getirir */
+  function syncRange() {
+    const [lo, hi] = openRange(cfg()), a = $("dFrom"), b = $("dTo");
+    if (!lo) return;
+    for (const x of [a, b]) { x.min = lo; x.max = hi; }
+    const [v0, v1] = S.range || [lo, hi];
+    a.value = v0 < lo ? lo : v0 > hi ? hi : v0;
+    b.value = v1 > hi ? hi : v1 < lo ? lo : v1;
+  }
+  function applyRange() {
+    const gd = $("mainChart"), [lo, hi] = openRange(cfg());
+    if (!lo || !gd.layout) return;
+    let a = $("dFrom").value || lo, b = $("dTo").value || hi;
+    if (a > b) [a, b] = [b, a];
+    if (a <= lo && b >= hi) { resetRange(); return; }
+    S.range = [a, b];
+    Plotly.relayout(gd, { "xaxis.range": [a, b], "xaxis.autorange": false });
+  }
+  function resetRange() {
+    S.range = null;
+    const gd = $("mainChart");
+    if (gd.layout) Plotly.relayout(gd, { "xaxis.autorange": true });
+    else syncRange();
   }
 
   // ── İstatistik tablosu (görünen aralık) ─────────────────────────────────
@@ -291,8 +331,8 @@
     }
     $("statTable").innerHTML = h + "</tbody>";
     $("statNote").textContent = L(
-      `Görünen aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon. ${diff ? "“TRY önde” TRY getirisinin daha yüksek olduğu açılış günlerinin payıdır." : "Faiz getirisi hedef para biriminde vade boyunca biriken faizdir; kur değişimi pozitifse para birimi fonlama dövizine karşı değer kaybetmiştir."}${k.ann ? " Bütün getiri sütunları yıllıklandırılmıştır." : ""}`,
-      `Visible range: ${nf(nOpen)} positions opened ${fdate(lo)} – ${fdate(hi)}. ${diff ? "“TRY ahead” is the share of opening days on which the TRY return was higher." : "The interest leg is the interest earned in the target currency over the holding period; a positive FX change means the currency lost value against the funding currency."}${k.ann ? " All return columns are annualised." : ""}`);
+      `Seçili aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon. ${diff ? "“TRY önde” TRY getirisinin daha yüksek olduğu açılış günlerinin payıdır." : "Faiz getirisi hedef para biriminde vade boyunca biriken faizdir; kur değişimi pozitifse para birimi fonlama dövizine karşı değer kaybetmiştir."}${k.ann ? " Bütün getiri sütunları yıllıklandırılmıştır." : ""}`,
+      `Selected range: ${nf(nOpen)} positions opened ${fdate(lo)} – ${fdate(hi)}. ${diff ? "“TRY ahead” is the share of opening days on which the TRY return was higher." : "The interest leg is the interest earned in the target currency over the holding period; a positive FX change means the currency lost value against the funding currency."}${k.ann ? " All return columns are annualised." : ""}`);
   }
 
   // ── Tablolar ──────────────────────────────────────────────────────────
@@ -324,10 +364,12 @@
 
   function download() {
     const k = cfg(), D = S.d.dates, cols = ["open_date"];
+    const [lo, hi] = S.range ? visible() : ["", "9999"];                 // seçili aralık varsa yalnızca o açılış günleri
     const list = series(k);
     for (const c of list) cols.push(...(k.mode === "ret" ? [`${c}_return`, `${c}_annualised`, `${c}_fx_change`, `${c}_policy_rate_used`] : [`TRY_minus_${c}_pp`]));
     const rows = [cols.join(",")];
     for (let i = 0; i < S.N; i++) {
+      if (D[i] < lo || D[i] > hi) continue;
       const cells = [D[i]];
       let has = false;
       for (const c of list) {
@@ -341,7 +383,7 @@
     const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `carry_${k.mode === "ret" ? "returns" : "try_gap"}_${k.f}_${k.days}d.csv`;
+    a.download = `carry_${k.mode === "ret" ? "returns" : "try_gap"}_${k.f}_${k.days}d${S.range ? `_${lo}_${hi}` : ""}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -395,6 +437,8 @@
     let t = null;
     $("days").addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 250); });
     $("dlMain").addEventListener("click", download);
+    for (const id of ["dFrom", "dTo"]) $(id).addEventListener("change", applyRange);
+    $("dAll").addEventListener("click", resetRange);
     $("showRes").addEventListener("change", () => { $("resPick").hidden = !$("showRes").checked; S.keepZoom = true; render(); S.keepZoom = false; });
     $("resSeries").addEventListener("change", () => { safeSet("tlref-res", $("resSeries").value); S.keepZoom = true; render(); S.keepZoom = false; });
     document.documentElement.lang = LANG;
