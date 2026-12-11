@@ -7,7 +7,7 @@ funding rates in data/store/ (scripts/fetch_data.py) and writes data/em_carry.js
 The page computes, for every opening day, the gross return of borrowing one unit of
 the funding currency F overnight, converting it into the target currency C, earning
 C's overnight rate and converting back after n days - the same position as the TRY
-study, for TRY and seven other currencies:
+study, for TRY and nine other currencies:
 
     R = S0 / S1 · I_C(t1) / I_C(t0) − I_F(t1) / I_F(t0)        S = units of C per unit of F
 
@@ -27,14 +27,17 @@ calendar days past a series' last fixing, never further.
     HUF  HUFONIA               ACT/360
     IDR  INDONIA               ACT/360
     INR  WACR (call money)     ACT/365
+    PLN  NBP reference rate    ACT/365 (BIS policy rate throughout: the market overnight rates
+                               POLSTR/WIRON are not openly downloadable, see README)
+    CZK  CZEONIA               ACT/360
     funding: SOFR, €STR ACT/360; SONIA, TONA ACT/365 (as in the TRY study)
 
 Gaps longer than FFILL_LIMIT days after a series has started (and a series that is
-not connected at all, e.g. MXN without a Banxico key) use the BIS policy rate as the
+not connected at all, e.g. PLN) use the BIS policy rate as the
 fixing; every such day is flagged so the page can mark the positions that use it.
 
 FX: ECB euro reference rates (14:10 CET, TARGET days) for every currency, including
-TRY, so all eight legs use one fixing; crosses through the euro. Valuation days are
+TRY, so all ten legs use one fixing; crosses through the euro. Valuation days are
 the ECB fixing days. COP is not an ECB currency: the BanRep TRM (COP per USD) is moved
 from the day it is valid to the business day it was set, times the ECB USD rate of
 that day; on Colombian holidays the last TRM is carried (at most FFILL_LIMIT days).
@@ -81,6 +84,11 @@ CUR = {
             "conv_tr": "basit faiz, ACT/360", "conv_en": "simple, ACT/360"},
     "INR": {"file": "inr.csv", "rate": "WACR", "basis": 365, "provider": "Reserve Bank of India",
             "conv_tr": "basit faiz, ACT/365", "conv_en": "simple, ACT/365"},
+    # No openly downloadable PLN overnight market rate: the NBP reference rate (BIS) is the fixing.
+    "PLN": {"file": None, "rate": "NBP reference rate", "basis": 365, "provider": "Narodowy Bank Polski (BIS WS_CBPOL)",
+            "conv_tr": "basit faiz, ACT/365", "conv_en": "simple, ACT/365"},
+    "CZK": {"file": "czk.csv", "rate": "CZEONIA", "basis": 360, "provider": "Česká národní banka",
+            "conv_tr": "basit faiz, ACT/360", "conv_en": "simple, ACT/360"},
 }
 FUNDING = {
     "USD": {"file": "sofr.csv", "rate": "SOFR", "basis": 360},
@@ -88,7 +96,7 @@ FUNDING = {
     "GBP": {"file": "sonia.csv", "rate": "SONIA", "basis": 365},
     "JPY": {"file": "tona.csv", "rate": "TONA", "basis": 365},
 }
-FX_ECB = ["TRY", "BRL", "MXN", "ZAR", "HUF", "IDR", "INR", "USD", "GBP", "JPY"]
+FX_ECB = ["TRY", "BRL", "MXN", "ZAR", "HUF", "IDR", "INR", "PLN", "CZK", "USD", "GBP", "JPY"]
 
 
 def read_raw(name: str, cols: list[str] | None = None) -> pd.DataFrame:
@@ -117,6 +125,8 @@ def market_series(ccy: str) -> tuple[pd.Series, dict]:
         s = pd.concat([b[b.index < z.index[0]], z])
         note["splice"] = {"date": z.index[0].strftime("%Y-%m-%d"), "before_tr": "SABOR", "before_en": "SABOR"}
         return s, note
+    if CUR[ccy]["file"] is None:                      # policy rate only (PLN)
+        return pd.Series(dtype="float64", index=pd.DatetimeIndex([], name="date")), note
     return read_raw(CUR[ccy]["file"], ["rate"])["rate"].dropna(), note
 
 

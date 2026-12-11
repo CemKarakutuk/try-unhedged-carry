@@ -50,7 +50,7 @@ def validate(baseline: Path | None) -> list[str]:
                 errs.append(f"em_carry.json: {c} accrual index falls")
             if grp == "cur" and len(v["pol"]) != n:
                 errs.append(f"em_carry.json: {c}.pol length mismatch")
-    for c in ("TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR"):
+    for c in ("TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR", "PLN", "CZK"):
         if c not in js.get("cur", {}):
             errs.append(f"em_carry.json: currency {c} missing")
     base = load(baseline / "em_carry.json") if baseline else None

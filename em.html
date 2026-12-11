@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TRY vs EM Carry</title>
-<meta name="description" content="Unhedged carry trade returns into the Turkish lira compared with seven emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
+<meta name="description" content="Unhedged carry trade returns into the Turkish lira compared with nine emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TRY vs EM Carry">
-<meta property="og:description" content="Unhedged carry trade returns into the Turkish lira compared with seven emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
+<meta property="og:description" content="Unhedged carry trade returns into the Turkish lira compared with nine emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://cemkarakutuk.github.io/try-unhedged-carry/em.html">
 <meta property="og:site_name" content="Global Unhedged TRY Carry Trade">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="365-day gross return of a USD-funded TLREF carry trade by opening date, 2019–2025">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TRY vs EM Carry">
-<meta name="twitter:description" content="Unhedged carry trade returns into the Turkish lira compared with seven emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
+<meta name="twitter:description" content="Unhedged carry trade returns into the Turkish lira compared with nine emerging-market currencies, funded with SOFR, €STR, SONIA or TONA, daily since 2019">
 <meta name="twitter:image" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
 <link rel="canonical" href="https://cemkarakutuk.github.io/try-unhedged-carry/em.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,8 +50,8 @@
   <div class="wrap">
     <h1><span data-lang="tr">TRY ve gelişmekte olan piyasalar: unhedged carry</span><span data-lang="en">TRY and emerging markets: unhedged carry</span></h1>
     <p class="subtitle">
-      <span data-lang="tr">Aynı fonlamayla Türk lirası ve yedi gelişmekte olan piyasa para birimine yapılan carry trade'in getirisi, 2019'dan bu yana günlük</span>
-      <span data-lang="en">The return of the same funded carry trade into the Turkish lira and seven emerging-market currencies, daily since 2019</span>
+      <span data-lang="tr">Aynı fonlamayla Türk lirası ve dokuz gelişmekte olan piyasa para birimine yapılan carry trade'in getirisi, 2019'dan bu yana günlük</span>
+      <span data-lang="en">The return of the same funded carry trade into the Turkish lira and nine emerging-market currencies, daily since 2019</span>
     </p>
     <p class="em-nav"><a href="./"><span data-lang="tr">← TRY carry trade çalışması</span><span data-lang="en">← TRY carry trade study</span></a></p>
     <p class="meta" id="metaLine">Veri yükleniyor…</p>
@@ -138,8 +138,8 @@
     <p data-lang="en">S is the amount of the target currency per unit of the funding currency; I_C and I_F are the accrual indices of the overnight rates. Each index accrues on its own market's trading days; on holidays the last fixing stays in force by that market's own calendar (at most 10 days). The Selic compounds over 252 business days, the other rates accrue as simple interest in their own day-count conventions.</p>
     <p data-lang="tr"><strong>Kurlar.</strong> Karşılaştırmanın tutarlı olması için TRY dahil bütün para birimleri ECB referans kurlarıyla (14:10 CET) hesaplanır; çaprazlar euro üzerinden alınır ve değerleme günleri ECB fiksing günleridir. COP için Banco de la República TRM'si, geçerli olduğu günden belirlendiği iş gününe kaydırılıp ECB USD kuruyla çaprazlanır. Ana çalışma TCMB alış/satış kurlarını kullanır; TRY için iki yöntem arasındaki fark 365 günlük getiride ortalamada sıfıra yakındır (günlük farkların %90'ı ±0,6 puan içinde).</p>
     <p data-lang="en"><strong>Exchange rates.</strong> For a consistent comparison all currencies, TRY included, use ECB reference rates (14:10 CET); crosses go through the euro and the valuation days are the ECB fixing days. For COP, Banco de la República's TRM is moved from the day it is valid to the business day it was set and crossed with the ECB USD rate. The main study uses CBRT buying/selling rates; for TRY the difference between the two methods is close to zero on average for the 365-day return (90% of daily differences within ±0.6 pp).</p>
-    <p data-lang="tr">Piyasa faizi bulunmayan günlerde BIS politika faizi kullanılır ve bu pozisyonlar grafikte kesikli çizgiyle ayrılır. MXN için Banxico'nun TIIE de Fondeo serisi kullanılır. ZAR için 1 Ağustos 2022 öncesinde SABOR kullanılır.</p>
-    <p data-lang="en">Days without a market rate use the BIS policy rate, and positions that rely on it are drawn as dashed lines. MXN uses Banxico's TIIE de Fondeo. For ZAR, SABOR is used before 1 August 2022.</p>
+    <p data-lang="tr">Piyasa faizi bulunmayan günlerde BIS politika faizi kullanılır ve bu pozisyonlar grafikte kesikli çizgiyle ayrılır. MXN için Banxico'nun TIIE de Fondeo serisi kullanılır. ZAR için 1 Ağustos 2022 öncesinde SABOR kullanılır. CZK için Çek Merkez Bankası'nın CZEONIA'sı kullanılır; 2019–2020'de işlem olmayan günlerde son fiksing geçerli kalır. PLN'nin gecelik piyasa faizleri (POLSTR, WIRON) açık ve otomatik indirilebilir biçimde yayımlanmadığından PLN tüm dönem boyunca NBP referans faiziyle (BIS) hesaplanır ve kesikli çizilir; gecelik piyasa faizi bu orandan genellikle biraz düşüktür, bu yüzden PLN getirisi bir miktar yüksek görünebilir.</p>
+    <p data-lang="en">Days without a market rate use the BIS policy rate, and positions that rely on it are drawn as dashed lines. MXN uses Banxico's TIIE de Fondeo. For ZAR, SABOR is used before 1 August 2022. CZK uses the Czech National Bank's CZEONIA; on days without trades in 2019–2020 the last fixing stays in force. The PLN overnight market rates (POLSTR, WIRON) are not published in an open, automatically downloadable form, so PLN uses the NBP reference rate (BIS) throughout and is drawn dashed; the overnight market rate is usually slightly below it, so the PLN return may look somewhat higher.</p>
     <div class="scroll"><table class="compact" id="convTable"></table></div>
     <p data-lang="tr"><strong>TCMB rezervleri.</strong> İsteğe bağlı olarak sağ eksende, milyar USD; ana çalışmanın rezerv verisidir (data/reserves.json, her iş günü güncellenir). Rezerv çizgisi bugüne kadar uzanır; carry çizgileri ise vade sonu gelmiş pozisyonlarda biter.</p>
     <p data-lang="en"><strong>CBRT reserves.</strong> Optional, on the right axis, in USD billions; the main study's reserve data (data/reserves.json, updated every business day). The reserve line runs to the latest observation, whereas the carry lines end with the last position that has reached maturity.</p>
@@ -175,6 +175,6 @@
   </div>
 </footer>
 
-<script src="assets/js/em.js?v=12"></script>
+<script src="assets/js/em.js?v=13"></script>
 </body>
 </html>

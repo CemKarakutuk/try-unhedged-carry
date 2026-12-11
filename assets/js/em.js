@@ -30,7 +30,9 @@
 
   // Renk para birimine sabit bağlıdır (seçim değişse de değişmez); TRY sitenin ana mavisi.
   // Varsayılan dörtlü (TRY, BRL, ZAR, INR) birbirinden en uzak tonlarda: mavi, yeşil, turuncu, mürdüm.
-  const COLOR = { TRY: "#2474b0", BRL: "#1b9e4b", MXN: "#6a3fb5", ZAR: "#ef8a00", COP: "#00a0a0", HUF: "#8c5a2b", IDR: "#7a8b00", INR: "#c2185b" };
+  // PLN kırmızı, CZK gri: mevcut sekiz tondan ve koyu antrasit rezerv çizgisinden ayrışır.
+  const COLOR = { TRY: "#2474b0", BRL: "#1b9e4b", MXN: "#6a3fb5", ZAR: "#ef8a00", COP: "#00a0a0", HUF: "#8c5a2b", IDR: "#7a8b00", INR: "#c2185b",
+    PLN: "#d62728", CZK: "#7f7f7f" };
   const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
   const CITY = { USD: ["New York'tan", "New York"], EUR: ["Frankfurt'tan", "Frankfurt"], GBP: ["Londra'dan", "London"], JPY: ["Tokyo'dan", "Tokyo"] };
 
@@ -390,7 +392,9 @@
 
   // ── Arayüz ────────────────────────────────────────────────────────────
   function buildChecks() {
-    $("curChecks").innerHTML = Object.keys(COLOR).filter((c) => S.d.cur[c]).map((c) =>
+    // Henüz verisi gelmemiş para birimi (ör. yeni eklenen kaynak ilk çalışmadan önce) listelenmez
+    const has = (c) => S.d.cur[c] && S.d.cur[c].idx.some((v) => v != null);
+    $("curChecks").innerHTML = Object.keys(COLOR).filter(has).map((c) =>
       `<label><input type="checkbox" id="ck_${c}"${DEFAULT.includes(c) ? " checked" : ""}> <span class="swatch" style="background:${COLOR[c]}"></span>${c}</label>`).join("");
     for (const c of Object.keys(COLOR)) { const b = $("ck_" + c); if (b) b.addEventListener("change", () => { S.keepZoom = true; render(); S.keepZoom = false; }); }
   }

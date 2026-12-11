@@ -15,7 +15,8 @@ import pandas as pd
 
 from . import http
 
-AREAS = {"BR": "BRL", "MX": "MXN", "ZA": "ZAR", "CO": "COP", "HU": "HUF", "ID": "IDR", "IN": "INR"}
+AREAS = {"BR": "BRL", "MX": "MXN", "ZA": "ZAR", "CO": "COP", "HU": "HUF", "ID": "IDR", "IN": "INR",
+         "PL": "PLN", "CZ": "CZK"}
 BASE = "https://stats.bis.org/api/v1/data/WS_CBPOL/D.{areas}/all"
 DOCS = "https://data.bis.org/topics/CBPOL"
 

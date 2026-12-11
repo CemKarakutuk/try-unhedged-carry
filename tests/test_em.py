@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from providers import banrep, banxico, bcb, bi, bis, ecbfx, http, mnb, sarb
+from providers import banrep, banxico, bcb, bi, bis, cnb, ecbfx, http, mnb, sarb
 
 
 # ── Providers: parsing ────────────────────────────────────────────────────
@@ -111,6 +111,38 @@ BI_PAGE = """
 """
 
 
+def test_cnb_czeonia_parse_skips_days_without_trades():
+    text = "Date|Volume (CZK mio)|Rate\n02 Jan 2019|58142|0.85\n03 Jan 2019|0|\n04 Jan 2019|1200|1.10\n\n"
+    df = cnb.parse(text)
+    assert df["rate"].to_dict() == {pd.Timestamp("2019-01-02"): 0.85, pd.Timestamp("2019-01-04"): 1.10}
+    with pytest.raises(http.ProviderError, match="header"):
+        cnb.parse("<!DOCTYPE html><html>")
+    with pytest.raises(http.ProviderError, match="date"):
+        cnb.parse("Date|Volume (CZK mio)|Rate\n2019-01-02|1|0.85")
+
+
+def test_cnb_fetch_one_request_per_year_and_year_check(monkeypatch):
+    urls = []
+
+    def fake(url, headers=None, **kw):
+        urls.append(url)
+        y = url.rsplit("=", 1)[1]
+        body = f"Date|Volume (CZK mio)|Rate\n02 Jan {y}|10|3.00\n30 Dec {y}|10|3.10\n"
+
+        class R:
+            def text(self):
+                return body
+        return R()
+    monkeypatch.setattr(http, "get", fake)
+    df = cnb.fetch(pd.Timestamp("2025-12-01"), pd.Timestamp("2026-12-11"))
+    assert [u.rsplit("=", 1)[1] for u in urls] == ["2025", "2026"]
+    assert list(df.index.strftime("%Y-%m-%d")) == ["2025-12-30", "2026-01-02"]          # window applied
+    monkeypatch.setattr(http, "get", lambda url, headers=None, **kw: type("R", (), {
+        "text": lambda self: "Date|Volume (CZK mio)|Rate\n02 Jan 2026|10|3.00\n"})())
+    with pytest.raises(http.ProviderError, match="other years"):
+        cnb.fetch(pd.Timestamp("2025-01-01"), pd.Timestamp("2025-12-31"))
+
+
 def test_bi_parse_and_act360():
     assert bi.form_state(BI_PAGE)["__VIEWSTATE"] == "abc"
     r = bi.parse(BI_PAGE)["rate"]
@@ -148,8 +180,9 @@ def em_sandbox(sandbox, monkeypatch):
     monkeypatch.setattr(fetch_em, "STATUS_PATH", sandbox / "em_status.json")
     monkeypatch.setattr(update_em, "RAW", sandbox / "raw")
     monkeypatch.setattr(update_em, "STORE", sandbox / "store")
-    monkeypatch.setattr(update_em, "OUT_JSON", sandbox / "em_spreads.json")
-    monkeypatch.setattr(update_em, "OUT_CSV", sandbox / "em_spreads.csv")
+    # the build must write where the tests read it (em_carry.*), not to the old em_spreads.* names
+    monkeypatch.setattr(update_em, "OUT_JSON", sandbox / "em_carry.json")
+    monkeypatch.setattr(update_em, "OUT_CSV", sandbox / "em_carry.csv")
     # The sandbox is a copy of the live data/raw, which grows with every run: freeze the clock at the
     # business day after the last BRL observation, not at a fixed date that the data will overtake.
     last = pd.read_csv(sandbox / "raw" / "brl.csv", usecols=["date"])["date"].max()
@@ -191,6 +224,25 @@ def test_truncated_response_cannot_shorten_history(em_sandbox, monkeypatch):
     after = p.read_text()
     assert after.startswith(before) and after.count("\n") == before.count("\n") + 1     # appended, nothing lost
     assert calls["start"] == last - pd.Timedelta(days=30)                                # incremental window
+
+
+def test_new_series_in_existing_dataset_is_backfilled(em_sandbox, monkeypatch):
+    """A currency added to fx_ecb (e.g. PLN, CZK) has no history yet: ask from the study start."""
+    import em_sources
+    ds = em_sources.EM_BY_KEY["fx_ecb"]
+    old = pd.read_csv(em_sandbox / "raw" / "fx_ecb.csv")
+    calls = {}
+
+    def record(a, b):
+        calls["start"] = a
+        raise http.ProviderError("offline")
+    run_em(monkeypatch, "fx_ecb", record)
+    missing = [c for c in ds.columns if c not in old.columns or old[c].dropna().empty]
+    expect = pd.Timestamp(ds.backfill_start) if missing else None
+    if expect is not None:
+        assert calls["start"] == expect
+    else:
+        assert calls["start"] > pd.Timestamp(ds.backfill_start)
 
 
 def test_out_of_range_values_rejected(em_sandbox, monkeypatch):
@@ -244,12 +296,15 @@ def test_build_on_repository_data(em_sandbox):
     js = json.loads((em_sandbox / "em_carry.json").read_text())
     n = len(js["dates"])
     assert js["dates"][0] == "2019-01-02" and n > 1900
-    assert set(js["cur"]) == {"TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR"}
+    assert set(js["cur"]) == {"TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR", "PLN", "CZK"}
     for grp in ("cur", "funding"):
         for c, v in js[grp].items():
             assert len(v["idx"]) == n and len(v["fx"]) == n
     assert js["cur"]["ZAR"]["splice"]["before_en"] == "SABOR"
     assert js["cur"]["INR"]["rate"] == "WACR" and js["cur"]["INR"]["pol"].count("1") == 0
+    pln = js["cur"]["PLN"]                                  # policy rate only: every valued day is flagged
+    assert pln["first"] is None
+    assert all(p == "1" for x, p in zip(pln["idx"], pln["pol"]) if x is not None)
 
 
 def test_try_carry_matches_main_study(em_sandbox):

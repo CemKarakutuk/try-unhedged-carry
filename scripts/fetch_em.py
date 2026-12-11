@@ -40,7 +40,9 @@ def run(args) -> dict:
     for key in keys:
         ds = EM_BY_KEY[key]
         old = store.read(ds.path, ds.columns)
-        if args.full or old.dropna(how="all").empty:
+        # a new dataset, or a series newly added to an existing one (e.g. a currency in
+        # fx_ecb), is filled from the study start; otherwise only recent days are asked for
+        if args.full or old.dropna(how="all").empty or any(old[c].dropna().empty for c in ds.columns):
             start = pd.Timestamp(ds.backfill_start)
         else:
             start = old.dropna(how="all").index.max() - pd.Timedelta(days=ds.lookback_days)

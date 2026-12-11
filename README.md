@@ -111,8 +111,8 @@ month (no look-ahead) and held constant, never interpolated.
 
 ## TRY vs emerging-market carry (`em.html`)
 
-The position of the main study, built for TRY and seven other currencies (BRL, MXN, ZAR,
-COP, HUF, IDR, INR) with the same funding legs: borrow overnight in USD/EUR/GBP/JPY,
+The position of the main study, built for TRY and nine other currencies (BRL, MXN, ZAR,
+COP, HUF, IDR, INR, PLN, CZK) with the same funding legs: borrow overnight in USD/EUR/GBP/JPY,
 convert, earn the target currency's overnight rate, convert back after n days.
 `R = S(t0)/S(t1) · I_C(t1)/I_C(t0) − I_F(t1)/I_F(t0)`, S = target currency per unit of
 funding currency. The page shows the n-day return for every opening day, or TRY's return
@@ -136,11 +136,14 @@ rate use the BIS policy rate and are drawn dashed.
 | HUF | HUFONIA | MNB `hufonia.xls` (`mnb.py`) | ACT/360 | file |
 | IDR | INDONIA | Bank Indonesia page form (`bi.py`) | ACT/360 (checked against the INDONIA Index) | scraping |
 | INR | WACR (call money) | RBI daily "Money Market Operations" releases (`rbi.py`) | ACT/365 | scraping |
+| CZK | CZEONIA | CNB yearly text file (`cnb.py`, one request per year) | ACT/360 | file |
+| PLN | NBP reference rate | BIS WS_CBPOL (`bis.py`); POLSTR/WIRON (GPW Benchmark) are not openly downloadable | ACT/365 | policy rate, dashed |
 | – | policy rates | BIS WS_CBPOL (`bis.py`) | – | backup / check |
 | FX | EUR crosses incl. TRY | ECB EXR (`ecbfx.py`); COP: BanRep TRM, fallback Frankfurter BANREP | – | API |
 
-Raw observations: `data/raw/{brl,mxn,zar,cop,huf,idr,inr,fx_ecb,cop_trm,bis_cbpol}.csv`
-(incremental, merged cell by cell, a failing source keeps its last valid file; status in
+Raw observations: `data/raw/{brl,mxn,zar,cop,huf,idr,inr,czk,fx_ecb,cop_trm,bis_cbpol}.csv`
+(incremental, merged cell by cell; a new dataset, or a series newly added to one, is filled
+from 2019 automatically; a failing source keeps its last valid file; status in
 `data/em_status.json`). TLREF and funding rates come from `data/store/`. Output:
 `data/em_carry.json`, `data/em_carry.csv` (accrual indices and FX per EUR on valuation days).
 Workflow `.github/workflows/em-guncelle.yml`: Saturdays 20:30 Türkiye time.
