@@ -196,9 +196,11 @@
     const traces = [];
     for (const c of k.curs) {
       const v = cvr(c, k.f, k.m);
-      const hov = `${c}: %{y:.2f} <span style="color:#6b7682">(${L("faiz farkı", "carry")} %{customdata[0]}, ${L("vol.", "vol")} %{customdata[1]})</span><extra></extra>`;
+      const hov = `${c}: %{y:.2f} <span style="color:#6b7682">(${L("faiz farkı", "carry")} %{customdata[0]}, ${L("63 günlük vol.", "63-day vol")} %{customdata[1]}, ${L("63 günlük kur değişimi", "63-day FX change")} %{customdata[2]})</span><extra></extra>`;
       const ts = splitTraces(c, v.map((p) => (p ? p.y : null)), v.map((p) => p && p.pol), hov, c);
-      const cd = v.map((p) => (p ? [ppt(p.carry, 2), pct(p.vol, 1)] : null));
+      const sx = pair(c, k.f).s;                       // 63 günlük kur değişimi (pozitif = hedef para birimi değer kaybetti)
+      const cd = v.map((p, i) => (p ? [ppt(p.carry, 2), pct(p.vol, 1),
+        pct(i >= CVR_WIN && sx[i] != null && sx[i - CVR_WIN] != null ? sx[i] / sx[i - CVR_WIN] - 1 : null, 1)] : null));
       ts.forEach((t) => { t.customdata = cd; });
       traces.push(...ts);
     }
@@ -313,9 +315,8 @@
       type: "heatmap", x: curs, y: FUND, z, text, customdata: cd, texttemplate: "%{text}", textfont: { size: narrow() ? 11 : 13, color: ink },
       colorscale: [[0, css("--loss")], [0.5, "#f7f7f7"], [1, css("--gain")]], zmid: 0, zmin: -lim, zmax: lim, xgap: 3, ygap: 3,
       hovertemplate: `<b>%{x} / %{y}</b><br>CVR: %{z:.2f}%{customdata[4]}<br>${L("Faiz farkı (marj sonrası)", "Rate differential (after margin)")}: %{customdata[0]}` +
-        `<br>%{x} ${L("faizi", "rate")}: %{customdata[2]} · %{y} ${L("faizi", "rate")}: %{customdata[3]}<br>${L("Kur volatilitesi (63 gün)", "FX volatility (63 days)")}: %{customdata[1]}` +
-        `<br>${L("Kur değişimi: o gün", "FX change: that day")} %{customdata[5]} · ${L("63 günde", "over 63 days")} %{customdata[6]} (${L("yıllık", "annualised")} %{customdata[7]})` +
-        `<br><span style="color:#6b7682">${L("+ : para birimi değer kaybetti", "+ : the currency weakened")}</span><extra></extra>`,
+        `<br>%{x} ${L("faizi", "rate")}: %{customdata[2]} · %{y} ${L("faizi", "rate")}: %{customdata[3]}<br>${L("63 günlük kur volatilitesi", "63-day FX volatility")}: %{customdata[1]}` +
+        `<br>${L("Kur değişimi: günlük", "FX change: daily")} %{customdata[5]} · ${L("63 günlük", "63-day")} %{customdata[6]} (${L("yıllık", "annualised")} %{customdata[7]})<extra></extra>`,
       colorbar: { title: { text: "CVR", side: "right" }, thickness: 12, len: 0.9 },
     };
     const layout = {

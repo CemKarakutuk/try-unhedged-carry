@@ -106,8 +106,17 @@
 
 <main class="wrap">
 
+  <section class="block" id="cvr">
+    <h2><span class="num">1</span><span id="cvrTitle">Carry-to-volatility</span></h2>
+    <div class="chart-box"><div id="cvrChart" class="chart chart-risk" role="img" aria-label="Carry-to-volatility"></div></div>
+    <p class="chart-note">
+      <span data-lang="tr">Kesikli çizgi: BIS politika faizi. Grafikte yakınlaştırmak bütün sayfanın tarih aralığını değiştirir; çift tıklama tüm döneme döner.</span>
+      <span data-lang="en">Dashed line: BIS policy rate. Zooming on a chart changes the date range for the whole page; double-click returns to the full period.</span>
+    </p>
+  </section>
+
   <section class="block" id="harita">
-    <h2><span class="num">1</span><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
+    <h2><span class="num">2</span><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
     <div class="heat-head">
       <label class="ctl"><span class="ctl-label"><span data-lang="tr">Tarih</span><span data-lang="en">Date</span></span><input type="date" id="hmDate"></label>
       <p class="chart-note" id="heatNote" style="margin:0"></p>
@@ -122,15 +131,6 @@
     <p class="chart-note">
       <span data-lang="tr">CVR = (hedef gecelik faiz − gecelik fonlama faizi − borçlanma marjı) / son 63 işlem gününün yıllıklandırılmış çapraz kur volatilitesi. 1'in üzeri, faiz farkının tipik kur dalgalanmasından büyük olduğunu gösterir. Yıldızlı (*) hücreler BIS politika faiziyle hesaplanmıştır.</span>
       <span data-lang="en">CVR = (target overnight rate − overnight funding rate − borrowing margin) / annualised cross-rate volatility over the last 63 trading days. Above 1 means the rate differential exceeds typical FX fluctuation. Cells marked * use the BIS policy rate.</span>
-    </p>
-  </section>
-
-  <section class="block" id="cvr">
-    <h2><span class="num">2</span><span id="cvrTitle">Carry-to-volatility</span></h2>
-    <div class="chart-box"><div id="cvrChart" class="chart chart-risk" role="img" aria-label="Carry-to-volatility"></div></div>
-    <p class="chart-note">
-      <span data-lang="tr">Kesikli çizgi: BIS politika faizi. Grafikte yakınlaştırmak bütün sayfanın tarih aralığını değiştirir; çift tıklama tüm döneme döner.</span>
-      <span data-lang="en">Dashed line: BIS policy rate. Zooming on a chart changes the date range for the whole page; double-click returns to the full period.</span>
     </p>
   </section>
 
