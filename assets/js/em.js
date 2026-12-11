@@ -290,8 +290,8 @@
     const inR = (i) => D[i] >= lo && D[i] <= hi;
     const diff = k.mode === "diff";
     const head = diff
-      ? [L("TRY − para birimi", "TRY − currency"), L("TRY önde (gün)", "TRY ahead (days)"), L("Medyan fark", "Median spread"), L("Ortalama fark", "Mean spread"), L("En düşük", "Min"), L("En yüksek", "Max")]
-      : [L("Para birimi", "Currency"), L("Pozitif", "Positive"), L("Medyan", "Median"), L("Ortalama", "Mean"), L("En düşük", "Min"), L("En yüksek", "Max"),
+      ? [L("TRY − para birimi", "TRY − currency"), L("Ortak gün", "Common days"), L("TRY önde (gün)", "TRY ahead (days)"), L("Medyan fark", "Median spread"), L("Ortalama fark", "Mean spread"), L("En düşük", "Min"), L("En yüksek", "Max")]
+      : [L("Para birimi", "Currency"), L("Pozisyon", "Positions"), L("Pozitif", "Positive"), L("Medyan", "Median"), L("Ortalama", "Mean"), L("En düşük", "Min"), L("En yüksek", "Max"),
         L("Ort. faiz getirisi", "Mean interest leg"), L("Ort. kur değişimi", "Mean FX change"), L("TRY'yi geçtiği gün", "Days above TRY")];
     let h = `<thead><tr>${head.map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>`;
     let nOpen = 0;
@@ -305,14 +305,14 @@
         const g = rows.map((p) => { const t = S.rows.TRY[p.i]; return t && M(k, t) != null && M(k, p) != null ? M(k, t) - M(k, p) : null; });
         const st = describe(g);
         if (!st) continue;
-        h += `<tr><td>${sw} TRY − ${flag(c)} ${c}${pol}</td><td>${pct(st.pos, 0)}</td><td>${ppt(st.med)}</td><td>${ppt(st.mean)}</td><td>${ppt(st.min)}</td><td>${ppt(st.max)}</td></tr>`;
+        h += `<tr><td>${sw} TRY − ${flag(c)} ${c}${pol}</td><td>${nf(st.n)}</td><td>${pct(st.pos, 0)}</td><td>${ppt(st.med)}</td><td>${ppt(st.mean)}</td><td>${ppt(st.min)}</td><td>${ppt(st.max)}</td></tr>`;
       } else {
         const st = describe(rows.map((p) => M(k, p)));
         if (!st) continue;
         const gc = describe(rows.map((p) => (k.ann ? p.gcA : p.gc))), fx = describe(rows.map((p) => (k.ann ? p.fxA : p.fx)));
         const beat = c === "TRY" ? null : describe(rows.map((p) => (S.rows.TRY[p.i] ? (p.r > S.rows.TRY[p.i].r ? 1 : 0) : null)));
-        h += `<tr><td>${sw} ${flag(c)} ${c} · ${esc(S.d.cur[c].rate)}${pol}</td><td>${pct(st.pos, 0)}</td><td>${pct(st.med)}</td><td>${pct(st.mean)}</td>` +
-          `<td>${pct(st.min)}</td><td>${pct(st.max)}</td><td>${pct(gc && gc.mean)}</td><td>${pct(fx && fx.mean)}</td><td>${beat ? pct(beat.mean, 0) : "–"}</td></tr>`;
+        h += `<tr><td>${sw} ${flag(c)} ${c} · ${esc(S.d.cur[c].rate)}${pol}</td><td>${nf(st.n)}</td><td>${pct(st.pos, 0)}</td><td>${pct(st.med)}</td><td>${pct(st.mean)}</td>` +
+          `<td>${pct(st.min)}</td><td>${pct(st.max)}</td><td>${pct(gc && gc.mean)}</td><td>${pct(fx && fx.mean)}</td><td>${beat ? `${pct(beat.mean, 0)} <span class="note">/ ${nf(beat.n)} ${L("ortak gün", "common days")}</span>` : "–"}</td></tr>`;
       }
     }
     $("statTable").innerHTML = h + "</tbody>";
