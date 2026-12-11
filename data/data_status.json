@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T20:09:42Z",
+ "generated": "2026-12-11T22:18:34Z",
  "schema": 1,
  "sources": [
   {
@@ -18,8 +18,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-10",
    "count": 1968,
-   "lastAttempt": "2026-12-11T20:09:31Z",
-   "lastSuccess": "2026-12-11T20:09:31Z",
+   "lastAttempt": "2026-12-11T22:18:01Z",
+   "lastSuccess": "2026-12-11T22:18:01Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -40,8 +40,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-10",
    "count": 1983,
-   "lastAttempt": "2026-12-11T20:09:34Z",
-   "lastSuccess": "2026-12-11T20:09:34Z",
+   "lastAttempt": "2026-12-11T22:18:04Z",
+   "lastSuccess": "2026-12-11T22:18:04Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -50,7 +50,7 @@
    "id": "€STR",
    "label_tr": "€STR",
    "label_en": "€STR",
-   "provider": "European Central Bank",
+   "provider": "European Central Bank (€STR; before 1 Oct 2019 EONIA − 8.5 bp)",
    "series": [
     "ESTR"
    ],
@@ -59,11 +59,11 @@
    "unit": "percent, ACT/360",
    "expectedLag_tr": "Ertesi TARGET2 iş günü 08:00 (CET)",
    "expectedLag_en": "Next TARGET2 business day, 08:00 CET",
-   "firstObs": "2019-10-01",
+   "firstObs": "2019-01-02",
    "lastObs": "2026-12-10",
-   "count": 1844,
-   "lastAttempt": "2026-12-11T20:09:34Z",
-   "lastSuccess": "2026-12-11T20:09:34Z",
+   "count": 2035,
+   "lastAttempt": "2026-12-11T22:18:04Z",
+   "lastSuccess": "2026-12-11T22:18:04Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -84,8 +84,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-09",
    "count": 2007,
-   "lastAttempt": "2026-12-11T20:09:35Z",
-   "lastSuccess": "2026-12-11T20:09:35Z",
+   "lastAttempt": "2026-12-11T22:18:10Z",
+   "lastSuccess": "2026-12-11T22:18:10Z",
    "message": "",
    "ageDays": 2,
    "status": "current"
@@ -106,8 +106,8 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-12-09",
    "count": 1934,
-   "lastAttempt": "2026-12-11T20:09:36Z",
-   "lastSuccess": "2026-12-11T20:09:36Z",
+   "lastAttempt": "2026-12-11T22:18:11Z",
+   "lastSuccess": "2026-12-11T22:18:11Z",
    "message": "",
    "ageDays": 2,
    "status": "current"
@@ -129,8 +129,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-14",
    "count": 1994,
-   "lastAttempt": "2026-12-11T20:09:33Z",
-   "lastSuccess": "2026-12-11T20:09:33Z",
+   "lastAttempt": "2026-12-11T22:18:03Z",
+   "lastSuccess": "2026-12-11T22:18:03Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -152,8 +152,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-14",
    "count": 1994,
-   "lastAttempt": "2026-12-11T20:09:33Z",
-   "lastSuccess": "2026-12-11T20:09:33Z",
+   "lastAttempt": "2026-12-11T22:18:03Z",
+   "lastSuccess": "2026-12-11T22:18:03Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -175,8 +175,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-14",
    "count": 1994,
-   "lastAttempt": "2026-12-11T20:09:33Z",
-   "lastSuccess": "2026-12-11T20:09:33Z",
+   "lastAttempt": "2026-12-11T22:18:03Z",
+   "lastSuccess": "2026-12-11T22:18:03Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -198,11 +198,33 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-14",
    "count": 1994,
-   "lastAttempt": "2026-12-11T20:09:33Z",
-   "lastSuccess": "2026-12-11T20:09:33Z",
+   "lastAttempt": "2026-12-11T22:18:03Z",
+   "lastSuccess": "2026-12-11T22:18:03Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
+  },
+  {
+   "id": "policy",
+   "label_tr": "TCMB politika faizi",
+   "label_en": "CBRT policy rate",
+   "provider": "CBRT EVDS (TP.BISPOLFAIZ.TUR)",
+   "series": [
+    "TP.BISPOLFAIZ.TUR"
+   ],
+   "url": "https://evds3.tcmb.gov.tr/",
+   "frequency": "daily",
+   "unit": "percent per year, CBRT policy rate (one-week repo)",
+   "expectedLag_tr": "BIS derlemesi, EVDS'de birkaç gün gecikmeli",
+   "expectedLag_en": "BIS compilation, in EVDS with a lag of a few days",
+   "firstObs": "2019-01-01",
+   "lastObs": "2026-10-01",
+   "count": 94,
+   "lastAttempt": "2026-12-11T22:18:12Z",
+   "lastSuccess": "2026-12-11T22:18:12Z",
+   "message": "",
+   "ageDays": 51,
+   "status": "stale"
   },
   {
    "id": "balance",
@@ -221,8 +243,8 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-10",
    "count": 1992,
-   "lastAttempt": "2026-12-11T20:09:39Z",
-   "lastSuccess": "2026-12-11T20:09:39Z",
+   "lastAttempt": "2026-12-11T22:18:30Z",
+   "lastSuccess": "2026-12-11T22:18:30Z",
    "message": "",
    "ageDays": 1,
    "status": "current"
@@ -246,8 +268,8 @@
    "firstObs": "2019-01-04",
    "lastObs": "2026-12-04",
    "count": 414,
-   "lastAttempt": "2026-12-11T20:09:37Z",
-   "lastSuccess": "2026-12-11T20:09:37Z",
+   "lastAttempt": "2026-12-11T22:18:29Z",
+   "lastSuccess": "2026-12-11T22:18:29Z",
    "message": "",
    "ageDays": 7,
    "status": "current"
@@ -269,8 +291,8 @@
    "firstObs": "2021-01-04",
    "lastObs": "2026-12-11",
    "count": 1492,
-   "lastAttempt": "2026-12-11T20:09:40Z",
-   "lastSuccess": "2026-12-11T20:09:40Z",
+   "lastAttempt": "2026-12-11T22:18:31Z",
+   "lastSuccess": "2026-12-11T22:18:31Z",
    "message": "",
    "ageDays": 0,
    "status": "current"
@@ -292,8 +314,8 @@
    "firstObs": "2019-01-31",
    "lastObs": "2026-11-30",
    "count": 95,
-   "lastAttempt": "2026-12-11T20:09:41Z",
-   "lastSuccess": "2026-12-11T20:09:41Z",
+   "lastAttempt": "2026-12-11T22:18:31Z",
+   "lastSuccess": "2026-12-11T22:18:31Z",
    "message": "",
    "ageDays": 11,
    "status": "current"
