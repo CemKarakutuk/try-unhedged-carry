@@ -207,6 +207,24 @@ def load_inputs() -> tuple[dict, dict]:
     return files, loaded
 
 
+def policy_steps(path: Path) -> dict | None:
+    """Politika faizi: ilk gözlem, her değişim günü ve son gözlem (basamak çizgisi için)."""
+    if not path.exists():
+        return None
+    df = pd.read_csv(path)
+    if "TP_BISPOLFAIZ_TUR" not in df.columns or df.empty:
+        return None
+    s = pd.Series(pd.to_numeric(df["TP_BISPOLFAIZ_TUR"], errors="coerce").values,
+                  index=pd.to_datetime(df["date"], errors="coerce")).dropna().sort_index()
+    s = s[s.index >= START]
+    if s.empty:
+        return None
+    keep = (s != s.shift()) | (s.index == s.index[-1])
+    s = s[keep]
+    return {"dates": [d.strftime("%Y-%m-%d") for d in s.index], "rate": [round(float(v), 4) for v in s],
+            "last": s.index[-1].strftime("%Y-%m-%d")}
+
+
 def main() -> None:
     files, loaded = load_inputs()
     ev = loaded["evds"]
@@ -282,6 +300,12 @@ def main() -> None:
         csv[f"{r}_fixing"] = pub
         csv[f"{r}_effective"] = used
         csv[f"{r}_index"] = idx
+
+    # TCMB politika faizi (EVDS TP.BISPOLFAIZ.TUR, isteğe bağlı gösterim): yalnızca değişim günleri ve son gözlem;
+    # sayfada basamak çizgisi olarak bugüne kadar çizilir. Dosya yoksa (ilk çalışma öncesi) anahtar yazılmaz.
+    pol = policy_steps(STORE / "evds_policy.csv")
+    if pol is not None:
+        js["policy"] = pol
 
     # "generated" yalnızca veri değiştiğinde ilerler; yeni gözlem yoksa dosyalar ve commit oluşmaz.
     ch_json = write_json_if_changed(OUT_JSON, js, volatile=("generated",), ensure_ascii=False, separators=(",", ":"))

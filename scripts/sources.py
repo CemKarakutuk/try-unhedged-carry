@@ -22,6 +22,7 @@ WEEKLY_COLS = ["TP_AB_C1", "TP_AB_C2", "TP_AB_TOPLAM", "TP_AB_N06"]
 BALANCE_COLS = ["TP_AB_A02", "TP_AB_A10"]
 SWAP_COLS = ["TP_SWAPTEKTAR_TOTALSTOKALIMYONLU", "TP_SWAPTEKTAR_TOTALSTOKSATIMYONLU"]
 IRFCL_COLS = ["TP_DOVVARNC_K14", "TP_DOVVARNC_K23"]
+POLICY_COLS = ["TP_BISPOLFAIZ_TUR"]          # CBRT policy rate as compiled by the BIS, published in EVDS
 
 
 def codes(cols):
@@ -45,6 +46,9 @@ class Dataset:
     min_count: dict = field(default_factory=dict)
     seed: Callable[[], pd.DataFrame | None] | None = None
     unit: str = ""
+    # history extended backwards later (e.g. €STR with the EONIA bridge): if the stored series starts
+    # well after backfill_start, the next run asks again from backfill_start
+    extend_back: bool = False
 
     @property
     def path(self) -> Path:
@@ -105,8 +109,8 @@ DATASETS: list[Dataset] = [
     Dataset("sofr", "sofr.csv", ["rate"], "daily", "Federal Reserve Bank of New York", nyfed.DOCS, nyfed.fetch,
             ranges={"rate": (-1.0, 25.0)}, min_start={"rate": "2019-01-02"}, min_count={"rate": 1500},
             seed=_series_seed("sofr", "read_sofr"), unit="percent, ACT/360"),
-    Dataset("estr", "estr.csv", ["rate"], "daily", "European Central Bank", ecb.DOCS, ecb.fetch,
-            backfill_start="2019-10-01",
+    Dataset("estr", "estr.csv", ["rate"], "daily", "European Central Bank (€STR; before 1 Oct 2019 EONIA − 8.5 bp)",
+            ecb.DOCS, ecb.fetch, backfill_start="2019-01-01", extend_back=True,
             ranges={"rate": (-2.0, 25.0)}, min_start={"rate": "2019-10-01"}, min_count={"rate": 1500},
             seed=_series_seed("estr", "read_estr"), unit="percent, ACT/360"),
     Dataset("sonia", "sonia.csv", ["rate"], "daily", "Bank of England", boe.DOCS, lambda a, b: boe.fetch(a),
@@ -115,6 +119,9 @@ DATASETS: list[Dataset] = [
     Dataset("tona", "tona.csv", ["rate"], "daily", "Bank of Japan", boj.DOCS, boj.fetch,
             ranges={"rate": (-1.0, 25.0)}, min_start={"rate": "2019-01-04"}, min_count={"rate": 1400},
             seed=_series_seed("tona", "read_tona"), unit="percent, ACT/365"),
+    Dataset("policy", "evds_policy.csv", POLICY_COLS, "daily", "CBRT EVDS (TP.BISPOLFAIZ.TUR)", evds.PORTAL,
+            _evds(POLICY_COLS, "daily"), lookback_days=60,
+            ranges={"TP_BISPOLFAIZ_TUR": (0.0, 150.0)}, unit="percent per year, CBRT policy rate (one-week repo)"),
     Dataset("reserves_weekly", "evds_reserves_weekly.csv", WEEKLY_COLS, "weekly", "CBRT EVDS", evds.PORTAL,
             _evds(WEEKLY_COLS, "weekly"), lookback_days=120,
             ranges={"TP_AB_C1": (0, 400_000), "TP_AB_C2": (-50_000, 400_000), "TP_AB_TOPLAM": (0, 500_000),
@@ -151,6 +158,9 @@ STATUS_ITEMS = [
     *[{"id": f"{c}/TRY", "ds": "fx", "cols": [f"TP_DK_{c}_A_YTL", f"TP_DK_{c}_S_YTL"], "freq": "daily", "tol": 7,
        "lag_tr": "15:30'da belirlenir, ertesi iş günü tarihiyle yayımlanır", "lag_en": "Set at 15:30, published dated the next business day"}
       for c in CURS],
+    {"id": "policy", "ds": "policy", "cols": POLICY_COLS, "freq": "daily", "tol": 10, "optional": True,
+     "label_tr": "TCMB politika faizi", "label_en": "CBRT policy rate",
+     "lag_tr": "BIS derlemesi, EVDS'de birkaç gün gecikmeli", "lag_en": "BIS compilation, in EVDS with a lag of a few days"},
     {"id": "balance", "ds": "balance_daily", "cols": BALANCE_COLS, "freq": "daily", "tol": 7,
      "label_tr": "Analitik bilanço", "label_en": "Analytical balance sheet",
      "lag_tr": "Ertesi iş günü", "lag_en": "Next business day"},

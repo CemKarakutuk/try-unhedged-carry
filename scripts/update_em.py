@@ -27,13 +27,12 @@ calendar days past a series' last fixing, never further.
     HUF  HUFONIA               ACT/360
     IDR  INDONIA               ACT/360
     INR  WACR (call money)     ACT/365
-    PLN  NBP reference rate    ACT/365 (BIS policy rate throughout: the market overnight rates
-                               POLSTR/WIRON are not openly downloadable, see README)
+    PLN  WIRON                 ACT/365 (GPW Benchmark; BIS policy rate until the first WIRON value)
     CZK  CZEONIA               ACT/360
     funding: SOFR, €STR ACT/360; SONIA, TONA ACT/365 (as in the TRY study)
 
 Gaps longer than FFILL_LIMIT days after a series has started (and a series that is
-not connected at all, e.g. PLN) use the BIS policy rate as the
+not connected at all) use the BIS policy rate as the
 fixing; every such day is flagged so the page can mark the positions that use it.
 
 FX: ECB euro reference rates (14:10 CET, TARGET days) for every currency, including
@@ -43,6 +42,10 @@ from the day it is valid to the business day it was set, times the ECB USD rate 
 that day; on Colombian holidays the last TRM is carried (at most FFILL_LIMIT days).
 Note: the TRY study itself uses CBRT buying/selling rates; here TRY uses the ECB mid
 rate so that it is computed exactly like the other currencies (no FX spread for any).
+
+Each series also carries "rates": the overnight fixing in force on every valuation day
+(percent per year, as published; BIS policy rate where flagged), used by risk.html for
+the carry-to-volatility ratio.
 
 Exit code 1 (and nothing written) if the result fails the plausibility checks.
 """
@@ -84,8 +87,7 @@ CUR = {
             "conv_tr": "basit faiz, ACT/360", "conv_en": "simple, ACT/360"},
     "INR": {"file": "inr.csv", "rate": "WACR", "basis": 365, "provider": "Reserve Bank of India",
             "conv_tr": "basit faiz, ACT/365", "conv_en": "simple, ACT/365"},
-    # No openly downloadable PLN overnight market rate: the NBP reference rate (BIS) is the fixing.
-    "PLN": {"file": None, "rate": "NBP reference rate", "basis": 365, "provider": "Narodowy Bank Polski (BIS WS_CBPOL)",
+    "PLN": {"file": "pln.csv", "rate": "WIRON", "basis": 365, "provider": "GPW Benchmark",
             "conv_tr": "basit faiz, ACT/365", "conv_en": "simple, ACT/365"},
     "CZK": {"file": "czk.csv", "rate": "CZEONIA", "basis": 360, "provider": "Česká národní banka",
             "conv_tr": "basit faiz, ACT/360", "conv_en": "simple, ACT/360"},
@@ -125,7 +127,7 @@ def market_series(ccy: str) -> tuple[pd.Series, dict]:
         s = pd.concat([b[b.index < z.index[0]], z])
         note["splice"] = {"date": z.index[0].strftime("%Y-%m-%d"), "before_tr": "SABOR", "before_en": "SABOR"}
         return s, note
-    if CUR[ccy]["file"] is None:                      # policy rate only (PLN)
+    if CUR[ccy]["file"] is None:                      # policy rate only
         return pd.Series(dtype="float64", index=pd.DatetimeIndex([], name="date")), note
     return read_raw(CUR[ccy]["file"], ["rate"])["rate"].dropna(), note
 
@@ -213,6 +215,7 @@ def build() -> tuple[dict, pd.DataFrame, list[str], list[str]]:
         pol = bis[c] if c in bis else pd.Series(dtype="float64", index=pd.DatetimeIndex([]))
         fix, flag = with_policy_fallback(m, pol, spec["basis"])
         idx = index_at(fix, spec["basis"], days)
+        rate_day = carried(fix, days)                                           # fixing in force, % p.a.
         pol_day = carried(flag.astype(float), days).fillna(0.0) > 0.5          # fixing in force is a policy rate
         if c == "COP":
             trm = trm_by_trade_date(read_raw("cop_trm.csv", ["trm"])["trm"])
@@ -243,6 +246,7 @@ def build() -> tuple[dict, pd.DataFrame, list[str], list[str]]:
             "policyDays": n_pol,
             "idx": [r(v, 12) for v in idx],
             "fx": [r(v, 8) for v in per_eur],
+            "rates": [r(v, 5) for v in rate_day],
             "pol": "".join("1" if p and not pd.isna(i) else "0" for p, i in zip(pol_day, idx)),
         }
         csv[f"{c}_index"], csv[f"{c}_per_EUR"], csv[f"{c}_policy_rate_used"] = idx, per_eur, pol_day.astype(int)
@@ -251,11 +255,13 @@ def build() -> tuple[dict, pd.DataFrame, list[str], list[str]]:
     for f, spec in FUNDING.items():
         s = store.read(STORE / spec["file"], ["rate"])["rate"].dropna()
         idx = index_at(s, spec["basis"], days)
+        rate_day = carried(s, days)
         per_eur = pd.Series(1.0, index=days) if f == "EUR" else fx[f].reindex(days)
         out_f[f] = {"rate": spec["rate"], "basis": spec["basis"],
                     "first": s.index[0].strftime("%Y-%m-%d") if not s.empty else None,
                     "last": s.index[-1].strftime("%Y-%m-%d") if not s.empty else None,
-                    "idx": [r(v, 12) for v in idx], "fx": [r(v, 8) for v in per_eur]}
+                    "idx": [r(v, 12) for v in idx], "fx": [r(v, 8) for v in per_eur],
+                    "rates": [r(v, 5) for v in rate_day]}
         csv[f"{f}_index"], csv[f"{f}_per_EUR"] = idx, per_eur
         if s.empty:
             errors.append(f"funding {f}: no data")

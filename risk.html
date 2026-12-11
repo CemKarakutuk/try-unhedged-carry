@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRY vs EM Carry Risk</title>
+<meta name="description" content="Risk of unhedged carry into the Turkish lira and nine emerging-market currencies: carry-to-volatility ratio, FX volatility and breakeven depreciation, daily since 2019">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TRY vs EM Carry Risk">
+<meta property="og:description" content="Carry-to-volatility ratio, FX volatility and breakeven depreciation for TRY and nine emerging-market currencies, daily since 2019">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://cemkarakutuk.github.io/try-unhedged-carry/risk.html">
+<meta property="og:site_name" content="Global Unhedged TRY Carry Trade">
+<meta property="og:image" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TRY vs EM Carry Risk">
+<meta name="twitter:image" content="https://cemkarakutuk.github.io/try-unhedged-carry/assets/og-preview.png">
+<link rel="canonical" href="https://cemkarakutuk.github.io/try-unhedged-carry/risk.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css?v=9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
+<style>
+  .cur-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 36px; align-items: center; font-size: .92rem; }
+  .cur-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .flag { display: inline-block; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.3); vertical-align: -1px; margin-right: 4px; flex: none; }
+  .range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .range-row input[type=date] { width: 9.5em; }
+  .range-reset { font: inherit; font-size: .85rem; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+  .range-reset:hover { border-color: var(--accent); }
+  .heat-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 6px; }
+  .heat-scroll { overflow-x: auto; }
+  .heat-scroll .chart { min-width: 560px; height: 300px; }
+  .heat-slider { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; }
+  .heat-slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; cursor: grab; }
+  .heat-slider input[type=range]:active { cursor: grabbing; }
+  .heat-slider b { font-variant-numeric: tabular-nums; min-width: 6.5em; text-align: right; }
+  .chart-risk { height: 420px; }
+  .risk-table td:first-child { white-space: nowrap; }
+  .risk-table .note { color: var(--muted); font-size: .8rem; }
+  .neg { color: var(--loss); } .pos { color: var(--gain); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1><span data-lang="tr">TRY ve Gelişmekte Olan Piyasalar: Carry Riski</span><span data-lang="en">TRY and Emerging Markets: Carry Risk</span></h1>
+    <p class="subtitle">
+      <span data-lang="tr">Faiz farkının kur riskine oranı (carry-to-volatility), kur volatilitesi ve breakeven değer kaybı, 2019'dan bu yana günlük</span>
+      <span data-lang="en">Carry-to-volatility ratio, FX volatility and breakeven depreciation, daily since 2019</span>
+    </p>
+    <nav class="tabs" aria-label="Sayfalar / Pages">
+      <a href="./">TRY carry trade</a>
+      <a href="em.html"><span data-lang="tr">EM getiri karşılaştırması</span><span data-lang="en">EM return comparison</span></a>
+      <a href="risk.html" aria-current="page">Risk</a>
+    </nav>
+    <p class="meta" id="metaLine">Veri yükleniyor…</p>
+    <button type="button" id="langBtn">English</button>
+  </div>
+</header>
+
+<section class="controls" aria-label="Analiz ayarları">
+  <div class="wrap controls-inner">
+    <div class="ctl">
+      <span class="ctl-label" id="fLabel"><span data-lang="tr">Borçlanılan döviz</span><span data-lang="en">Funding currency</span></span>
+      <div class="seg" role="radiogroup" aria-labelledby="fLabel" id="fSeg">
+        <button type="button" role="radio" data-c="USD" aria-checked="true" title="New York · SOFR">USD</button>
+        <button type="button" role="radio" data-c="EUR" aria-checked="false" title="Frankfurt · €STR">EUR</button>
+        <button type="button" role="radio" data-c="GBP" aria-checked="false" title="London · SONIA">GBP</button>
+        <button type="button" role="radio" data-c="JPY" aria-checked="false" title="Tokyo · TONA">JPY</button>
+      </div>
+    </div>
+    <label class="ctl">
+      <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
+      <select id="margin">
+        <option value="0" selected>0</option>
+        <option value="25">+25 bps</option>
+        <option value="50">+50 bps</option>
+        <option value="100">+100 bps</option>
+        <option value="150">+150 bps</option>
+        <option value="250">+250 bps</option>
+        <option value="300">+300 bps</option>
+      </select>
+    </label>
+    <div class="ctl">
+      <span class="ctl-label" id="rangeLabel"><span data-lang="tr">Tarih aralığı</span><span data-lang="en">Date range</span></span>
+      <div class="range-row" role="group" aria-labelledby="rangeLabel">
+        <input type="date" id="dFrom" aria-label="Başlangıç">
+        <span aria-hidden="true">–</span>
+        <input type="date" id="dTo" aria-label="Bitiş">
+        <button type="button" class="range-reset" id="dAll"><span data-lang="tr">Tümü</span><span data-lang="en">All</span></button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label"><span data-lang="tr">Para birimleri</span><span data-lang="en">Currencies</span></span>
+      <div class="cur-checks" id="curChecks"></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section class="block" id="harita">
+    <h2><span class="num">1</span><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
+    <div class="heat-head">
+      <label class="ctl"><span class="ctl-label"><span data-lang="tr">Tarih</span><span data-lang="en">Date</span></span><input type="date" id="hmDate"></label>
+      <p class="chart-note" id="heatNote" style="margin:0"></p>
+    </div>
+    <div class="heat-scroll"><div id="heat" class="chart" role="img" aria-label="Carry-to-volatility ısı haritası"></div></div>
+    <div class="heat-slider">
+      <button type="button" class="range-reset" id="hmPlay" aria-label="Oynat"><span data-lang="tr">▶ Oynat</span><span data-lang="en">▶ Play</span></button>
+      <input type="range" id="hmSlider" min="0" max="0" step="1" value="0" list="hmYears" aria-label="Isı haritası tarihi">
+      <datalist id="hmYears"></datalist>
+      <b id="hmLabel"></b>
+    </div>
+    <p class="chart-note">
+      <span data-lang="tr">CVR = (hedef gecelik faiz − gecelik fonlama faizi − borçlanma marjı) / son 63 işlem gününün yıllıklandırılmış çapraz kur volatilitesi. 1'in üzeri, faiz farkının tipik kur dalgalanmasından büyük olduğunu gösterir. Yıldızlı (*) hücreler BIS politika faiziyle hesaplanmıştır.</span>
+      <span data-lang="en">CVR = (target overnight rate − overnight funding rate − borrowing margin) / annualised cross-rate volatility over the last 63 trading days. Above 1 means the rate differential exceeds typical FX fluctuation. Cells marked * use the BIS policy rate.</span>
+    </p>
+  </section>
+
+  <section class="block" id="cvr">
+    <h2><span class="num">2</span><span id="cvrTitle">Carry-to-volatility</span></h2>
+    <div class="chart-box"><div id="cvrChart" class="chart chart-risk" role="img" aria-label="Carry-to-volatility"></div></div>
+    <p class="chart-note">
+      <span data-lang="tr">Kesikli çizgi: BIS politika faizi. Grafikte yakınlaştırmak bütün sayfanın tarih aralığını değiştirir; çift tıklama tüm döneme döner.</span>
+      <span data-lang="en">Dashed line: BIS policy rate. Zooming on a chart changes the date range for the whole page; double-click returns to the full period.</span>
+    </p>
+  </section>
+
+  <section class="block" id="vol">
+    <h2><span class="num">3</span><span id="volTitle">Kur volatilitesi</span></h2>
+    <div class="chart-box">
+      <div class="seg seg-sm chart-mode" role="radiogroup" aria-label="Volatilite penceresi" id="winSeg">
+        <button type="button" role="radio" data-c="21" aria-checked="false"><span data-lang="tr">1 ay</span><span data-lang="en">1M</span></button>
+        <button type="button" role="radio" data-c="63" aria-checked="true"><span data-lang="tr">3 ay</span><span data-lang="en">3M</span></button>
+        <button type="button" role="radio" data-c="252" aria-checked="false"><span data-lang="tr">1 yıl</span><span data-lang="en">1Y</span></button>
+      </div>
+      <div id="volChart" class="chart chart-risk" role="img" aria-label="Kur volatilitesi"></div>
+    </div>
+    <p class="chart-note">
+      <span data-lang="tr">ECB çapraz kurunun günlük logaritmik değişimlerinin standart sapması, √252 ile yıllıklandırılmış. Yönetilen kurlarda volatilite düşük görünüp ani sıçramalardan önce riski küçümseyebilir; breakeven tablosuyla birlikte okunmalıdır.</span>
+      <span data-lang="en">Standard deviation of daily log changes of the ECB cross rate, annualised with √252. For managed currencies volatility can look low and understate risk before sudden jumps; read it together with the breakeven table.</span>
+    </p>
+  </section>
+
+  <section class="block" id="basabas">
+    <h2><span class="num">4</span><span data-lang="tr">Breakeven değer kaybı</span><span data-lang="en">Breakeven depreciation</span></h2>
+    <label class="ctl" style="max-width:12em"><span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
+      <input id="days" class="days" type="number" min="1" max="2500" step="1" value="365"></label>
+    <div class="scroll"><table class="risk-table" id="beTable"></table></div>
+    <p class="chart-note" id="beNote"></p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="contact"><strong><span data-lang="tr">Hazırlayan:</span><span data-lang="en">Author:</span></strong> Cem Karakutuk · <a href="mailto:cemkarakutuk@hotmail.com">cemkarakutuk@hotmail.com</a></p>
+    <p class="contact"><strong><span data-lang="tr">İlgili:</span><span data-lang="en">Related:</span></strong>
+      <a href="https://cemkarakutuk.github.io/try-deposit-analytics/" target="_blank" rel="noopener"><span data-lang="tr">TL mevduat (deposit) carry</span><span data-lang="en">TRY deposit carry</span></a> ·
+      <a href="https://www.tradingview.com/script/lSSCF2wR-TRY-Deposit-Carry-Trade-vs-Asset-USD-W/" target="_blank" rel="noopener"><span data-lang="tr">TradingView göstergesi</span><span data-lang="en">TradingView indicator</span></a></p>
+    <p><span data-lang="tr">Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Verilerin hakları ilgili yayıncılara aittir.</span><span data-lang="en">This site is for academic purposes and does not constitute investment advice. The data belong to their respective publishers.</span></p>
+    <p>© 2026 Cem Karakutuk</p>
+  </div>
+</footer>
+
+<script src="assets/js/risk.js?v=1"></script>
+</body>
+</html>

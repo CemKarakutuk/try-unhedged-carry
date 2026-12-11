@@ -153,6 +153,35 @@ def test_ecb_parse_keeps_negative_rates():
         ecb.parse(ECB_CSV.replace("EU000A2X2A25.WT", "OTHER.WT"))
 
 
+def test_ecb_eonia_bridge_before_estr(monkeypatch):
+    """Jan–Sep 2019: EONIA − 8.5 bp; from 1 Oct 2019 the €STR itself; a failing bridge never blocks €STR."""
+    eon = ("KEY,FREQ,TIME_PERIOD,OBS_VALUE\n"
+           "EON.D.EONIA_TO.RATE,D,2019-01-02,-0.362\n"
+           "EON.D.EONIA_TO.RATE,D,2019-09-30,-0.451\n"
+           "EON.D.EONIA_TO.RATE,D,2019-10-01,-0.464\n")
+    urls = []
+
+    def fake(url, headers=None, **kw):
+        urls.append(url)
+        body = eon if "/EON/" in url else ECB_CSV
+        return type("R", (), {"text": lambda self: body})()
+    monkeypatch.setattr(http, "get", fake)
+    df = ecb.fetch(pd.Timestamp("2019-01-01"), pd.Timestamp("2019-10-31"))
+    assert df["rate"].to_dict() == {pd.Timestamp("2019-01-02"): -0.447, pd.Timestamp("2019-09-30"): -0.536,
+                                    pd.Timestamp("2019-10-01"): -0.549, pd.Timestamp("2019-10-02"): -0.551}
+    assert "endPeriod=2019-09-30" in urls[0] and "startPeriod=2019-10-01" in urls[1]
+    urls.clear()
+    ecb.fetch(pd.Timestamp("2026-10-01"), pd.Timestamp("2026-11-30"))           # incremental: €STR only
+    assert len(urls) == 1 and "/EST/" in urls[0]
+
+    def eonia_down(url, headers=None, **kw):
+        if "/EON/" in url:
+            raise http.ProviderError("ECB EONIA: HTTP 503")
+        return type("R", (), {"text": lambda self: ECB_CSV})()
+    monkeypatch.setattr(http, "get", eonia_down)
+    assert ecb.fetch(pd.Timestamp("2019-01-01"), pd.Timestamp("2019-10-31"))["rate"].tolist() == [-0.549, -0.551]
+
+
 def test_boe_parse():
     df = boe.parse("DATE,IUDSOIA\n02 Jan 2019,0.7044\n03 Jan 2019,0.7048\n")
     assert df["rate"].tolist() == [0.7044, 0.7048]

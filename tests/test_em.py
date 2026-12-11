@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from providers import banrep, banxico, bcb, bi, bis, cnb, ecbfx, http, mnb, sarb
+from providers import banrep, banxico, bcb, bi, bis, cnb, ecbfx, gpw, http, mnb, sarb
 
 
 # ── Providers: parsing ────────────────────────────────────────────────────
@@ -141,6 +141,42 @@ def test_cnb_fetch_one_request_per_year_and_year_check(monkeypatch):
         "text": lambda self: "Date|Volume (CZK mio)|Rate\n02 Jan 2026|10|3.00\n"})())
     with pytest.raises(http.ProviderError, match="other years"):
         cnb.fetch(pd.Timestamp("2025-01-01"), pd.Timestamp("2025-12-31"))
+
+
+def test_gpw_wiron_pdf_text_and_page():
+    s = gpw.parse_pdf_text("Data Wskaźnika/\nIndex Date WIRON WIRON_1M WIRON_3M WIRON_6M\n"
+                           "2019-01-02 1.267 - - -\n2019-01-03 - - - -\n2019-01-04 1.233 - - -\n", 2019)
+    assert s.to_dict() == {pd.Timestamp("2019-01-02"): 1.267, pd.Timestamp("2019-01-04"): 1.233}
+    with pytest.raises(http.ProviderError, match="dated"):
+        gpw.parse_pdf_text("WIRON\n2020-01-02 1.0 - - -\n", 2019)
+    page = ("<p>POLSTR WIRON</p><table><tr><th>Index Date</th></tr>"
+            "<tr><td>2026-12-04</td><td>-</td><td>3.6</td><td>3.5</td><td>3.5</td><td>128.5</td><td></td><td>-</td><td>3.2</td></tr>"
+            "<tr><td>2026-12-03</td><td>3.408</td><td>3.6</td><td>3.5</td><td>3.5</td><td>128.5</td><td></td><td>3.128</td><td>3.2</td></tr>"
+            "</table>")
+    assert gpw.parse_page(page).to_dict() == {pd.Timestamp("2026-12-03"): 3.128}       # WIRON, not POLSTR; "-" skipped
+    with pytest.raises(http.ProviderError):
+        gpw.parse_page("<html>maintenance</html>")
+
+
+def test_gpw_fetch_years_and_unpublished_last_year(monkeypatch):
+    got = []
+
+    def fake(url):
+        got.append(url.rsplit("/", 1)[-1])
+        if url.endswith("delayed_data"):
+            return b"WIRON <tr><td>2027-01-04</td><td>4.0</td><td></td><td>3.9</td></tr>"
+        year = int(url[-8:-4])
+        if year == 2026:
+            raise gpw.NotPublished("not yet")
+        return b"%PDF"
+    monkeypatch.setattr(gpw, "_download", fake)
+    monkeypatch.setattr(gpw, "parse_pdf", lambda body, year: pd.Series({pd.Timestamp(f"{year}-06-03"): 1.0}))
+    df = gpw.fetch(pd.Timestamp("2024-01-01"), pd.Timestamp("2027-01-08"))
+    assert got == ["WIRON_2024.pdf", "WIRON_2025.pdf", "WIRON_2026.pdf", "delayed_data"]
+    assert list(df.index.strftime("%Y-%m-%d")) == ["2024-06-03", "2025-06-03", "2027-01-04"]
+    got.clear()
+    gpw.fetch(pd.Timestamp("2027-01-01"), pd.Timestamp("2027-01-08"))                   # incremental: page only
+    assert got == ["delayed_data"]
 
 
 def test_bi_parse_and_act360():
@@ -299,12 +335,21 @@ def test_build_on_repository_data(em_sandbox):
     assert set(js["cur"]) == {"TRY", "BRL", "MXN", "ZAR", "COP", "HUF", "IDR", "INR", "PLN", "CZK"}
     for grp in ("cur", "funding"):
         for c, v in js[grp].items():
-            assert len(v["idx"]) == n and len(v["fx"]) == n
+            assert len(v["idx"]) == n and len(v["fx"]) == n and len(v["rates"]) == n
+    # the rate in force on the last valuation day is the latest fixing on or before it
+    import update_em as U2
+    tl = U2.market_series("TRY")[0]
+    last = pd.Timestamp(js["dates"][-1])
+    assert js["cur"]["TRY"]["rates"][-1] == pytest.approx(float(tl[tl.index <= last].iloc[-1]), rel=1e-4)
+    assert any(x is not None and x < 0 for x in js["funding"]["EUR"]["rates"])     # negative €STR kept
     assert js["cur"]["ZAR"]["splice"]["before_en"] == "SABOR"
     assert js["cur"]["INR"]["rate"] == "WACR" and js["cur"]["INR"]["pol"].count("1") == 0
-    pln = js["cur"]["PLN"]                                  # policy rate only: every valued day is flagged
-    assert pln["first"] is None
-    assert all(p == "1" for x, p in zip(pln["idx"], pln["pol"]) if x is not None)
+    pln = js["cur"]["PLN"]
+    if (em_sandbox / "raw" / "pln.csv").exists():           # WIRON retrieved: market rate from 2 Jan 2019
+        assert pln["rate"] == "WIRON" and pln["first"] == "2019-01-02"
+    else:                                                    # before the first run: BIS policy rate, all flagged
+        assert pln["first"] is None
+        assert all(p == "1" for x, p in zip(pln["idx"], pln["pol"]) if x is not None)
 
 
 def test_try_carry_matches_main_study(em_sandbox):

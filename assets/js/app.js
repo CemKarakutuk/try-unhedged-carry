@@ -25,6 +25,7 @@
   const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MAIN = 2; // ana getiri çizgisinin iz numarası
   const RES_COLOR = "#e67e22"; // net rezerv çizgisi (sağ eksen)
+  const POL_COLOR = "#8e1b3a"; // TCMB politika faizi (sağ eksen; rezervlerle birlikteyse en dışta)
 
   // ── Yardımcılar ───────────────────────────────────────────────────────
   const $ = (id) => document.getElementById(id);
@@ -63,6 +64,7 @@
     spread: $("spread").checked,
     annual: !!document.querySelector('#modeSeg [data-mode="annual"][aria-checked=true]'),
     showRes: !!($("showRes") && $("showRes").checked && resSer()),
+    showPol: !!($("showPol") && $("showPol").checked && S.data && S.data.policy),
     margin: (S.marginBps = Math.max(0, parseInt($("margin").value, 10) || 0)),
   });
 
@@ -202,14 +204,26 @@
         line: { color: RES_COLOR, width: 1.6, dash: est ? "dash" : "solid" },
         hovertemplate: `${esc(L(R.label_tr, R.label_en))}: %{y:,.1f} ${L("mlr $", "bn $")} (%{customdata})<extra></extra>` });
     }
+    // TCMB politika faizi (EVDS TP.BISPOLFAIZ.TUR): basamak çizgisi, bugüne kadar; ilk günden önceki son değerle başlar
+    if (k.showPol) {
+      const P = S.data.policy, px = [], py = [];
+      let i0 = 0;
+      while (i0 + 1 < P.dates.length && P.dates[i0 + 1] <= x[0]) i0++;
+      px.push(P.dates[i0] < x[0] ? x[0] : P.dates[i0]); py.push(P.rate[i0]);
+      for (let i = i0 + 1; i < P.dates.length; i++) { px.push(P.dates[i]); py.push(P.rate[i]); }
+      traces.push({ x: px, y: py, yaxis: "y3", type: "scatter", mode: "lines", line: { color: POL_COLOR, width: 2, shape: "hv" },
+        name: L("TCMB politika faizi, %, sağ eksen", "CBRT policy rate, %, right axis"),
+        hovertemplate: `${L("TCMB politika faizi (%)", "CBRT policy rate (%)")}: %{y:.2f}<extra></extra>` });
+    }
     const ink = css("--ink"), rule = css("--rule"), narrow = window.innerWidth < 700;
+    const side = k.showRes || k.showPol;
     const layout = {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: css("--sans") || "IBM Plex Sans, sans-serif", color: ink, size: 12.5 },
-      margin: { l: 58, r: k.showRes ? 62 : 18, t: 48, b: k.showRes && !narrow ? 72 : 44 }, hovermode: "x", dragmode: "zoom",
+      margin: { l: 58, r: k.showRes && k.showPol ? 118 : side ? 62 : 18, t: 48, b: side && !narrow ? 72 : 44 }, hovermode: "x", dragmode: "zoom",
       hoverlabel: { bgcolor: "#ffffff", bordercolor: rule, align: "left", namelength: 0, font: { color: ink, size: 12.5 } },
       // Tek çizgide başlık yeterli; gösterge yalnızca rezerv serisi açıkken, grafiğin altında
-      showlegend: k.showRes && !narrow,
+      showlegend: side && !narrow,
       legend: { orientation: "h", x: 0, xanchor: "left", y: -0.075, yanchor: "top", font: { color: ink, size: 12.5 } },
       xaxis: { type: "date", showgrid: true, gridcolor: css("--grid"), griddash: "dot", linecolor: css("--ink-2"), tickcolor: rule,
         showspikes: true, spikemode: "across", spikesnap: "data", spikedash: "dot", spikethickness: 1, spikecolor: css("--ink-2"),
@@ -227,8 +241,14 @@
         range: y2Range(x[0], resSer().dates[resSer().dates.length - 1]), autorange: false, tickfont: { color: RES_COLOR },
         title: { text: L("Rezerv (milyar USD)", "Reserves (USD bn)"), font: { color: RES_COLOR, size: 12 } } };
     }
+    if (k.showPol) {
+      layout.yaxis3 = { overlaying: "y", side: "right", fixedrange: true, showgrid: false, zeroline: false, autorange: true,
+        tickfont: { color: POL_COLOR }, title: { text: L("Politika faizi (%)", "Policy rate (%)"), font: { color: POL_COLOR, size: 12 } },
+        ...(k.showRes ? { anchor: "free", position: 1 } : {}) };
+      if (k.showRes) layout.xaxis.domain = [0, 0.93];                 // rezerv ekseni grafiğin sağında, politika faizi en dışta
+    }
     if ($("showEvents").checked) {
-      const xEnd = k.showRes ? [x[x.length - 1], ...resSer().dates.slice(-1)].sort().pop() : x[x.length - 1];
+      const xEnd = fullRange(x, k)[1];
       const evs = S.events.filter((e) => (!e.cur || e.cur.includes(k.cur)) && e.date >= x[0] && e.date <= xEnd)
         .sort((a, b) => a.date.localeCompare(b.date));
       let prev = null, level = 0;
@@ -261,15 +281,15 @@
     }
     if (layout.xaxis.range) rescaleY();
 
-    const sp = k.spread ? L("kur makası dahil (giriş alış, çıkış satış kuru)", "FX spread included (entry at buying, exit at selling rate)")
+    const sp = k.spread ? L("kur makası dahil", "FX spread included")
       : L("kur makası hariç (orta kur)", "FX spread excluded (mid rate)");
     const an = k.annual
-      ? L(`yıllıklandırılmış, (1 + R)^(365/n) − 1 ile; n açılış ile kapanış arasındaki takvim günü${k.days < 30 ? "; kısa vadelerde yıllıklandırma dalgalanmaları büyütür" : ""}`,
-        `annualised as (1 + R)^(365/n) − 1, n being calendar days from open to close${k.days < 30 ? "; annualising short holding periods magnifies swings" : ""}`)
+      ? L(`yıllıklandırılmış, (1 + R)^(365/n) − 1 ile; n gün sayısı${k.days < 30 ? "; kısa vadelerde yıllıklandırma dalgalanmaları büyütür" : ""}`,
+        `annualised as (1 + R)^(365/n) − 1, n being the number of days${k.days < 30 ? "; annualising short holding periods magnifies swings" : ""}`)
       : L("yıllıklandırılmamış", "not annualised");
     $("mainCaption").textContent = isEN()
-      ? `Figure 1. Gross return of borrowing ${cur.en} overnight at ${rateLabel(c)} in ${cur.city} and earning TLREF, held for ${nf(k.days)} days (in ${k.cur}, %, ${an}); ${sp}. Each point shows the position opened on that day.`
-      : `Şekil 1. ${cur.from} ${rateLabel(c)} ile gecelik ${cur.tr} borçlanıp TLREF ile değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.cur} bazında, %, ${an}); ${sp}. Her nokta, o gün açılan pozisyonu gösterir.`;
+      ? `Figure 1. Gross return of borrowing ${cur.en} overnight at ${rateLabel(c)} in ${cur.city} and earning TLREF, held for ${nf(k.days)} days (in ${k.cur}, %, ${an}); ${sp}.`
+      : `Şekil 1. ${cur.from} ${rateLabel(c)} ile gecelik ${cur.tr} borçlanıp TLREF ile değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.cur} bazında, %, ${an}); ${sp}.`;
     updateStats();
   }
 
@@ -315,6 +335,7 @@
     let start = x[0], end = x[x.length - 1];
     if (start.slice(5) <= "01-10") start = start.slice(0, 4) + "-01-01";
     if (k.showRes) { const rd = resSer().dates; if (rd[rd.length - 1] > end) end = rd[rd.length - 1]; }
+    if (k.showPol && S.data.policy.last > end) end = S.data.policy.last;
     return [start, end];
   }
   function visible() {
@@ -322,6 +343,7 @@
     const full = !xa || !xa.range || xa.autorange === true;
     let end = s[s.length - 1].date;
     if (full && cfg().showRes) { const rd = resSer().dates; if (rd[rd.length - 1] > end) end = rd[rd.length - 1]; }
+    if (full && cfg().showPol && S.data.policy.last > end) end = S.data.policy.last;
     return [full ? s[0].date : String(xa.range[0]).slice(0, 10), full ? end : String(xa.range[1]).slice(0, 10)];
   }
   function rescaleY() {
@@ -391,11 +413,22 @@
     const inR = S.rows.filter((p) => p.date >= lo && p.date <= hi);
     if (!inR.length) return;
     const k = cfg();
+    // Üç ana gösterge (pozitif sıklığı, medyan, ortalama) grafikte seçili ölçüyü (dönem / yıllıklandırılmış) izler
+    const main = describe(inR.map((p) => (k.annual ? p.ann : p.r)));
+    const unit = k.annual ? L("yıllıklandırılmış getiri", "annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`);
+    const sign = (x) => (x < 0 ? " neg" : x > 0 ? " pos" : "");
+    const kpis = !main ? "" : `<div class="kpis">` +
+      `<div class="kpi"><span class="kpi-l">${L("Pozitif sıklığı", "Share positive")}</span><b class="kpi-v">${pct(main.pos, 0)}</b>` +
+      `<span class="kpi-s">${L(`${nf(Math.round(main.pos * main.n))} / ${nf(main.n)} açılış günü`, `${nf(Math.round(main.pos * main.n))} of ${nf(main.n)} opening days`)}</span></div>` +
+      `<div class="kpi"><span class="kpi-l">${L("Medyan", "Median")}</span><b class="kpi-v${sign(main.med)}">${pct(main.med)}</b>` +
+      `<span class="kpi-s">${unit}</span></div>` +
+      `<div class="kpi"><span class="kpi-l">${L("Ortalama", "Mean")}</span><b class="kpi-v${sign(main.mean)}">${pct(main.mean)}</b>` +
+      `<span class="kpi-s">${unit}</span></div></div>`;
     const row = (label, st) => !st ? "" :
       `<div class="row"><span class="k">${label}</span><span>${L("Pozitif", "Positive")}: <b>${pct(st.pos, 0)}</b></span>` +
       `<span>${L("Medyan", "Median")}: <b>${pct(st.med)}</b></span><span>${L("Ortalama", "Mean")}: <b>${pct(st.mean)}</b></span>` +
       `<span>${L("En düşük", "Min")}: <b>${pct(st.min)}</b></span><span>${L("En yüksek", "Max")}: <b>${pct(st.max)}</b></span></div>`;
-    $("stats").innerHTML =
+    $("stats").innerHTML = kpis +
       `<div class="row"><span>${L("Görünen aralık", "Visible range")}: <b>${fdate(inR[0].date)} – ${fdate(inR[inR.length - 1].date)}</b></span>` +
       `<span>${L("Açılış günü sayısı", "Opening days")}: <b>${nf(inR.length)}</b></span></div>` +
       row(L(`Carry getirisi (${k.cur}, ${nf(k.days)} gün)`, `Carry return (${k.cur}, ${nf(k.days)} days)`), describe(inR.map((p) => p.r))) +
@@ -507,6 +540,8 @@
       `Data: ${fdate(d[0])} – ${fdate(d[S.N - 1])} (daily). Latest observations: TLREF ${fdate(m.last.TLREF)}, SOFR ${fdate(m.last.SOFR)}, €STR ${fdate(m.last["€STR"])}, SONIA ${fdate(m.last.SONIA)}, TONA ${fdate(m.last.TONA)}${resLast() ? `, net reserves ${fdate(resLast())}` : ""}. Data updated: ${fdate(m.generated)}.`);
     $("metaFiles").textContent = L("Hesaplamada kullanılan veri dosyaları (data/): ", "Data files used in the calculation (data/): ") + Object.values(m.files).join(", ") + ".";
     renderResOptions();
+    // politika faizi verisi henüz yoksa (ilk EVDS çalışması öncesi) seçenek kapalı
+    if ($("showPol")) { $("showPol").disabled = !(S.data && S.data.policy); if ($("showPol").disabled) $("showPol").checked = false; }
     renderStatus();
   }
   const resLast = () => (S.res && S.res.series && S.res.series.net && S.res.series.net.dates.length
@@ -577,6 +612,7 @@
       if ($("resPick")) $("resPick").hidden = !$("showRes").checked;
       S.keepZoom = true; renderChart(); S.keepZoom = false;
     });
+    if ($("showPol")) $("showPol").addEventListener("change", () => { S.keepZoom = true; renderChart(); S.keepZoom = false; });
     if ($("resSeries")) $("resSeries").addEventListener("change", () => {
       safeSet("tlref-res", $("resSeries").value);
       S.keepZoom = true; renderChart(); S.keepZoom = false;

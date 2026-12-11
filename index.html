@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=8">
+<link rel="stylesheet" href="assets/css/styles.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <!--PLOTLY-->
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -43,12 +43,12 @@
       <span data-lang="tr">Gecelik fonlama faizleri ve kur etkisine göre düzeltilmiş getirilerin tarihsel analizi</span>
       <span data-lang="en">A Historical Analysis of Overnight Funding Rates and FX-Adjusted Returns</span>
     </p>
+    <nav class="tabs" aria-label="Sayfalar / Pages">
+      <a href="./" aria-current="page">TRY carry trade</a>
+      <a href="em.html"><span data-lang="tr">EM getiri karşılaştırması</span><span data-lang="en">EM return comparison</span></a>
+      <a href="risk.html">Risk</a>
+    </nav>
     <p class="meta" id="metaLine">Veri yükleniyor…</p>
-    <a class="cta" href="em.html">
-      <span class="cta-main"><span data-lang="tr">TRY carry'yi diğer gelişmekte olan piyasalarla karşılaştırın</span><span data-lang="en">Compare the TRY carry with other emerging markets</span></span>
-      <span class="cta-sub">BRL · MXN · ZAR · COP · HUF · IDR · INR · PLN · CZK</span>
-      <span class="cta-arrow" aria-hidden="true">→</span>
-    </a>
     <button type="button" id="langBtn">English</button>
   </div>
 </header>
@@ -86,6 +86,7 @@
         <label><input type="checkbox" id="spread" checked> <span data-lang="tr">Kur makası</span><span data-lang="en">FX spread</span></label>
         <label><input type="checkbox" id="showEvents" checked> <span data-lang="tr">Olaylar</span><span data-lang="en">Events</span></label>
         <label><input type="checkbox" id="showRes"> <span data-lang="tr">TCMB rezervleri</span><span data-lang="en">CBRT reserves</span></label>
+        <label><input type="checkbox" id="showPol"> <span data-lang="tr">TCMB politika faizi</span><span data-lang="en">CBRT policy rate</span></label>
       </div>
       <label class="res-pick" id="resPick" hidden><span class="sr-only"><span data-lang="tr">Rezerv serisi</span><span data-lang="en">Reserve series</span></span>
         <select id="resSeries"></select>
@@ -105,16 +106,16 @@
       </div>
       <div id="mainChart" class="chart chart-main" role="img" aria-label="Carry trade getirisi"></div>
     </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
       <span data-lang="tr">Her nokta, o gün açılıp girilen gün sayısı sonunda kapatılan pozisyonun o süredeki getirisidir; grafiğin sol üstünden yıllıklandırılmış getiriye geçebilirsiniz. Bir güne tıklayarak aşağıdaki hesaplamayı o tarihten başlatabilirsiniz. Çift tıklama tüm döneme döner.</span>
       <span data-lang="en">Each point is the return of a position opened on that day and closed after the entered number of days, over that period; switch to the annualised return at the top left of the chart. Click a day to start the calculation below from that date. Double-click to return to the full period.</span>
     </p>
     <p class="intro">
-      <span data-lang="tr">Bu çalışma, düşük faizli bir para biriminde gecelik borçlanıp Türk lirası gecelik referans faizi TLREF ile değerlendirilen carry trade'in 2019'dan bu yana sağladığı brüt getiriyi inceler. Fonlama tarafında dört merkez bankasının gecelik risksiz referans faizleri kullanılır: ABD'de SOFR, euro bölgesinde €STR, Birleşik Krallık'ta SONIA ve Japonya'da TONA. Getiri, borçlanılan döviz cinsinden ve borçlanılan tutara göre hesaplanır.</span>
-      <span data-lang="en">This study examines the gross return since 2019 of borrowing overnight in a low-yielding currency and earning the Turkish lira overnight reference rate, TLREF. The funding legs use the overnight risk-free reference rates of four central banks: SOFR in the United States, €STR in the euro area, SONIA in the United Kingdom and TONA in Japan. The return is measured in the borrowed currency, relative to the amount borrowed.</span>
+      <span data-lang="tr">Bu çalışma, düşük faizli bir para biriminde gecelik borçlanıp Türk lirası gecelik referans faizi TLREF ile değerlendirilen carry trade'in 2019'dan bu yana sağladığı brüt getiriyi inceler. Fonlama tarafında gecelik referans faizleri kullanılır: ABD'de SOFR, Euro Bölgesi'nde €STR, Birleşik Krallık'ta SONIA ve Japonya'da TONA. Getiri, borçlanılan döviz cinsinden ve borçlanılan tutara göre hesaplanır.</span>
+      <span data-lang="en">This study examines the gross return since 2019 of borrowing overnight in a low-yielding currency and earning the Turkish lira overnight reference rate, TLREF. The funding legs use overnight reference rates: SOFR in the United States, €STR in the Euro Area, SONIA in the United Kingdom and TONA in Japan. The return is measured in the borrowed currency, relative to the amount borrowed.</span>
     </p>
-    <div class="stats" id="stats"></div>
     <div class="toolbar">
       <button type="button" class="btn" id="dlMain"><span data-lang="tr">Grafik verisini indir (CSV)</span><span data-lang="en">Download chart data (CSV)</span></button>
     </div>
@@ -176,11 +177,11 @@
         </ul>
         <div data-lang="tr">
           <p>Endekslerin kapanış ve açılış değerleri arasındaki oran, ilgili dönemin birikim katsayısını gösterir.</p>
-          <p>Getiri, yabancı para borcunun anapara ve birikmiş faizinin geri ödenmesinden sonra kalan tutarın başlangıçta borçlanılan anaparaya oranıdır. <strong>Özkaynak getirisi (ROE) değildir.</strong> İşlem ücretleri, vergiler ve diğer uygulama maliyetleri dahil edilmemiştir.</p>
+          <p>İşlem ücretleri, vergiler ve diğer uygulama maliyetleri dahil edilmemiştir.</p>
         </div>
         <div data-lang="en">
           <p>The ratio of an index's closing value to its opening value gives the accrual factor for the period.</p>
-          <p>The return is the amount remaining after repaying the principal and accrued interest on the foreign currency debt, divided by the principal originally borrowed. <strong>It is not a return on equity (ROE).</strong> Transaction fees, taxes and other implementation costs are not included.</p>
+          <p>Transaction fees, taxes and other implementation costs are not included.</p>
         </div>
 
         <h3><span data-lang="tr">Gecelik Faiz Birikimi</span><span data-lang="en">Overnight Interest Accrual</span></h3>
@@ -255,28 +256,26 @@
         </ul>
         <div data-lang="tr">
           <p><strong>Marj seçenekleri:</strong> 0, +25, +50, +100, +150, +250 ve +300 bps.</p>
-          <p>Varsayılan marj <strong>0 bps</strong>'dir. Marj değiştirildiğinde tüm getiriler, grafikler ve tablolar yeniden hesaplanır. Seçenekler farklı fonlama maliyetlerini karşılaştırmak içindir; belirli kurumların gerçek borçlanma faizlerini temsil etmez.</p>
+          <p>Varsayılan marj <strong>0 bps</strong>'dir. Marj değiştirildiğinde tüm getiriler yeniden hesaplanır.</p>
           <p>Örneğin €STR −%0,58 ve marj +50 bps ise fonlama faizi −%0,08 olur.</p>
         </div>
         <div data-lang="en">
           <p><strong>Margin options:</strong> 0, +25, +50, +100, +150, +250 and +300 bp.</p>
-          <p>The default margin is <strong>0 bp</strong>. When the margin is changed, all returns, charts and tables are recalculated. The options are for comparing different funding costs; they do not represent the actual borrowing rates of specific institutions.</p>
+          <p>The default margin is <strong>0 bp</strong>. When the margin is changed, all returns are recalculated.</p>
           <p>For example, if €STR is −0.58% and the margin is +50 bp, the funding rate is −0.08%.</p>
         </div>
       </div>
       <div>
         <h3><span data-lang="tr">Döviz Kurları, Makas ve Kur Riski</span><span data-lang="en">Exchange Rates, Spread and Currency Risk</span></h3>
         <div data-lang="tr">
-          <p>Modelde TCMB'nin USD/TRY, EUR/TRY, GBP/TRY ve JPY/TRY gösterge spot kurları kullanılır. JPY kurları 100 yen üzerinden yayımlandığından hesaplamada 100'e bölünür.</p>
+          <p>Modelde TCMB'nin USD/TRY, EUR/TRY, GBP/TRY ve JPY/TRY gösterge spot kurları kullanılır.</p>
           <p><strong>Kur makası açıkken</strong> girişte döviz alış, çıkışta döviz satış kuru kullanılır. <strong>Kur makası kapalıyken</strong> her iki tarihte de orta kur kullanılır.</p>
         </div>
         <div data-lang="en">
-          <p>The model uses the CBRT's indicative spot rates for USD/TRY, EUR/TRY, GBP/TRY and JPY/TRY. Because JPY rates are published per 100 yen, they are divided by 100 in the calculation.</p>
+          <p>The model uses the CBRT's indicative spot rates for USD/TRY, EUR/TRY, GBP/TRY and JPY/TRY.</p>
           <p><strong>With the FX spread enabled</strong>, the buying rate is used at entry and the selling rate at exit. <strong>With the FX spread disabled</strong>, the mid rate is used on both dates.</p>
         </div>
         <div class="math">\[ M(t)=\frac{A(t)+S(t)}{2} \]</div>
-        <p data-lang="tr">Burada \(M(t)\) orta kur, \(A(t)\) alış kuru, \(S(t)\) satış kurudur.</p>
-        <p data-lang="en">Here \(M(t)\) is the mid rate, \(A(t)\) the buying rate and \(S(t)\) the selling rate.</p>
         <p data-lang="tr">Makas kapalıyken getiri:</p>
         <p data-lang="en">Return with the spread disabled:</p>
         <div class="math">\[ R_{\mathrm{mid}}(t_0,t)=\frac{M(t_0)}{M(t)}\times\frac{I_{TL}(t)}{I_{TL}(t_0)}-\frac{I_{F,m}(t)}{I_{F,m}(t_0)} \]</div>
@@ -284,43 +283,24 @@
           <p>\(R_{\mathrm{mid}}\), alış-satış makası hariç teorik getiridir. Diğer değişkenler ilk getiri formülüyle aynıdır.</p>
           <p><strong>Strateji neden unhedged?</strong></p>
           <p>Modelde yalnızca spot döviz kurları kullanılır. Yatırımcı girişte dövizini TL'ye çevirir, çıkışta ise o günün spot kurundan yeniden döviz alır. Çıkış kuru önceden sabitlenmediği için yatırımcı kur riskini taşır.</p>
-          <p>FX forward, gelecekteki döviz dönüşüm kurunu önceden belirler. FX swap ise farklı tarihlerde gerçekleşen iki bağlantılı döviz değişiminden oluşur. Bu işlemler uygun şekilde kullanıldığında kur riskinden korunma sağlayabilir.</p>
           <p><strong>Bu modelde FX forward veya FX swap kullanılmaz.</strong> Dolayısıyla hesaplanan getiriler hedge edilmiş carry trade getirileri değildir. Offshore FX swap piyasasındaki swap-implied faizler ve likidite koşulları da modele dahil değildir.</p>
         </div>
         <div data-lang="en">
           <p>\(R_{\mathrm{mid}}\) is the theoretical return excluding the buying-selling spread. The other variables are the same as in the first return formula.</p>
           <p><strong>Why is the strategy unhedged?</strong></p>
           <p>The model uses only spot exchange rates. The investor converts foreign currency into TL at entry and buys foreign currency back at that day's spot rate at exit. Because the exit rate is not fixed in advance, the investor bears currency risk.</p>
-          <p>An FX forward fixes the rate of a future currency conversion in advance. An FX swap consists of two linked currency exchanges on different dates. Used appropriately, these transactions can provide protection against currency risk.</p>
           <p><strong>This model does not use FX forwards or FX swaps.</strong> The calculated returns are therefore not hedged carry trade returns. Swap-implied rates and liquidity conditions in the offshore FX swap market are not included in the model either.</p>
         </div>
-
-        <h3><span data-lang="tr">Vade ve Değerleme</span><span data-lang="en">Holding Period and Valuation</span></h3>
-        <div data-lang="tr">
-          <p>Kullanıcı başlangıç tarihini ve hedef vadeyi seçer. Kapanış, hedef vadenin dolduğu gün veya sonrasındaki ilk mevcut değerleme tarihinde yapılır.</p>
-          <p>Hafta sonları ve tatiller nedeniyle gerçekleşen vade uzayabilir. Hesaplamalarda gerçek takvim günü sayısı kullanılır.</p>
-        </div>
-        <div data-lang="en">
-          <p>The user selects the opening date and the target holding period. The position is closed on the day the target period ends or on the first available valuation date after it.</p>
-          <p>Because of weekends and holidays the actual holding period can be longer. Calculations use the actual number of calendar days.</p>
-        </div>
-        <div class="math">\[ n=t-t_0 \]</div>
-        <p data-lang="tr">Burada \(n\), açılış ve kapanış arasında geçen takvim günü sayısıdır.</p>
-        <p data-lang="en">Here \(n\) is the number of calendar days between opening and closing.</p>
-        <p data-lang="tr">Farklı başlangıç tarihlerine aynı vade uygulanarak kayan vadeli (rolling) tarihsel getiri serileri oluşturulur.</p>
-        <p data-lang="en">Applying the same holding period to different opening dates produces rolling historical return series.</p>
 
         <h3><span data-lang="tr">Sınırlılıklar</span><span data-lang="en">Limitations</span></h3>
         <div data-lang="tr">
           <p>Bu çalışma, gecelik referans faizler ve TCMB gösterge spot kurlarıyla oluşturulmuş teorik bir unhedged carry trade simülasyonudur.</p>
           <p>Referans faizler gerçek borçlanma maliyetlerini, TCMB gösterge kurları ise gerçekleştirilebilir işlem fiyatlarını doğrudan yansıtmaz. Borçlanma marjı varsayımsaldır; işlem ücretleri, vergiler, teminat gereksinimleri ve likidite kısıtları modele dahil değildir.</p>
-          <p>Faizler ait oldukları işlem tarihlerine göre hesaplanır; verilerin yayımlanma saatleri ve gerçek zamanlı işlem imkânları dikkate alınmaz. Rolling getiriler örtüşen dönemler içerdiğinden gözlemler bağımsız değildir.</p>
           <p><strong>Sonuçlar, fiilen elde edilebilir yatırım getirileri değil; faiz, kur ve fonlama maliyetlerinin tarihsel carry trade performansı üzerindeki teorik etkileridir.</strong></p>
         </div>
         <div data-lang="en">
           <p>This study is a theoretical unhedged carry trade simulation built from overnight reference rates and CBRT indicative spot rates.</p>
           <p>Reference rates do not directly reflect actual borrowing costs, and CBRT indicative rates do not directly reflect executable transaction prices. The borrowing margin is hypothetical; transaction fees, taxes, collateral requirements and liquidity constraints are not included in the model.</p>
-          <p>Interest is calculated according to the trade dates it refers to; data publication times and real-time trading possibilities are not taken into account. Because rolling returns contain overlapping periods, the observations are not independent.</p>
           <p><strong>The results are not investment returns that could actually have been achieved; they are the theoretical effects of interest rates, exchange rates and funding costs on historical carry trade performance.</strong></p>
         </div>
       </div>
@@ -329,13 +309,13 @@
 
   <section class="block prose" id="veri">
     <h2><span class="num">4</span><span data-lang="tr">Veri ve kaynaklar</span><span data-lang="en">Data and sources</span></h2>
-    <p data-lang="tr">TLREF serisi 2 Ocak 2019 işlem tarihinden itibaren kullanılır. €STR'nin ilk işlem tarihi 1 Ekim 2019, TONA'nın bu veri setindeki ilk işlem tarihi 4 Ocak 2019 olduğundan EUR ve JPY pozisyonları bu tarihlerden açılır.</p>
-    <p data-lang="en">The TLREF series is used from trade date 2 January 2019. The first €STR trade date is 1 October 2019 and the first TONA trade date in this dataset is 4 January 2019, so EUR and JPY positions open from those dates.</p>
     <ul class="sources">
       <li data-lang="tr"><strong>TLREF:</strong> Borsa İstanbul, EVDS TP.BISTTLREF.ORAN (günlük).</li>
       <li data-lang="en"><strong>TLREF:</strong> Borsa İstanbul, EVDS TP.BISTTLREF.ORAN (daily).</li>
       <li data-lang="tr"><strong>Döviz kurları:</strong> TCMB EVDS, USD, EUR, GBP ve JPY döviz alış ve satış kurları, TP.DK.*.A.YTL ve TP.DK.*.S.YTL (günlük; JPY 100 yen başına verilir).</li>
       <li data-lang="en"><strong>Exchange rates:</strong> CBRT EVDS, USD, EUR, GBP and JPY buying and selling rates, TP.DK.*.A.YTL and TP.DK.*.S.YTL (daily; JPY quoted per 100 yen).</li>
+      <li data-lang="tr"><strong>Politika faizi (isteğe bağlı gösterim):</strong> TCMB EVDS, TP.BISPOLFAIZ.TUR (TCMB politika faizi, BIS derlemesi; günlük, birkaç gün gecikmeli). Yalnızca grafikte bağlam olarak çizilir, getiri hesabına girmez.</li>
+      <li data-lang="en"><strong>Policy rate (optional display):</strong> CBRT EVDS, TP.BISPOLFAIZ.TUR (CBRT policy rate as compiled by the BIS; daily, with a lag of a few days). Drawn on the chart for context only; it does not enter the return calculation.</li>
       <li data-lang="tr"><strong>SOFR:</strong> Federal Reserve Bank of New York. <strong>€STR:</strong> Avrupa Merkez Bankası. <strong>SONIA:</strong> Bank of England (IUDSOIA). <strong>TONA:</strong> Bank of Japan (FM01'STRDCLUCON).</li>
       <li data-lang="tr"><strong>TCMB rezervleri:</strong> TCMB EVDS, haftalık brüt rezervler TP.AB.TOPLAM, altın TP.AB.C1 ve döviz TP.AB.C2 (milyon USD) ile Stand-By tanımlı net uluslararası rezervler TP.AB.N06 (bin TL). Net rezervler, bilanço tarihinde saat 15:30'da belirlenen TCMB USD döviz alış kuruyla milyar USD'ye çevrilir. Seçilen seri grafikte sağ eksende gösterilir.</li>
       <li data-lang="en"><strong>SOFR:</strong> Federal Reserve Bank of New York. <strong>€STR:</strong> European Central Bank. <strong>SONIA:</strong> Bank of England (IUDSOIA). <strong>TONA:</strong> Bank of Japan (FM01'STRDCLUCON).</li>
@@ -381,10 +361,11 @@
       <a href="https://cemkarakutuk.github.io/try-deposit-analytics/" target="_blank" rel="noopener"><span data-lang="tr">TL mevduat (deposit) carry</span><span data-lang="en">TRY deposit carry</span></a> ·
       <a href="https://www.tradingview.com/script/lSSCF2wR-TRY-Deposit-Carry-Trade-vs-Asset-USD-W/" target="_blank" rel="noopener"><span data-lang="tr">TradingView göstergesi</span><span data-lang="en">TradingView indicator</span></a></p>
     <p><span data-lang="tr">Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Hesaplamalar tarayıcıda, açık veri ve belgelenmiş varsayımlarla yapılır.</span><span data-lang="en">This site is for academic purposes and does not constitute investment advice. Calculations run in the browser using open data and documented assumptions.</span></p>
+    <p>© 2026 Cem Karakutuk</p>
   </div>
 </footer>
 
 <!--DATA-->
-<script src="assets/js/app.js?v=13"></script>
+<script src="assets/js/app.js?v=14"></script>
 </body>
 </html>

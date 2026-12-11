@@ -56,7 +56,7 @@ def check_dataset(js, base, errs):
         if c == "JPY" and max(cur["sell"]) > 5:
             errs.append("dataset.json: JPY rates look like per-100-yen quotes (division by 100 missing)")
         if base and c in base.get("cur", {}):
-            if cur["start"] != base["cur"][c]["start"]:
+            if cur["start"] > base["cur"][c]["start"]:             # earlier = history extended (e.g. EUR bridge)
                 errs.append(f"dataset.json: {c} start moved {base['cur'][c]['start']} -> {cur['start']}")
             neg_before = sum(1 for x in base["cur"][c]["pub"] if x is not None and x < 0)
             neg_now = sum(1 for x in cur["pub"] if x is not None and x < 0)
@@ -132,8 +132,13 @@ def validate(baseline: Path | None) -> list[str]:
     if rj:
         check_csv_rows(DATA / "reserves.csv", len(rj["series"]["net"]["dates"]) if "net" in rj["series"] else -1, errs)
     st = load(DATA / "data_status.json")
-    if st is None or not isinstance(st.get("sources"), list) or len(st["sources"]) != 13:
-        errs.append("data_status.json missing or incomplete (13 sources expected)")
+    # every required item of the Data status panel must be present; optional ones (added later, e.g. the
+    # policy rate) may be missing until the first run that retrieves them
+    from sources import STATUS_ITEMS
+    need = {i["id"] for i in STATUS_ITEMS if not i.get("optional")}
+    have = {s.get("id") for s in st.get("sources", [])} if st and isinstance(st.get("sources"), list) else set()
+    if not need <= have:
+        errs.append(f"data_status.json missing or incomplete ({len(need)} sources expected; missing: {', '.join(sorted(need - have))})")
     check_secrets(errs)
     return errs
 

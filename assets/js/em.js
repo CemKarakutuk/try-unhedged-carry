@@ -30,30 +30,38 @@
 
   // Renk para birimine sabit bağlıdır (seçim değişse de değişmez); TRY sitenin ana mavisi.
   // Varsayılan dörtlü (TRY, BRL, ZAR, INR) birbirinden en uzak tonlarda: mavi, yeşil, turuncu, mürdüm.
-  // PLN kırmızı, CZK gri: mevcut sekiz tondan ve koyu antrasit rezerv çizgisinden ayrışır.
-  const COLOR = { TRY: "#2474b0", BRL: "#1b9e4b", MXN: "#6a3fb5", ZAR: "#ef8a00", COP: "#00a0a0", HUF: "#8c5a2b", IDR: "#7a8b00", INR: "#c2185b",
-    PLN: "#d62728", CZK: "#7f7f7f" };
+  // PLN kırmızı, CZK gri: mevcut sekiz tondan ayrışır.
+  // Anahtar sırası listelerin sırasıdır: önce TRY, sonra para birimi kodlarına göre alfabetik.
+  const COLOR = { TRY: "#2474b0", BRL: "#1b9e4b", COP: "#00a0a0", CZK: "#7f7f7f", HUF: "#8c5a2b", IDR: "#7a8b00", INR: "#c2185b",
+    MXN: "#6a3fb5", PLN: "#d62728", ZAR: "#ef8a00" };
+  const curOrder = (a, b) => (a === "TRY" ? -1 : b === "TRY" ? 1 : a.localeCompare(b));
+  // Küçük, sadeleştirilmiş bayraklar (satır içi SVG, 3:2). Emoji bayrakları Windows'ta harf olarak görünür.
+  const FLAG_SVG = {
+    BRL: '<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27.5 10 15 17.5 2.5 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/>',
+    COP: '<rect width="30" height="10" fill="#fcd116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#ce1126"/>',
+    CZK: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0 15 10 0 20z" fill="#11457e"/>',
+    HUF: '<rect width="30" height="6.67" fill="#cd2a3e"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#436f4d"/>',
+    IDR: '<rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#fff"/>',
+    INR: '<rect width="30" height="6.67" fill="#ff9933"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.5" fill="none" stroke="#000080" stroke-width=".9"/>',
+    MXN: '<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="2" fill="#8c6a2b"/>',
+    PLN: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>',
+    TRY: '<rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.25" cy="10" r="4" fill="#e30a17"/>' +
+      '<path d="M15.2 10 16.83 9.44 16.86 7.72 17.89 9.1 19.54 8.59 18.55 10 19.54 11.41 17.89 10.9 16.86 12.28 16.83 10.56z" fill="#fff"/>',
+    ZAR: '<rect width="30" height="10" fill="#e03c31"/><rect y="10" width="30" height="10" fill="#001489"/>' +
+      '<path d="M0 0 13 10 0 20M13 10H30" stroke="#fff" stroke-width="6.6" fill="none"/><path d="M0 0 13 10 0 20M13 10H30" stroke="#007749" stroke-width="4" fill="none"/>' +
+      '<path d="M0 2.6 9.6 10 0 17.4z" fill="#ffb612"/><path d="M0 4.4 7.3 10 0 15.6z" fill="#000"/>',
+  };
+  const flag = (c) => FLAG_SVG[c] ? `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_SVG[c]}</svg>` : "";
   const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
   const CITY = { USD: ["New York'tan", "New York"], EUR: ["Frankfurt'tan", "Frankfurt"], GBP: ["Londra'dan", "London"], JPY: ["Tokyo'dan", "Tokyo"] };
 
-  const S = { d: null, st: null, res: null, N: 0, rows: {}, keepZoom: false, range: null };  // range: seçili açılış aralığı [lo, hi] ya da tüm dönem için null
-  // TCMB rezervleri (ana çalışmanın data/reserves.json'u), sağ eksen; para birimi renkleriyle karışmasın diye
-  // koyu antrasit ve kalın çizilir.
-  const RES_COLOR = "#1c2530";
-  const resSer = () => {
-    const sel = $("resSeries"), ser = S.res && S.res.series;
-    if (!ser) return null;
-    const key = sel && ser[sel.value] ? sel.value : (ser.net ? "net" : Object.keys(ser)[0]);
-    const r = ser[key];
-    return r && r.dates && r.dates.length ? Object.assign({ key }, r) : null;
-  };
+  const S = { d: null, st: null, N: 0, rows: {}, keepZoom: false, range: null };  // range: seçili açılış aralığı [lo, hi] ya da tüm dönem için null
   const sel = (id) => document.querySelector(`#${id} [aria-checked=true]`).dataset.c;
   const chosen = () => Object.keys(COLOR).filter((c) => { const b = $("ck_" + c); return b && b.checked; });
   const cfg = () => ({
     f: sel("fSeg"), mode: sel("modeSeg"),
     days: Math.max(1, Math.min(2500, Math.round(parseFloat($("days").value) || 365))),
     curs: chosen(), ann: sel("annSeg") === "ann",
-    showRes: !!($("showRes") && $("showRes").checked && resSer()),
   });
 
   // ── Hesap ─────────────────────────────────────────────────────────────
@@ -118,7 +126,7 @@
     const annTr = k.ann ? " (yıllıklandırılmış)" : "", annEn = k.ann ? " (annualised)" : "";
     $("chartTitle").textContent = k.mode === "ret"
       ? L(`Carry trade getirisi${annTr}: ${nf(k.days)} günlük vade, ${k.f} fonlama`, `Carry trade return${annEn}: ${nf(k.days)}-day holding period, ${k.f} funding`)
-      : L(`TRY getirisi eksi diğer para birimleri${annTr}: ${nf(k.days)} günlük vade, ${k.f} fonlama`, `TRY return minus other currencies${annEn}: ${nf(k.days)}-day holding period, ${k.f} funding`);
+      : L(`TRY − EM getiri farkı${annTr}: ${nf(k.days)} günlük vade, ${k.f} fonlama`, `TRY − EM return spread${annEn}: ${nf(k.days)}-day holding period, ${k.f} funding`);
     const traces = [];
     let any = false;
     for (const c of list) {
@@ -157,19 +165,11 @@
     if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
     S.trData = traces.slice();
     const [x0, x1] = fullRange(k);
-    if (k.showRes) {
-      const R = resSer(), rx = [], ry = [], rc = [], est = R.kind === "estimate";
-      R.dates.forEach((d, i) => { if (d >= x0 && R.values[i] != null) { rx.push(d); ry.push(R.values[i]); rc.push(fdate(d)); } });
-      traces.push({ x: rx, y: ry, yaxis: "y2", customdata: rc, type: "scatter", mode: "lines",
-        name: `<b>${L("TCMB rezervi (sağ eksen)", "CBRT reserves (right axis)")}</b>`,
-        line: { color: RES_COLOR, width: 2.8, dash: est ? "8px,3px" : "solid" },
-        hovertemplate: `${esc(L(R.label_tr, R.label_en))}: %{y:,.1f} ${L("mlr $", "bn $")} (%{customdata})<extra></extra>` });
-    }
     const ink = css("--ink"), rule = css("--rule"), narrow = window.innerWidth < 700;
     const layout = {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: css("--sans") || "IBM Plex Sans, sans-serif", color: ink, size: 12.5 },
-      margin: { l: 58, r: k.showRes ? 62 : 18, t: narrow ? 50 : 52, b: narrow ? (k.showRes ? 84 : 64) : 44 }, hovermode: "x unified", dragmode: "zoom",
+      margin: { l: 58, r: 18, t: narrow ? 50 : 52, b: narrow ? 64 : 44 }, hovermode: "x unified", dragmode: "zoom",
       hoverlabel: { bgcolor: "#ffffff", bordercolor: rule, font: { color: ink, size: 12.5 } },
       // köşedeki dönem/yıllık seçicisine yer açmak için gösterge sağda; dar ekranda grafiğin altında
       legend: narrow ? { orientation: "h", x: 0, y: -0.1, yanchor: "top", font: { color: ink, size: 12 } }
@@ -181,14 +181,9 @@
         range: yRange(x0, x1), autorange: false,
         title: { text: k.mode === "ret"
           ? (k.ann ? L("Yıllıklandırılmış getiri (%)", "Annualised return (%)") : L(`${nf(k.days)} günlük getiri (%)`, `${nf(k.days)}-day return (%)`))
-          : (k.ann ? L("TRY − diğer, yıllıklandırılmış (puan)", "TRY − other, annualised (pp)") : L("TRY getirisi − diğer (yüzde puan)", "TRY return − other (percentage points)")),
+          : (k.ann ? L("Getiri farkı, yıllıklandırılmış (puan)", "Return spread, annualised (pp)") : L("TRY − EM getiri farkı (yüzde puan)", "TRY − EM return spread (percentage points)")),
           font: { color: css("--muted"), size: 12 } } },
     };
-    if (k.showRes) {
-      layout.yaxis2 = { overlaying: "y", side: "right", fixedrange: true, showgrid: false, zeroline: false,
-        range: y2Range(x0, x1), autorange: false, tickfont: { color: RES_COLOR, size: 12.5 },
-        title: { text: `<b>${L("Rezerv (milyar USD)", "Reserves (USD bn)")}</b>`, font: { color: RES_COLOR, size: 12.5 } } };
-    }
     const prevRange = gd.layout && gd.layout.xaxis && gd.layout.xaxis.autorange !== true && gd.layout.xaxis.range;
     if (S.range) layout.xaxis.range = S.range.slice();          // seçili tarih aralığı her yeniden çizimde korunur
     else if (prevRange && S.keepZoom) layout.xaxis.range = prevRange.slice();
@@ -197,13 +192,13 @@
     if (layout.xaxis.range) rescaleY();
     const [frTr, frEn] = CITY[k.f];
     $("mainCaption").textContent = isEN()
-      ? `Figure 1. Gross return of borrowing ${k.f} overnight at ${F.rate} in ${frEn}, converting into each currency and earning its overnight reference rate, held for ${nf(k.days)} days (in ${k.f}, %, ${k.ann ? "annualised: (1 + R)^(365/days) − 1" : "not annualised"})${k.mode === "diff" ? "; shown as the TRY return minus the other currency's return" : ""}. ECB mid rates, no FX spread. Each point shows the position opened on that day.`
-      : `Şekil 1. ${frTr} ${F.rate} ile gecelik ${k.f} borçlanıp her para birimine çevrilen ve o para biriminin gecelik referans faiziyle değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.f} bazında, %, ${k.ann ? "yıllıklandırılmış: (1 + R)^(365/gün) − 1" : "yıllıklandırılmamış"})${k.mode === "diff" ? "; TRY getirisi eksi diğer para biriminin getirisi olarak" : ""}. ECB orta kurları, kur makası yok. Her nokta, o gün açılan pozisyonu gösterir.`;
+      ? `Figure 1. Gross return of borrowing ${k.f} overnight at ${F.rate} in ${frEn}, converting into the selected currency and earning its overnight reference rate, held for ${nf(k.days)} days (in ${k.f}, %, ${k.ann ? "annualised: (1 + R)^(365/days) − 1" : "not annualised"})${k.mode === "diff" ? "; shown as the TRY return minus the other currency's return" : ""}. ECB mid rates, no FX spread.`
+      : `Şekil 1. ${frTr} ${F.rate} ile gecelik ${k.f} borçlanıp seçilen para birimine çevrilen ve o para biriminin gecelik referans faiziyle değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.f} bazında, %, ${k.ann ? "yıllıklandırılmış: (1 + R)^(365/gün) − 1" : "yıllıklandırılmamış"})${k.mode === "diff" ? "; TRY getirisi eksi diğer para biriminin getirisi olarak" : ""}. ECB orta kurları, kur makası yok.`;
     updateStats();
     syncRange();
   }
 
-  /* Grafikte değeri olan ilk ve son açılış günü (rezerv çizgisi hariç) */
+  /* Grafikte değeri olan ilk ve son açılış günü */
   function openRange(k) {
     const D = S.d.dates;
     let lo = null, hi = null;
@@ -212,17 +207,7 @@
   }
   function fullRange(k) {
     let [lo, hi] = openRange(k);
-    if (k.showRes && hi != null) { const rd = resSer().dates, last = rd[rd.length - 1]; if (last > hi) hi = last; }
     return [lo, hi];
-  }
-  /* Görünen aralıktaki rezerv değerlerine göre sağ eksen sınırları */
-  function y2Range(lo, hi) {
-    const R = resSer();
-    let mn = Infinity, mx = -Infinity;
-    if (R) R.dates.forEach((d, i) => { const v = R.values[i]; if (v != null && d >= lo && d <= hi) { mn = Math.min(mn, v); mx = Math.max(mx, v); } });
-    if (!isFinite(mn)) return [0, 1];
-    const pad = Math.max((mx - mn) * 0.08, 0.5);
-    return [mn - pad, mx + pad];
   }
   function yRange(lo, hi) {
     let mn = Infinity, mx = -Infinity;
@@ -249,8 +234,7 @@
     const xt = days > (narrow ? 1300 : 900) ? { "xaxis.dtick": narrow ? "M24" : "M12", "xaxis.tickformat": "%Y", "xaxis.ticklabelmode": "period" }
       : days > (narrow ? 500 : 300) ? { "xaxis.dtick": "M3", "xaxis.tickformat": "%b %Y", "xaxis.ticklabelmode": "instant" }
       : { "xaxis.dtick": "M1", "xaxis.tickformat": "%b %Y", "xaxis.ticklabelmode": "instant" };
-    const y2 = cfg().showRes ? { "yaxis2.range": y2Range(lo, hi), "yaxis2.autorange": false } : {};
-    Plotly.relayout(gd, Object.assign({ "yaxis.range": yRange(lo, hi), "yaxis.autorange": false }, y2, xt));
+    Plotly.relayout(gd, Object.assign({ "yaxis.range": yRange(lo, hi), "yaxis.autorange": false }, xt));
   }
   function onRelayout(ev) {
     // Kendi y ekseni güncellemelerimiz de bu olayı tetikler; yalnızca tarih aralığı değişince ölçekle
@@ -306,7 +290,7 @@
     const inR = (i) => D[i] >= lo && D[i] <= hi;
     const diff = k.mode === "diff";
     const head = diff
-      ? [L("TRY − para birimi", "TRY − currency"), L("TRY önde (gün)", "TRY ahead (days)"), L("Medyan fark", "Median gap"), L("Ortalama fark", "Mean gap"), L("En düşük", "Min"), L("En yüksek", "Max")]
+      ? [L("TRY − para birimi", "TRY − currency"), L("TRY önde (gün)", "TRY ahead (days)"), L("Medyan fark", "Median spread"), L("Ortalama fark", "Mean spread"), L("En düşük", "Min"), L("En yüksek", "Max")]
       : [L("Para birimi", "Currency"), L("Pozitif", "Positive"), L("Medyan", "Median"), L("Ortalama", "Mean"), L("En düşük", "Min"), L("En yüksek", "Max"),
         L("Ort. faiz getirisi", "Mean interest leg"), L("Ort. kur değişimi", "Mean FX change"), L("TRY'yi geçtiği gün", "Days above TRY")];
     let h = `<thead><tr>${head.map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>`;
@@ -321,30 +305,30 @@
         const g = rows.map((p) => { const t = S.rows.TRY[p.i]; return t && M(k, t) != null && M(k, p) != null ? M(k, t) - M(k, p) : null; });
         const st = describe(g);
         if (!st) continue;
-        h += `<tr><td>${sw} TRY − ${c}${pol}</td><td>${pct(st.pos, 0)}</td><td>${ppt(st.med)}</td><td>${ppt(st.mean)}</td><td>${ppt(st.min)}</td><td>${ppt(st.max)}</td></tr>`;
+        h += `<tr><td>${sw} TRY − ${flag(c)} ${c}${pol}</td><td>${pct(st.pos, 0)}</td><td>${ppt(st.med)}</td><td>${ppt(st.mean)}</td><td>${ppt(st.min)}</td><td>${ppt(st.max)}</td></tr>`;
       } else {
         const st = describe(rows.map((p) => M(k, p)));
         if (!st) continue;
         const gc = describe(rows.map((p) => (k.ann ? p.gcA : p.gc))), fx = describe(rows.map((p) => (k.ann ? p.fxA : p.fx)));
         const beat = c === "TRY" ? null : describe(rows.map((p) => (S.rows.TRY[p.i] ? (p.r > S.rows.TRY[p.i].r ? 1 : 0) : null)));
-        h += `<tr><td>${sw} ${c} · ${esc(S.d.cur[c].rate)}${pol}</td><td>${pct(st.pos, 0)}</td><td>${pct(st.med)}</td><td>${pct(st.mean)}</td>` +
+        h += `<tr><td>${sw} ${flag(c)} ${c} · ${esc(S.d.cur[c].rate)}${pol}</td><td>${pct(st.pos, 0)}</td><td>${pct(st.med)}</td><td>${pct(st.mean)}</td>` +
           `<td>${pct(st.min)}</td><td>${pct(st.max)}</td><td>${pct(gc && gc.mean)}</td><td>${pct(fx && fx.mean)}</td><td>${beat ? pct(beat.mean, 0) : "–"}</td></tr>`;
       }
     }
     $("statTable").innerHTML = h + "</tbody>";
     $("statNote").textContent = L(
-      `Seçili aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon. ${diff ? "“TRY önde” TRY getirisinin daha yüksek olduğu açılış günlerinin payıdır." : "Faiz getirisi hedef para biriminde vade boyunca biriken faizdir; kur değişimi pozitifse para birimi fonlama dövizine karşı değer kaybetmiştir."}${k.ann ? " Bütün getiri sütunları yıllıklandırılmıştır." : ""}`,
-      `Selected range: ${nf(nOpen)} positions opened ${fdate(lo)} – ${fdate(hi)}. ${diff ? "“TRY ahead” is the share of opening days on which the TRY return was higher." : "The interest leg is the interest earned in the target currency over the holding period; a positive FX change means the currency lost value against the funding currency."}${k.ann ? " All return columns are annualised." : ""}`);
+      `Seçili aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon.${diff ? " “TRY önde”: TRY getirisinin daha yüksek olduğu günlerin payı." : ""}${k.ann ? " Bütün getiri sütunları yıllıklandırılmıştır." : ""}`,
+      `Selected range: ${nf(nOpen)} positions opened ${fdate(lo)} – ${fdate(hi)}.${diff ? " “TRY ahead”: share of days on which the TRY return was higher." : ""}${k.ann ? " All return columns are annualised." : ""}`);
   }
 
   // ── Tablolar ──────────────────────────────────────────────────────────
   function convTable() {
     const D = S.d;
     let h = `<thead><tr><th>${L("Faiz", "Rate")}</th><th>${L("Kaynak", "Source")}</th><th>${L("Esas", "Convention")}</th><th>${L("İlk / son gözlem", "First / last observation")}</th></tr></thead><tbody>`;
-    for (const [c, C] of Object.entries(D.cur)) {
+    for (const [c, C] of Object.entries(D.cur).sort(([a], [b]) => curOrder(a, b))) {
       let extra = "";
       if (C.splice) extra = L(` (${fdate(C.splice.date)} öncesi ${C.splice.before_tr})`, ` (${C.splice.before_en} before ${fdate(C.splice.date)})`);
-      h += `<tr><td>${c} · ${esc(C.rate)}${esc(extra)}</td><td>${esc(C.provider)}</td><td>${esc(isEN() ? C.conv_en : C.conv_tr)}</td><td>${C.first ? fdate(C.first) + " – " + fdate(C.last) : L("bağlı değil (BIS politika faizi)", "not connected (BIS policy rate)")}</td></tr>`;
+      h += `<tr><td>${flag(c)} ${c} · ${esc(C.rate)}${esc(extra)}</td><td>${esc(C.provider)}</td><td>${esc(isEN() ? C.conv_en : C.conv_tr)}</td><td>${C.first ? fdate(C.first) + " – " + fdate(C.last) : L("bağlı değil (BIS politika faizi)", "not connected (BIS policy rate)")}</td></tr>`;
     }
     for (const [f, F] of Object.entries(D.funding)) {
       h += `<tr><td>${f} · ${esc(F.rate)}</td><td>${L("ana çalışmanın verisi", "main study's data")}</td><td>${L("basit faiz", "simple")}, ACT/${F.basis}</td><td>${fdate(F.first)} – ${fdate(F.last)}</td></tr>`;
@@ -385,7 +369,7 @@
     const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `carry_${k.mode === "ret" ? "returns" : "try_gap"}_${k.f}_${k.days}d${S.range ? `_${lo}_${hi}` : ""}.csv`;
+    a.download = `carry_${k.mode === "ret" ? "returns" : "try_return_spread"}_${k.f}_${k.days}d${S.range ? `_${lo}_${hi}` : ""}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -395,20 +379,8 @@
     // Henüz verisi gelmemiş para birimi (ör. yeni eklenen kaynak ilk çalışmadan önce) listelenmez
     const has = (c) => S.d.cur[c] && S.d.cur[c].idx.some((v) => v != null);
     $("curChecks").innerHTML = Object.keys(COLOR).filter(has).map((c) =>
-      `<label><input type="checkbox" id="ck_${c}"${DEFAULT.includes(c) ? " checked" : ""}> <span class="swatch" style="background:${COLOR[c]}"></span>${c}</label>`).join("");
+      `<label><input type="checkbox" id="ck_${c}"${DEFAULT.includes(c) ? " checked" : ""}> <span class="swatch" style="background:${COLOR[c]}"></span>${flag(c)}${c}</label>`).join("");
     for (const c of Object.keys(COLOR)) { const b = $("ck_" + c); if (b) b.addEventListener("change", () => { S.keepZoom = true; render(); S.keepZoom = false; }); }
-  }
-  /* Rezerv seçeneği: reserves.json'daki seriler (tahmin serisi yalnızca ana çalışmada yayımlandıysa gelir) */
-  function renderResOptions() {
-    const sel = $("resSeries"), box = $("resPick");
-    const ser = (S.res && S.res.series) || {};
-    const keys = ["gross", "net", "netExSwapEst"].filter((k) => ser[k] && ser[k].dates && ser[k].dates.length);
-    if (!keys.length) { box.hidden = true; $("showRes").disabled = true; $("showRes").checked = false; return; }
-    const cur = sel.value || safeGet("tlref-res") || "net";
-    sel.innerHTML = keys.map((k) => `<option value="${k}">${esc(L(ser[k].label_tr, ser[k].label_en))}</option>`).join("");
-    sel.value = keys.includes(cur) ? cur : (keys.includes("net") ? "net" : keys[0]);
-    box.hidden = !$("showRes").checked;
-    $("resDisclosure").hidden = !ser.netExSwapEst;
   }
   function applyLanguage() {
     document.documentElement.lang = LANG;
@@ -418,7 +390,6 @@
     $("metaLine").textContent = L(
       `Değerleme günleri: ${fdate(m.start)} – ${fdate(m.end)} · Kurlar: ${m.fx_tr} · Son TLREF: ${fdate(tl.last)}`,
       `Valuation days: ${fdate(m.start)} – ${fdate(m.end)} · FX: ${m.fx_en} · Latest TLREF: ${fdate(tl.last)}`);
-    renderResOptions();
     S.keepZoom = true; render(); S.keepZoom = false;
     convTable(); statusTable();
   }
@@ -443,18 +414,15 @@
     $("dlMain").addEventListener("click", download);
     for (const id of ["dFrom", "dTo"]) $(id).addEventListener("change", applyRange);
     $("dAll").addEventListener("click", resetRange);
-    $("showRes").addEventListener("change", () => { $("resPick").hidden = !$("showRes").checked; S.keepZoom = true; render(); S.keepZoom = false; });
-    $("resSeries").addEventListener("change", () => { safeSet("tlref-res", $("resSeries").value); S.keepZoom = true; render(); S.keepZoom = false; });
     document.documentElement.lang = LANG;
     try {
-      // Rezerv dosyası isteğe bağlıdır: yüklenemezse seçenek kapanır, carry grafiği etkilenmez
+      // Durum dosyası isteğe bağlıdır: yüklenemezse durum paneli gizlenir, grafik etkilenmez
       const opt = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const [d, st, res] = await Promise.all([
+      const [d, st] = await Promise.all([
         fetch("data/em_carry.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-        opt("data/em_status.json"), opt("data/reserves.json"),
+        opt("data/em_status.json"),
       ]);
       S.d = d; S.st = st; S.N = d.dates.length;
-      S.res = res && res.series && res.series.net ? res : null;
       buildChecks();
       applyLanguage();
     } catch (err) {

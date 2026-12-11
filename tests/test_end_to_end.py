@@ -43,6 +43,8 @@ def fake_api(req, timeout):
         elif cols[0] == "TP_AB_A02":
             items = [{"Tarih": d.strftime("%d-%m-%Y"), "TP_AB_A02": "9000000000", "TP_AB_A10": "8000000000"}
                      for d in pd.bdate_range("2026-04-01", "2026-11-25")]
+        elif cols == ["TP_BISPOLFAIZ_TUR"]:
+            items = [{"Tarih": d.strftime("%d-%m-%Y"), "TP_BISPOLFAIZ_TUR": "39.5"} for d in pd.bdate_range("2026-10-01", "2026-11-25")]
         elif cols[0].startswith("TP_SWAPTEKTAR"):
             refs = {"06-04-2026": "13517", "26-05-2026": "3715", "30-09-2026": "3650", "25-11-2026": "4685"}
             items = [{"Tarih": d.strftime("%d-%m-%Y"),

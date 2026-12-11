@@ -25,15 +25,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=8">
+<link rel="stylesheet" href="assets/css/styles.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
 <style>
-  .em-nav { margin: 2px 0 6px; font-size: .9rem; }
   .cur-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 36px; align-items: center; font-size: .92rem; }
   .cur-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
   .swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .flag { display: inline-block; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.3); vertical-align: -1px; margin-right: 4px; flex: none; }
   .swatch.dash { background: none !important; border-top: 2px dashed currentColor; height: 0; }
   #statTable td:first-child { white-space: nowrap; }
   #statTable .note { color: var(--muted); font-size: .8rem; }
@@ -48,12 +48,16 @@
 
 <header class="masthead">
   <div class="wrap">
-    <h1><span data-lang="tr">TRY ve gelişmekte olan piyasalar: unhedged carry</span><span data-lang="en">TRY and emerging markets: unhedged carry</span></h1>
+    <h1><span data-lang="tr">TRY ve Gelişmekte Olan Piyasalar: Unhedged Carry</span><span data-lang="en">TRY and Emerging Markets: Unhedged Carry</span></h1>
     <p class="subtitle">
       <span data-lang="tr">Aynı fonlamayla Türk lirası ve dokuz gelişmekte olan piyasa para birimine yapılan carry trade'in getirisi, 2019'dan bu yana günlük</span>
       <span data-lang="en">The return of the same funded carry trade into the Turkish lira and nine emerging-market currencies, daily since 2019</span>
     </p>
-    <p class="em-nav"><a href="./"><span data-lang="tr">← TRY carry trade çalışması</span><span data-lang="en">← TRY carry trade study</span></a></p>
+    <nav class="tabs" aria-label="Sayfalar / Pages">
+      <a href="./">TRY carry trade</a>
+      <a href="em.html" aria-current="page"><span data-lang="tr">EM getiri karşılaştırması</span><span data-lang="en">EM return comparison</span></a>
+      <a href="risk.html">Risk</a>
+    </nav>
     <p class="meta" id="metaLine">Veri yükleniyor…</p>
     <button type="button" id="langBtn">English</button>
   </div>
@@ -78,7 +82,7 @@
       <span class="ctl-label" id="modeLabel"><span data-lang="tr">Grafik</span><span data-lang="en">Chart</span></span>
       <div class="seg" role="radiogroup" aria-labelledby="modeLabel" id="modeSeg">
         <button type="button" role="radio" data-c="ret" aria-checked="true"><span data-lang="tr">Getiri</span><span data-lang="en">Return</span></button>
-        <button type="button" role="radio" data-c="diff" aria-checked="false"><span data-lang="tr">TRY − EM farkı</span><span data-lang="en">TRY − EM gap</span></button>
+        <button type="button" role="radio" data-c="diff" aria-checked="false"><span data-lang="tr">TRY − EM getiri farkı</span><span data-lang="en">TRY − EM return spread</span></button>
       </div>
     </div>
     <div class="ctl">
@@ -93,15 +97,6 @@
     <div class="ctl">
       <span class="ctl-label"><span data-lang="tr">Para birimleri</span><span data-lang="en">Currencies</span></span>
       <div class="cur-checks" id="curChecks"></div>
-    </div>
-    <div class="ctl checks">
-      <span class="ctl-label"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
-      <div class="check-row">
-        <label><input type="checkbox" id="showRes"> <span data-lang="tr">TCMB rezervleri</span><span data-lang="en">CBRT reserves</span></label>
-      </div>
-      <label class="res-pick" id="resPick" hidden><span class="sr-only"><span data-lang="tr">Rezerv serisi</span><span data-lang="en">Reserve series</span></span>
-        <select id="resSeries"></select>
-      </label>
     </div>
   </div>
 </section>
@@ -119,8 +114,8 @@
     </div>
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
-      <span data-lang="tr">Her nokta, o gün açılıp girilen gün sayısı sonunda kapatılan pozisyonun o süredeki getirisidir; “Yıllıklandırılmış” seçiliyse bu getiri yıllık bileşik orana çevrilir: (1 + R)^(365 / gün) − 1. Açılış tarihi aralığını yukarıdan seçebilir ya da tarih ekseninde sürükleyerek yakınlaştırabilirsiniz; dikey eksen, aşağıdaki tablo ve indirilen CSV seçili aralığa göre ayarlanır. Çift tıklama ya da “Tümü” tüm döneme döner.</span>
-      <span data-lang="en">Each point is the return of a position opened on that day and closed after the entered number of days, over that period; with “Annualised” selected it is converted to a compound annual rate: (1 + R)^(365 / days) − 1. Choose an opening date range at the top or drag along the date axis to zoom; the vertical axis, the table below and the downloaded CSV follow the selected range. Double-click or “All” returns to the full period.</span>
+      <span data-lang="tr">Her nokta, o gün açılıp seçilen vade sonunda kapanan pozisyonun getirisidir. “Yıllıklandırılmış” seçiliyse: (1 + R)^(365 / gün) − 1. Seçilen tarih aralığı tabloyu ve CSV'yi de belirler; çift tıklama ya da “Tümü” tüm döneme döner.</span>
+      <span data-lang="en">Each point is the return of a position opened on that day and closed after the chosen holding period. With “Annualised”: (1 + R)^(365 / days) − 1. The selected date range also sets the table and the CSV; double-click or “All” returns to the full period.</span>
     </p>
     <div class="scroll"><table id="statTable"></table></div>
     <p class="chart-note" id="statNote"></p>
@@ -131,28 +126,20 @@
 
   <section class="block prose" id="yontem">
     <h2><span class="num">2</span><span data-lang="tr">Yöntem</span><span data-lang="en">Method</span></h2>
-    <p data-lang="tr">Ana çalışmadaki pozisyonun aynısı her para birimi için kurulur: fonlama dövizinde gecelik borçlanılır, tutar hedef para birimine çevrilir, o para biriminin gecelik referans faiziyle değerlendirilir ve vade sonunda geri çevrilip borç ödenir. Getiri borçlanılan tutara göredir ve brüttür (vergi, komisyon ve kur makası yok).</p>
-    <p data-lang="en">The position of the main study is built for every currency: borrow overnight in the funding currency, convert into the target currency, earn its overnight reference rate, convert back at the end and repay the loan. The return is relative to the amount borrowed and gross (no taxes, fees or FX spread).</p>
+    <p data-lang="tr">TRY modelindeki pozisyon her para birimi için aynı şekilde kurulur: fonlama dövizinde gecelik borçlanılır, tutar hedef para birimine çevrilip gecelik faizle değerlendirilir, vade sonunda geri çevrilip borç ödenir. Getiri borçlanılan tutara göre ve brüttür.</p>
+    <p data-lang="en">The position of the TRY model is built the same way for every currency: borrow overnight in the funding currency, convert into the target currency and earn its overnight rate, then convert back and repay at maturity. The return is gross and relative to the amount borrowed.</p>
     <p class="formula">R = S(t0) / S(t1) · I_C(t1) / I_C(t0) − I_F(t1) / I_F(t0)</p>
-    <p data-lang="tr">S, fonlama dövizinin bir birimi karşılığındaki hedef para birimi tutarıdır; I_C ve I_F gecelik faizlerin birikim endeksleridir. Her endeks kendi piyasasının işlem günlerinde birikir; tatillerde son fiksing kendi takvimine göre geçerli kalır (en fazla 10 gün). Selic 252 iş günü üzerinden bileşik, diğer faizler kendi gün sayım esaslarıyla basit faiz olarak işler.</p>
-    <p data-lang="en">S is the amount of the target currency per unit of the funding currency; I_C and I_F are the accrual indices of the overnight rates. Each index accrues on its own market's trading days; on holidays the last fixing stays in force by that market's own calendar (at most 10 days). The Selic compounds over 252 business days, the other rates accrue as simple interest in their own day-count conventions.</p>
-    <p data-lang="tr"><strong>Kurlar.</strong> Karşılaştırmanın tutarlı olması için TRY dahil bütün para birimleri ECB referans kurlarıyla (14:10 CET) hesaplanır; çaprazlar euro üzerinden alınır ve değerleme günleri ECB fiksing günleridir. COP için Banco de la República TRM'si, geçerli olduğu günden belirlendiği iş gününe kaydırılıp ECB USD kuruyla çaprazlanır. Ana çalışma TCMB alış/satış kurlarını kullanır; TRY için iki yöntem arasındaki fark 365 günlük getiride ortalamada sıfıra yakındır (günlük farkların %90'ı ±0,6 puan içinde).</p>
-    <p data-lang="en"><strong>Exchange rates.</strong> For a consistent comparison all currencies, TRY included, use ECB reference rates (14:10 CET); crosses go through the euro and the valuation days are the ECB fixing days. For COP, Banco de la República's TRM is moved from the day it is valid to the business day it was set and crossed with the ECB USD rate. The main study uses CBRT buying/selling rates; for TRY the difference between the two methods is close to zero on average for the 365-day return (90% of daily differences within ±0.6 pp).</p>
-    <p data-lang="tr">Piyasa faizi bulunmayan günlerde BIS politika faizi kullanılır ve bu pozisyonlar grafikte kesikli çizgiyle ayrılır. MXN için Banxico'nun TIIE de Fondeo serisi kullanılır. ZAR için 1 Ağustos 2022 öncesinde SABOR kullanılır. CZK için Çek Merkez Bankası'nın CZEONIA'sı kullanılır; 2019–2020'de işlem olmayan günlerde son fiksing geçerli kalır. PLN'nin gecelik piyasa faizleri (POLSTR, WIRON) açık ve otomatik indirilebilir biçimde yayımlanmadığından PLN tüm dönem boyunca NBP referans faiziyle (BIS) hesaplanır ve kesikli çizilir; gecelik piyasa faizi bu orandan genellikle biraz düşüktür, bu yüzden PLN getirisi bir miktar yüksek görünebilir.</p>
-    <p data-lang="en">Days without a market rate use the BIS policy rate, and positions that rely on it are drawn as dashed lines. MXN uses Banxico's TIIE de Fondeo. For ZAR, SABOR is used before 1 August 2022. CZK uses the Czech National Bank's CZEONIA; on days without trades in 2019–2020 the last fixing stays in force. The PLN overnight market rates (POLSTR, WIRON) are not published in an open, automatically downloadable form, so PLN uses the NBP reference rate (BIS) throughout and is drawn dashed; the overnight market rate is usually slightly below it, so the PLN return may look somewhat higher.</p>
+    <p data-lang="tr"><strong>Kurlar.</strong> TRY dahil bütün para birimleri ECB referans kurlarıyla (14:10 CET) ve euro üzerinden çapraz hesaplanır; COP için Banco de la República'nın TRM kuru kullanılır.</p>
+    <p data-lang="en"><strong>Exchange rates.</strong> All currencies, TRY included, use ECB reference rates (14:10 CET), crossed through the euro; COP uses Banco de la República's TRM.</p>
+    <p data-lang="tr">Piyasa faizi olmayan günlerde BIS politika faizi kullanılır ve grafikte kesikli çizgiyle gösterilir. ZAR için Ağustos 2022 öncesinde SABOR, EUR için Ekim 2019 öncesinde EONIA − 8,5 bp kullanılır.</p>
+    <p data-lang="en">Days without a market rate use the BIS policy rate and are shown with a dashed line. ZAR uses SABOR before August 2022 and EUR uses EONIA − 8.5 bp before October 2019.</p>
     <div class="scroll"><table class="compact" id="convTable"></table></div>
-    <p data-lang="tr"><strong>TCMB rezervleri.</strong> İsteğe bağlı olarak sağ eksende, milyar USD; ana çalışmanın rezerv verisidir (data/reserves.json, her iş günü güncellenir). Rezerv çizgisi bugüne kadar uzanır; carry çizgileri ise vade sonu gelmiş pozisyonlarda biter.</p>
-    <p data-lang="en"><strong>CBRT reserves.</strong> Optional, on the right axis, in USD billions; the main study's reserve data (data/reserves.json, updated every business day). The reserve line runs to the latest observation, whereas the carry lines end with the last position that has reached maturity.</p>
-    <div id="resDisclosure" hidden>
-      <p class="note" data-lang="tr">Günlük swap hariç net rezervler, TCMB analitik bilançosu, gösterge niteliğindeki döviz kurları, yurt içi swap pozisyonları ve aylık uluslararası rezervler ve döviz likiditesi istatistikleri kullanılarak bağımsız olarak tahmin edilmektedir. Yurt dışı swap pozisyonları mevcut son aylık gözlemlerden tahmin edilmekte ve yeni veri yayımlanana kadar sabit tutulmaktadır. Bu nedenle günlük tahminler gerçekleşen rezerv pozisyonlarından farklılaşabilir. Bu seri TCMB tarafından yayımlanan resmî bir rezerv serisi değildir.</p>
-      <p class="note" data-lang="en">Daily swap-adjusted net reserves are independently estimated using CBRT analytical balance sheet data, indicative exchange rates, domestic swap positions and monthly international reserves and foreign currency liquidity statistics. Foreign swap positions are estimated using the latest available monthly observations and held constant until new data become available. Consequently, daily estimates may differ from actual reserve positions. These estimates are not an official CBRT reserve series.</p>
-    </div>
   </section>
 
   <section class="block prose" id="veri">
     <h2><span class="num">3</span><span data-lang="tr">Veri ve kaynaklar</span><span data-lang="en">Data and sources</span></h2>
-    <p class="note" data-lang="tr">Gelişmekte olan piyasa faizleri ve kurlar her cumartesi 20:30'da (Türkiye saati) resmî kaynaklardan otomatik çekilir; TLREF ve fonlama faizleri ana çalışmanın verisidir. Bir kaynak hata verirse o kaynağın son geçerli verisi korunur.</p>
-    <p class="note" data-lang="en">Emerging-market rates and exchange rates are retrieved automatically from the official sources every Saturday at 20:30 Türkiye time; TLREF and the funding rates are the main study's data. If a source fails, its last valid data are kept.</p>
+    <p class="note" data-lang="tr">Gelişmekte olan piyasa faizleri ve kurlar her cumartesi resmî kaynaklardan otomatik güncellenir. Bir kaynak hata verirse son geçerli verisi korunur.</p>
+    <p class="note" data-lang="en">Emerging-market rates and exchange rates are updated automatically from the official sources every Saturday. If a source fails, its last valid data are kept.</p>
     <details class="rolls status-panel" id="dataStatus">
       <summary><span data-lang="tr">Veri durumu</span><span data-lang="en">Data status</span></summary>
       <div class="scroll"><table id="statusTable"></table></div>
@@ -172,9 +159,10 @@
       <a href="https://cemkarakutuk.github.io/try-deposit-analytics/" target="_blank" rel="noopener"><span data-lang="tr">TL mevduat (deposit) carry</span><span data-lang="en">TRY deposit carry</span></a> ·
       <a href="https://www.tradingview.com/script/lSSCF2wR-TRY-Deposit-Carry-Trade-vs-Asset-USD-W/" target="_blank" rel="noopener"><span data-lang="tr">TradingView göstergesi</span><span data-lang="en">TradingView indicator</span></a></p>
     <p><span data-lang="tr">Bu site akademik amaçlıdır ve yatırım tavsiyesi içermez. Verilerin hakları ilgili yayıncılara aittir.</span><span data-lang="en">This site is for academic purposes and does not constitute investment advice. The data belong to their respective publishers.</span></p>
+    <p>© 2026 Cem Karakutuk</p>
   </div>
 </footer>
 
-<script src="assets/js/em.js?v=13"></script>
+<script src="assets/js/em.js?v=14"></script>
 </body>
 </html>

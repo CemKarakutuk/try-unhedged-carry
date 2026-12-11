@@ -82,7 +82,9 @@ def test_store_and_raw_inputs_agree(sandbox):
         assert a.equals(b), c
     for k in ("sofr", "estr", "sonia", "tona"):
         a, b = from_raw[k], from_store[k]
-        assert a[a.index <= b.index[-1]].equals(b[b.index <= a.index[-1]]), k
+        # the store may reach further back than the hand-downloaded file (€STR: EONIA bridge for Jan–Sep 2019)
+        a, b = a[a.index <= b.index[-1]], b[(b.index <= a.index[-1]) & (b.index >= a.index[0])]
+        assert a.equals(b), k
 
 
 @pytest.mark.parametrize("cur", ["USD", "EUR", "GBP", "JPY"])

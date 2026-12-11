@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from providers import banrep, banxico, bcb, bi, bis, cnb, ecbfx, mnb, rbi, sarb
+from providers import banrep, banxico, bcb, bi, bis, cnb, ecbfx, gpw, mnb, rbi, sarb
 from sources import Dataset
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +68,10 @@ EM_DATASETS: list[EMDataset] = [
               lookback_days=30, ranges={"rate": RATE}, min_start={"rate": "2019-01-02"}, min_count={"rate": 1500},
               unit="percent p.a., simple, ACT/360", group="semi",
               lag_tr="Ertesi iş günü 10:30", lag_en="Next business day, 10:30"),
+    EMDataset("pln", "pln.csv", ["rate"], "daily", "GPW Benchmark (WIRON)", gpw.DOCS, gpw.fetch,
+              lookback_days=30, ranges={"rate": RATE}, min_start={"rate": "2019-01-02"}, min_count={"rate": 1500},
+              unit="percent p.a., simple, ACT/365", group="semi",
+              lag_tr="5 iş günü gecikmeli", lag_en="Published with a 5-day delay"),
     EMDataset("czk", "czk.csv", ["rate"], "daily", "Česká národní banka (CZEONIA)", cnb.DOCS, cnb.fetch,
               lookback_days=30, ranges={"rate": RATE}, min_start={"rate": "2019-01-02"}, min_count={"rate": 1500},
               unit="percent p.a., simple, ACT/360", group="semi",

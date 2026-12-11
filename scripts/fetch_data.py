@@ -75,7 +75,9 @@ def run(args) -> dict:
                 print(f"[{key}] raw import failed: {res['message']}")
         if not args.offline:
             old = store.read(ds.path, ds.columns)
-            if args.full or old.dropna(how="all").empty:
+            first = old.dropna(how="all").index.min() if not old.dropna(how="all").empty else None
+            late = ds.extend_back and first is not None and first > pd.Timestamp(ds.backfill_start) + pd.Timedelta(days=10)
+            if args.full or first is None or late:
                 start = pd.Timestamp(ds.backfill_start)
             else:
                 start = old.dropna(how="all").index.max() - pd.Timedelta(days=ds.lookback_days)

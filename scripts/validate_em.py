@@ -40,11 +40,15 @@ def validate(baseline: Path | None) -> list[str]:
         errs.append("em_carry.json: dates not strictly increasing")
     for grp in ("cur", "funding"):
         for c, v in js.get(grp, {}).items():
-            for k in ("idx", "fx"):
+            for k in ("idx", "fx", "rates"):
+                if k == "rates" and k not in v:                    # older file without rates
+                    continue
                 if len(v[k]) != n:
                     errs.append(f"em_carry.json: {c}.{k} length {len(v[k])} != {n}")
-                if any(x is not None and x <= 0 for x in v[k]):
+                if k != "rates" and any(x is not None and x <= 0 for x in v[k]):     # rates may be negative (€STR, TONA)
                     errs.append(f"em_carry.json: {c}.{k} has non-positive values")
+                if k == "rates" and any(x is not None and not -5 <= x <= 150 for x in v[k]):
+                    errs.append(f"em_carry.json: {c}.rates outside -5..150 %")
             vals = [x for x in v["idx"] if x is not None]
             if any(b < a * 0.999 for a, b in zip(vals, vals[1:])):
                 errs.append(f"em_carry.json: {c} accrual index falls")

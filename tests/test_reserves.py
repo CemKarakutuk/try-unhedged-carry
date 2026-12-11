@@ -106,6 +106,43 @@ def run_fetch(monkeypatch, key, fetcher, *extra):
     return fetch_data.main(["--only", key, *extra])
 
 
+def test_estr_history_extended_back_with_bridge(sandbox, monkeypatch):
+    """€STR stored from Oct 2019 only: the next run asks again from 2 Jan 2019 (EONIA bridge), once."""
+    import store
+    p = BY_KEY["estr"].path
+    old = store.read(p, ["rate"])
+    calls = []
+    # the live store may already hold the bridge (after the first run): then only the incremental call is checked
+    already = old.index[0] <= pd.Timestamp("2019-01-11")
+    early = old.head(2) if already else pd.DataFrame({"rate": [-0.447, -0.448]},
+                                                     index=pd.DatetimeIndex(["2019-01-02", "2019-01-03"], name="date"))
+
+    def rec(a, b):
+        calls.append(a)
+        return pd.concat([early, old.tail(5)])
+    run_fetch(monkeypatch, "estr", rec)
+    if not already:
+        assert calls[0] == pd.Timestamp(BY_KEY["estr"].backfill_start)
+    new = store.read(p, ["rate"])
+    assert new.index[0] == pd.Timestamp("2019-01-02") and new["rate"].iloc[0] == early["rate"].iloc[0]
+    assert len(new) >= len(old) and new.loc[old.index, "rate"].equals(old["rate"])       # nothing old changed
+    run_fetch(monkeypatch, "estr", rec)
+    assert calls[-1] > pd.Timestamp("2026-01-01")                                         # incremental again
+
+
+def test_policy_rate_steps_in_dataset(sandbox):
+    """EVDS TP.BISPOLFAIZ.TUR -> dataset.json "policy": first value, each change day and the last day."""
+    import update_data
+    pd.DataFrame({"date": ["2024-01-02", "2024-01-03", "2024-01-25", "2024-01-26", "2024-02-01"],
+                  "TP_BISPOLFAIZ_TUR": [42.5, 42.5, 45.0, 45.0, 45.0]}).to_csv(sandbox / "store" / "evds_policy.csv", index=False)
+    update_data.main()
+    js = json.loads((sandbox / "dataset.json").read_text())
+    assert js["policy"] == {"dates": ["2024-01-02", "2024-01-25", "2024-02-01"], "rate": [42.5, 45.0, 45.0], "last": "2024-02-01"}
+    (sandbox / "store" / "evds_policy.csv").unlink()
+    update_data.main()
+    assert "policy" not in json.loads((sandbox / "dataset.json").read_text())       # optional: absent file, no key
+
+
 def test_failed_api_keeps_previous_dataset(sandbox, monkeypatch):
     p = BY_KEY["sofr"].path
     before = p.read_bytes()
