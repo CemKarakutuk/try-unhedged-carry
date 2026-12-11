@@ -35,8 +35,7 @@
   .range-reset { font: inherit; font-size: .85rem; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
   .range-reset:hover { border-color: var(--accent); }
   .heat-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 6px; }
-  .heat-scroll { overflow-x: auto; }
-  .heat-scroll .chart { min-width: 560px; height: 300px; }
+  .heat-scroll .chart { height: 300px; }                /* kaydırma çubuğu yok: harita kutuya sığar */
   .heat-slider { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; }
   .heat-slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; cursor: grab; }
   .heat-slider input[type=range]:active { cursor: grabbing; }
@@ -172,6 +171,6 @@
   </div>
 </footer>
 
-<script src="assets/js/risk.js?v=1"></script>
+<script src="assets/js/risk.js?v=2"></script>
 </body>
 </html>

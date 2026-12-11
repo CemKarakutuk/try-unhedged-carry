@@ -206,11 +206,16 @@
     }
     // TCMB politika faizi (EVDS TP.BISPOLFAIZ.TUR): basamak çizgisi, bugüne kadar; ilk günden önceki son değerle başlar
     if (k.showPol) {
+      // Her değerleme günü için o gün geçerli faiz: yalnızca değişim günlerinde nokta olsaydı, imleç bu günlerden
+      // uzaktayken ipucunda politika faizi görünmezdi.
       const P = S.data.policy, px = [], py = [];
-      let i0 = 0;
-      while (i0 + 1 < P.dates.length && P.dates[i0 + 1] <= x[0]) i0++;
-      px.push(P.dates[i0] < x[0] ? x[0] : P.dates[i0]); py.push(P.rate[i0]);
-      for (let i = i0 + 1; i < P.dates.length; i++) { px.push(P.dates[i]); py.push(P.rate[i]); }
+      let j = 0;
+      const days = S.dates.filter((d) => d >= x[0] && d <= P.last);
+      if (!days.length || days[days.length - 1] < P.last) days.push(P.last);
+      for (const d of days) {
+        while (j + 1 < P.dates.length && P.dates[j + 1] <= d) j++;
+        if (P.dates[j] <= d) { px.push(d); py.push(P.rate[j]); }
+      }
       traces.push({ x: px, y: py, yaxis: "y3", type: "scatter", mode: "lines", line: { color: POL_COLOR, width: 2, shape: "hv" },
         name: L("TCMB politika faizi, %, sağ eksen", "CBRT policy rate, %, right axis"),
         hovertemplate: `${L("TCMB politika faizi (%)", "CBRT policy rate (%)")}: %{y:.2f}<extra></extra>` });

@@ -52,7 +52,7 @@
   };
   const flag = (c) => FLAG_SVG[c] ? `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_SVG[c]}</svg>` : "";
   const FUND = ["USD", "EUR", "GBP", "JPY"];
-  const DEFAULT = ["TRY", "BRL", "ZAR", "INR"];
+  // İlk açılışta bütün para birimleri seçili (ısı haritası tam görünsün)
   const CVR_WIN = 63, ANN = Math.sqrt(252);
 
   const S = { d: null, N: 0, range: null, cache: {}, syncing: false };
@@ -176,7 +176,16 @@
     const pad = Math.max((mx - mn) * 0.08, 0.05);
     return [mn - pad, mx + pad];
   }
-  function msg(gd, text) { Plotly.purge(gd); gd.__bound = false; gd.innerHTML = `<p class="chart-msg">${text}</p>`; }
+  function msg(gd, text) {
+    if (gd.data) {                      // çizili grafik silinmez, boş çizilip ortasına mesaj yazılır
+      Plotly.react(gd, [], { paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", xaxis: { visible: false }, yaxis: { visible: false },
+        annotations: [{ text, showarrow: false, xref: "paper", yref: "paper", x: 0.5, y: 0.5, font: { color: css("--muted"), size: 14 } }] },
+        plotConfig());
+      gd.__traces = null;
+      return;
+    }
+    gd.innerHTML = `<p class="chart-msg">${text}</p>`;
+  }
 
   function renderCvrChart() {
     const k = cfg(), gd = $("cvrChart"), [lo, hi] = range();
@@ -264,17 +273,35 @@
   function renderHeat() {
     const gd = $("heat"), k = cfg();
     if (!S.hasRates) return msg(gd, L("Günlük faiz verisi bir sonraki EM veri güncellemesinde gelecek.", "Daily rate data will arrive with the next EM data update."));
-    const curs = allCurs(), i = +$("hmSlider").value, D = S.d.dates;
+    // sütunlar: yukarıda seçili para birimleri (TRY başta); satırlar: dört fonlama dövizi
+    const curs = chosen(), i = +$("hmSlider").value, D = S.d.dates;
+    if (!curs.length) {                 // grafik silinmez (Plotly'nin bekleyen kenar boşluğu hesabı hata vermesin), boş çizilir
+      Plotly.react(gd, [], { paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", xaxis: { visible: false }, yaxis: { visible: false },
+        annotations: [{ text: L("Isı haritası için en az bir para birimi seçin.", "Select at least one currency for the heatmap."),
+          showarrow: false, xref: "paper", yref: "paper", x: 0.5, y: 0.5, font: { color: css("--muted"), size: 14 } }] },
+        Object.assign(plotConfig(), { displayModeBar: false }));
+      return;
+    }
     $("hmLabel").textContent = fdate(D[i]);
     const z = [], text = [], cd = [];
     let lim = 0.5;
+    // Kur değişimi (pozitif = hedef para birimi fonlama dövizine karşı değer kaybetti): o işlem günü ve 63 günlük pencere boyunca.
+    // Düşük volatilitenin yatay kurdan mı, düzenli değer kaybından mı geldiğini gösterir.
+    const fxChg = (c, f) => {
+      const s = pair(c, f).s, j = i - CVR_WIN;
+      const d1 = i > 0 && s[i] != null && s[i - 1] != null ? s[i] / s[i - 1] - 1 : null;
+      const w = j >= 0 && s[i] != null && s[j] != null ? s[i] / s[j] - 1 : null;
+      const wa = w == null ? null : Math.pow(1 + w, 365 / Math.max(1, dayDiff(D[j], D[i]))) - 1;
+      return [pct(d1, 2), pct(w, 1), pct(wa, 1)];
+    };
     for (const f of FUND) {
       const zr = [], tr = [], cr = [];
       for (const c of curs) {
         const p = cvr(c, f, k.m)[i];
         zr.push(p ? p.y : null);
         tr.push(p ? num(p.y) + (p.pol ? "*" : "") : "");
-        cr.push(p ? [ppt(p.carry, 2), pct(p.vol, 1), num(p.rc, 2), num(p.rf, 2), p.pol ? L(" · politika faizi", " · policy rate") : ""] : ["–", "–", "–", "–", ""]);
+        cr.push(p ? [ppt(p.carry, 2), pct(p.vol, 1), num(p.rc, 2), num(p.rf, 2), p.pol ? L(" · politika faizi", " · policy rate") : "", ...fxChg(c, f)]
+          : ["–", "–", "–", "–", "", "–", "–", "–"]);
         if (p && Math.abs(p.y) > lim) lim = Math.abs(p.y);
       }
       z.push(zr); text.push(tr); cd.push(cr);
@@ -286,7 +313,9 @@
       type: "heatmap", x: curs, y: FUND, z, text, customdata: cd, texttemplate: "%{text}", textfont: { size: narrow() ? 11 : 13, color: ink },
       colorscale: [[0, css("--loss")], [0.5, "#f7f7f7"], [1, css("--gain")]], zmid: 0, zmin: -lim, zmax: lim, xgap: 3, ygap: 3,
       hovertemplate: `<b>%{x} / %{y}</b><br>CVR: %{z:.2f}%{customdata[4]}<br>${L("Faiz farkı (marj sonrası)", "Rate differential (after margin)")}: %{customdata[0]}` +
-        `<br>%{x} ${L("faizi", "rate")}: %{customdata[2]} · %{y} ${L("faizi", "rate")}: %{customdata[3]}<br>${L("Kur volatilitesi (63 gün)", "FX volatility (63 days)")}: %{customdata[1]}<extra></extra>`,
+        `<br>%{x} ${L("faizi", "rate")}: %{customdata[2]} · %{y} ${L("faizi", "rate")}: %{customdata[3]}<br>${L("Kur volatilitesi (63 gün)", "FX volatility (63 days)")}: %{customdata[1]}` +
+        `<br>${L("Kur değişimi: o gün", "FX change: that day")} %{customdata[5]} · ${L("63 günde", "over 63 days")} %{customdata[6]} (${L("yıllık", "annualised")} %{customdata[7]})` +
+        `<br><span style="color:#6b7682">${L("+ : para birimi değer kaybetti", "+ : the currency weakened")}</span><extra></extra>`,
       colorbar: { title: { text: "CVR", side: "right" }, thickness: 12, len: 0.9 },
     };
     const layout = {
@@ -339,9 +368,12 @@
       `<th>${L("Medyan kur değişimi", "Median FX change")}</th><th>${L("Breakeven'ı aşan", "Breakeven exceeded")}</th><th>${L("En büyük aşım", "Largest excess")}</th></tr></thead><tbody>`;
     // Kısa vadelerde değerler küçük: iki, %0,1'in altında üç ondalık
     const dpx = (x) => (x != null && Math.abs(x * 100) < 0.1 ? 3 : 2);
+    let o0 = null, o1 = null;           // tabloya giren pozisyonların gerçek açılış aralığı (vadesi dolmuş olanlar)
     for (const c of k.curs) {
       const rows = breakeven(c, k.f, k.m, k.days, lo, hi);
       if (!rows.length) continue;
+      if (o0 == null || rows[0].i < o0) o0 = rows[0].i;
+      if (o1 == null || rows[rows.length - 1].i > o1) o1 = rows[rows.length - 1].i;
       const over = rows.filter((r) => r.dep > r.be);
       let big = null;
       for (const r of rows) if (!big || r.dep - r.be > big.dep - big.be) big = r;
@@ -351,16 +383,17 @@
         `<td>${ex > 0 ? `<span class="neg">${ppt(ex * 100, dpx(ex))}</span> <span class="note">${fdate(D[big.i])} ${L("açılış", "open")}</span>` : "–"}</td></tr>`;
     }
     $("beTable").innerHTML = h + "</tbody>";
+    const a = o0 == null ? lo : D[o0], b = o1 == null ? hi : D[o1];
     $("beNote").textContent = L(
-      `${fdate(lo)} – ${fdate(hi)} arasında açılan ${nf(k.days)} günlük pozisyonlar. Breakeven, faiz kazancını silen kur değer kaybıdır: gC / gF − 1. Breakeven'ı aşan pozisyon zararla kapanır.`,
-      `${nf(k.days)}-day positions opened ${fdate(lo)} – ${fdate(hi)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A position beyond it closes at a loss.`);
+      `${fdate(a)} – ${fdate(b)} arasında açılan ${nf(k.days)} günlük pozisyonlar. Breakeven, faiz kazancını silen kur değer kaybıdır: gC / gF − 1. Breakeven'ı aşan pozisyon zararla kapanır.`,
+      `${nf(k.days)}-day positions opened ${fdate(a)} – ${fdate(b)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A position beyond it closes at a loss.`);
   }
 
   // ── Arayüz ────────────────────────────────────────────────────────────
   function renderAll() { renderHeat(); renderCvrChart(); renderVolChart(); syncInputs(); renderTables(); }
   function buildChecks() {
     $("curChecks").innerHTML = allCurs().map((c) =>
-      `<label><input type="checkbox" id="ck_${c}"${DEFAULT.includes(c) ? " checked" : ""}> <span class="swatch" style="background:${COLOR[c]}"></span>${flag(c)}${c}</label>`).join("");
+      `<label><input type="checkbox" id="ck_${c}" checked> <span class="swatch" style="background:${COLOR[c]}"></span>${flag(c)}${c}</label>`).join("");
     for (const c of allCurs()) $("ck_" + c).addEventListener("change", renderAll);
   }
   function segInit(id) {
