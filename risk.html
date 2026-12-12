@@ -178,7 +178,7 @@
           <option value="-20" selected>−%20</option><option value="-25">−%25</option><option value="-30">−%30</option>
           <option value="-40">−%40</option><option value="-50">−%50</option>
         </select></label>
-      <label class="ctl" id="tailTargetBox" style="max-width:20em"><span class="ctl-label"><span data-lang="tr">Hedef</span><span data-lang="en">Target</span></span>
+      <label class="ctl" id="tailTargetBox" style="max-width:20em"><span class="ctl-label"><span data-lang="tr">Yatırılan para birimi</span><span data-lang="en">Target currency</span></span>
         <select id="tailTarget"></select></label>
     </div>
     <div class="stats" id="tailKpiBox"><div class="kpis" id="tailKpis"></div></div>
@@ -192,8 +192,8 @@
     <div class="scroll" id="ecdfBox" hidden><table class="risk-table" id="ecdfTable"></table></div>
     <p class="chart-note" id="tailNote"></p>
     <p class="chart-note">
-      <span data-lang="tr"><b>%95 Historical VaR:</b> tamamlanmış carry işlemlerinin en kötü %5'lik dilimi. <b>%95 Expected Shortfall (ES):</b> en kötü %5'lik dilimdeki işlemlerin ortalama kaybı. <b>Vade içindeki en kötü K/Z (MAE):</b> tek bir pozisyonun vade boyunca gördüğü en derin zarar. <b>EM-8 sepeti:</b> Bloomberg EM-8 carry trade index sepetinin para birimleri (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), açılışta eşit ağırlıklı.</span>
-      <span data-lang="en"><b>95% historical VaR:</b> the worst 5% bucket of completed carry trades. <b>95% expected shortfall (ES):</b> the average loss of the trades in that worst 5%. <b>Worst intra-term P/L (MAE):</b> the deepest loss a single position saw during its life. <b>EM-8 basket:</b> the currencies of the Bloomberg EM-8 carry trade index basket (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), equally weighted at opening.</span>
+      <span data-lang="tr"><b>%95 tarihsel VaR:</b> tamamlanmış carry pozisyonlarının en kötü %5'lik diliminin sınırı. <b>%95 Expected Shortfall (ES):</b> en kötü %5'lik dilimdeki pozisyonların ortalama kaybı. <b>Vade içi en kötü K/Z (MAE):</b> tek bir pozisyonun vade boyunca gördüğü en derin zarar. <b>EM-8 sepeti:</b> Bloomberg EM-8 carry trade index sepetinin para birimleri (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), açılışta eşit ağırlıklı.</span>
+      <span data-lang="en"><b>95% historical VaR:</b> the return at the edge of the worst 5% of completed carry trades. <b>95% expected shortfall (ES):</b> the average loss of the trades in that worst 5%. <b>Worst interim P/L (MAE):</b> the deepest loss a single trade saw during its life. <b>EM-8 basket:</b> the currencies of the Bloomberg EM-8 carry trade index basket (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), equally weighted at opening.</span>
     </p>
   </section>
 

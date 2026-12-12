@@ -51,7 +51,7 @@
     <h1><span data-lang="tr">TRY ve Gelişmekte Olan Piyasalar: Unhedged Carry</span><span data-lang="en">TRY and Emerging Markets: Unhedged Carry</span></h1>
     <p class="subtitle">
       <span data-lang="tr">Aynı fonlamayla Türk lirası ve dokuz gelişmekte olan piyasa para birimine yapılan carry trade'in getirisi, 2019'dan bu yana günlük</span>
-      <span data-lang="en">The return of the same funded carry trade into the Turkish lira and nine emerging-market currencies, daily since 2019</span>
+      <span data-lang="en">Returns on carry trades into the Turkish lira and nine emerging-market currencies with the same funding, daily since 2019</span>
     </p>
     <nav class="tabs" aria-label="Sayfalar / Pages">
       <a href="./">TRY carry trade</a>
@@ -127,7 +127,7 @@
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
       <span data-lang="tr">Her nokta, o gün açılıp seçilen vade sonunda kapanan pozisyonun getirisidir. “Yıllıklandırılmış” seçiliyse: (1 + R)^(365 / gün) − 1. Seçilen tarih aralığı tabloyu ve CSV'yi de belirler; çift tıklama ya da “Tümü” tüm döneme döner.</span>
-      <span data-lang="en">Each point is the return of a position opened on that day and closed after the chosen holding period. With “Annualised”: (1 + R)^(365 / days) − 1. The selected date range also sets the table and the CSV; double-click or “All” returns to the full period.</span>
+      <span data-lang="en">Each point is the return of a trade opened on that day and closed after the chosen holding period. With “Annualised”: (1 + R)^(365 / days) − 1. The selected date range also sets the table and the CSV; double-click or “All” returns to the full period.</span>
     </p>
     <div class="scroll"><table id="statTable"></table></div>
     <p class="chart-note" id="statNote"></p>
@@ -137,9 +137,9 @@
   </section>
 
   <section class="block prose" id="yontem">
-    <h2><span class="num">2</span><span data-lang="tr">Yöntem</span><span data-lang="en">Method</span></h2>
+    <h2><span class="num">2</span><span data-lang="tr">Metodoloji</span><span data-lang="en">Methodology</span></h2>
     <p data-lang="tr">TRY modelindeki pozisyon her para birimi için aynı şekilde kurulur: fonlama dövizinde gecelik borçlanılır, tutar hedef para birimine çevrilip gecelik faizle değerlendirilir, vade sonunda geri çevrilip borç ödenir. Getiri borçlanılan tutara göre ve brüttür. Marj gecelik fonlama faizine eklenir ve borçla birlikte günlük bileşik işler.</p>
-    <p data-lang="en">The position of the TRY model is built the same way for every currency: borrow overnight in the funding currency, convert into the target currency and earn its overnight rate, then convert back and repay at maturity. The return is gross and relative to the amount borrowed. The margin is added to the overnight funding rate and compounds daily with the debt.</p>
+    <p data-lang="en">The trade in the TRY model is built the same way for every currency: borrow overnight in the funding currency, convert into the target currency and earn its overnight rate, then convert back and repay at maturity. The return is gross and relative to the amount borrowed. The margin is added to the overnight funding rate and compounds daily with the debt.</p>
     <p class="formula">R = S(t0) / S(t1) · I_C(t1) / I_C(t0) − I_F(t1) / I_F(t0)</p>
     <p data-lang="tr"><strong>Kurlar.</strong> TRY dahil bütün para birimleri ECB referans kurlarıyla (14:10 CET) ve euro üzerinden çapraz hesaplanır; COP için Banco de la República'nın TRM kuru kullanılır.</p>
     <p data-lang="en"><strong>Exchange rates.</strong> All currencies, TRY included, use ECB reference rates (14:10 CET), crossed through the euro; COP uses Banco de la República's TRM.</p>

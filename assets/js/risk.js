@@ -410,7 +410,7 @@
     const k = cfg(), D = S.d.dates, [lo, hi] = range();
     const sw = (c) => `<span class="swatch" style="background:${COLOR[c]}"></span> ${flag(c)}${c}`;
     // Breakeven değer kaybı
-    let h = `<thead><tr><th>${L("Para birimi", "Currency")}</th><th>${L("Pozisyon", "Positions")}</th><th>${L("Medyan breakeven", "Median breakeven")}</th>` +
+    let h = `<thead><tr><th>${L("Para birimi", "Currency")}</th><th>${L("Pozisyon sayısı", "Trades")}</th><th>${L("Medyan breakeven", "Median breakeven")}</th>` +
       `<th>${L("Medyan kur değişimi", "Median FX change")}</th><th>${L("Breakeven'ı aşan", "Breakeven exceeded")}</th><th>${L("En büyük aşım", "Largest excess")}</th></tr></thead><tbody>`;
     // Kısa vadelerde değerler küçük: iki, %0,1'in altında üç ondalık
     const dpx = (x) => (x != null && Math.abs(x * 100) < 0.1 ? 3 : 2);
@@ -432,7 +432,7 @@
     const a = o0 == null ? lo : D[o0], b = o1 == null ? hi : D[o1];
     $("beNote").textContent = L(
       `${fdate(a)} – ${fdate(b)} arasında açılan ${nf(k.days)} günlük pozisyonlar. Breakeven, faiz kazancını silen kur değer kaybıdır: gC / gF − 1. Breakeven'ı aşan pozisyon zararla kapanır. Marj gecelik fonlama faizine eklenir ve borçla birlikte günlük bileşik işler.`,
-      `${nf(k.days)}-day positions opened ${fdate(a)} – ${fdate(b)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A position beyond it closes at a loss. The margin is added to the overnight funding rate and compounds daily with the debt.`);
+      `${nf(k.days)}-day trades opened ${fdate(a)} – ${fdate(b)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A trade beyond it closes at a loss. The margin is added to the overnight funding rate and compounds daily with the debt.`);
     renderTail();
   }
 
@@ -500,7 +500,7 @@
     const k = cfg(), D = S.d.dates, [lo, hi] = range(), gd = $("tailChart"), ann = annOn(k), val = annVal(ann);
     const bps = Math.round(k.m * 100), TH = (Number($("tailTh").value) || -20) / 100, thTxt = pct(TH, 0);
     const list = [...k.curs, "EM8"], traces = [];
-    let h = `<thead><tr><th>${L("Para birimi", "Currency")}</th><th>${L("İşlem", "Trades")}</th><th>${L("Sıfırın altında", "Below zero")}</th>` +
+    let h = `<thead><tr><th>${L("Para birimi", "Currency")}</th><th>${L("Pozisyon sayısı", "Trades")}</th><th>${L("Sıfırın altında", "Below zero")}</th>` +
       `<th>${L(`${thTxt} altında`, `Below ${thTxt}`)}</th><th>${L("Medyan", "Median")}</th></tr></thead><tbody>`;
     let o0 = null, o1 = null, xlo = Infinity, xhi = -Infinity;
     for (const c of list) {
@@ -514,18 +514,18 @@
       const isB = c === "EM8", label = isB ? L("EM-8 sepeti", "EM-8 basket") : c;
       traces.push({ x: v.map((x) => x * 100), y: v.map((_, q) => ((q + 1) / n) * 100), type: "scatter", mode: "lines", name: label,
         line: { color: isB ? css("--ink") : COLOR[c], width: c === "TRY" ? 2.6 : isB ? 2.2 : 1.6, shape: "hv", dash: isB ? "dash" : "solid" },
-        hovertemplate: L(`${label}<br>getirisi ≤ %%{x:.1f} olan işlemler: %%{y:.0f}<extra></extra>`, `${label}: %{y:.0f}% of trades ≤ %{x:.1f}%<extra></extra>`) });
+        hovertemplate: L(`${label}<br>getirisi ≤ %%{x:.1f} olan pozisyonlar: %%{y:.0f}<extra></extra>`, `${label}: %{y:.0f}% of trades ≤ %{x:.1f}%<extra></extra>`) });
       h += `<tr><td>${isB ? label : `<span class="swatch" style="background:${COLOR[c]}"></span> ${flag(c)}${c}`}</td><td>${nf(n)}</td>` +
         `<td class="${below(0) > 0.5 ? "neg" : ""}">${pct(below(0), 0)}</td><td>${pct(below(TH), 0)}</td><td class="${cls(v[n >> 1])}">${pct(v[n >> 1])}</td></tr>`;
     }
     $("ecdfTable").innerHTML = h + "</tbody>";
-    if (!traces.length) return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed positions for this range and holding period."));
+    if (!traces.length) return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed trades for this range and holding period."));
     if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
-    const layout = baseLayout(L("Bu getirinin altında kalan işlemlerin payı (%)", "Share of trades at or below this return (%)"));
+    const layout = baseLayout(L("Bu getirinin altında kalan pozisyonların payı (%)", "Share of trades at or below this return (%)"));
     Object.assign(layout, { hovermode: "closest", dragmode: false, showlegend: true,
       legend: { orientation: "h", x: 1, xanchor: "right", y: 1.02, yanchor: "bottom", font: { size: 12, color: css("--ink-2") }, bgcolor: "rgba(0,0,0,0)" } });
     layout.margin.t = 56;
-    // eksen uç %0,5'leri dışarıda bırakır (tablodaki paylar tüm işlemlerle hesaplanır)
+    // eksen uç %0,5'leri dışarıda bırakır (tablodaki paylar tüm pozisyonlarla hesaplanır)
     const a0 = Math.min(xlo * 100, TH * 100, 0), b0 = Math.max(xhi * 100, 0), pad = (b0 - a0) * 0.03;
     layout.xaxis = { showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: false, ...pctAxis, range: [ann ? Math.max(a0 - pad, -102) : a0 - pad, b0 + pad], fixedrange: true, linecolor: css("--ink-2"),
       title: { text: ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`), font: { color: css("--muted"), size: 12 } } };
@@ -542,7 +542,7 @@
       L(`${fdate(D[o0])} – ${fdate(D[o1])} açılış`, `opened ${fdate(D[o0])} – ${fdate(D[o1])}`)));
     const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
     $("tailNote").textContent = L(
-      `${k.f} fonlama${mTxt}, ${fdate(D[o0])} – ${fdate(D[o1])} arasında açılan tamamlanmış ${nf(k.days)} günlük işlemler${ann ? ", yıllıklandırılmış" : ""}. Bir çizginin belirli bir getirideki yüksekliği, işlemlerin o getiri ya da altında kapanan payıdır. Para birimleri yukarıdaki seçimden gelir; EM-8 sepeti kesikli çizgi.`,
+      `${k.f} fonlama${mTxt}, ${fdate(D[o0])} – ${fdate(D[o1])} arasında açılan tamamlanmış ${nf(k.days)} günlük pozisyonlar${ann ? ", yıllıklandırılmış" : ""}. Bir çizginin belirli bir getirideki yüksekliği, pozisyonların o getiri ya da altında kapanan payıdır. Para birimleri yukarıdaki seçimden gelir; EM-8 sepeti kesikli çizgi.`,
       `${k.f} funding${mTxt}, completed ${nf(k.days)}-day trades opened ${fdate(D[o0])} – ${fdate(D[o1])}${ann ? ", annualised" : ""}. The height of a line at a given return is the share of trades that closed at or below it. Currencies follow the selection above; the EM-8 basket is dashed.`);
   }
   function renderTail() {
@@ -557,10 +557,10 @@
     if (rows.length < 20) {
       $("tailKpis").innerHTML = "";
       $("tailNote").textContent = "";
-      return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed positions for this range and holding period."));
+      return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed trades for this range and holding period."));
     }
     const rs = rows.map(val).sort((a, b) => a - b);
-    const kq = Math.max(1, Math.ceil(0.05 * rs.length));                   // en kötü %5'lik dilimdeki işlem sayısı
+    const kq = Math.max(1, Math.ceil(0.05 * rs.length));                   // en kötü %5'lik dilimdeki pozisyon sayısı
     const varq = rs[kq - 1], es = rs.slice(0, kq).reduce((a, b) => a + b, 0) / kq;
     let w = rows[0];
     for (const p of rows) if (p.mae < w.mae) w = p;
@@ -569,9 +569,9 @@
     const annTxt = ann ? L(" · yıllıklandırılmış", " · annualised") : "";
     const tile = (lab, v, sub) => `<div class="kpi"><span class="kpi-l">${lab}</span><b class="kpi-v${v < 0 ? " neg" : v > 0 ? " pos" : ""}">${pct(v)}</b><span class="kpi-s">${sub}</span></div>`;
     $("tailKpis").innerHTML =
-      tile(L("%95 Historical VaR", "95% historical VaR"), varq, L(`${nf(rows.length)} işlemin en kötü %5'i (${nf(kq)} işlem) bu eşiğin altında${annTxt}`, `worst 5% of ${nf(rows.length)} trades (${nf(kq)}) at or below this${annTxt}`)) +
-      tile(L("%95 Expected Shortfall", "95% expected shortfall"), es, L(`en kötü ${nf(kq)} işlemin ortalaması${annTxt}`, `average of the worst ${nf(kq)} trades${annTxt}`)) +
-      tile(L("Vade içi en kötü K/Z (MAE)", "Worst intra-term P/L (MAE)"), w.mae,
+      tile(L("%95 VaR getiri eşiği", "95% VaR return threshold"), varq, L(`${nf(rows.length)} pozisyonun en kötü %5'i (${nf(kq)} pozisyon) bu eşikte veya altında${annTxt}`, `worst 5% of ${nf(rows.length)} trades (${nf(kq)}) at or below this${annTxt}`)) +
+      tile(L("%95 Expected Shortfall", "95% expected shortfall"), es, L(`en kötü ${nf(kq)} pozisyonun ortalaması${annTxt}`, `average of the worst ${nf(kq)} trades${annTxt}`)) +
+      tile(L("Vade içi en kötü K/Z (MAE)", "Worst interim P/L (MAE)"), w.mae,
         L(`${fdate(D[w.i])} açılış, kapanış ${pct(w.r)} · medyan MAE ${pct(medMae)} · dönem bazında`, `opened ${fdate(D[w.i])}, closed ${pct(w.r)} · median MAE ${pct(medMae)} · period basis`));
     if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
     // Kutular elle: sıfır her zaman bir kutu sınırı, böylece hiçbir kutu kayıp ve kazancı karıştırmaz.
@@ -590,7 +590,7 @@
     const vq = varq * 100, lossC = css("--loss"), gainC = css("--gain"), tailC = "#9b1c1c";
     const col = ctr.map((c) => (c >= 0 ? gainC : c + size / 2 <= vq + 1e-9 ? tailC : lossC));
     const rng = ctr.map((c, b) => b === 0 && nLo ? `≤ ${pct((c + size / 2) / 100)}` : b === nb - 1 && nHi ? `≥ ${pct((c - size / 2) / 100)}` : `${pct((c - size / 2) / 100)} – ${pct((c + size / 2) / 100)}`);
-    const layout = baseLayout(L("İşlem sayısı", "Number of trades"));
+    const layout = baseLayout(L("Pozisyon sayısı", "Number of trades"));
     Object.assign(layout, { hovermode: "closest", showlegend: false, dragmode: false });
     layout.margin.t = 76;   // üstte iki şerit: seçim düğmeleri + zarar/kâr payı, altında VaR/ES etiketleri
     layout.xaxis = { showgrid: false, ticks: "outside", ticklen: 4, tickcolor: css("--rule"), linecolor: css("--ink-2"), zeroline: true, zerolinecolor: css("--ink"), zerolinewidth: 1.4, fixedrange: true,
@@ -609,21 +609,21 @@
         font: { color: css("--ink-2"), size: 12 } },
     ];
     Plotly.react(gd, [{ type: "bar", x: ctr, y: cnt, width: size * 0.7, marker: { color: col, opacity: 0.9, line: { width: 0 } }, customdata: rng,
-      hovertemplate: `%{customdata}<br>${L("işlem", "trades")}: %{y}<extra></extra>` }],
+      hovertemplate: `%{customdata}<br>${L("pozisyon", "trades")}: %{y}<extra></extra>` }],
       Object.assign(layout, { paper_bgcolor: css("--panel") }),
       pngConfig(gd, `carry_getiri_dagilimi_${target}_${k.f}_${k.days}g${k.m ? `_m${Math.round(k.m * 100)}` : ""}${ann ? "_yillik" : ""}`,
         L(`${name} carry getirisi dağılımı · ${k.f} fonlama${k.m ? ` + ${nf(k.m * 100)} bps` : ""} · ${nf(k.days)} gün${ann ? " · yıllıklandırılmış" : ""}`,
           `${name} carry return distribution · ${k.f} funding${k.m ? ` + ${nf(k.m * 100)} bps` : ""} · ${nf(k.days)} days${ann ? " · annualised" : ""}`),
-        L(`${nf(rows.length)} işlem, ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} açılış · %95 VaR ${pct(varq)} · %95 ES ${pct(es)}`,
+        L(`${nf(rows.length)} pozisyon, ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} açılış · %95 VaR ${pct(varq)} · %95 ES ${pct(es)}`,
           `${nf(rows.length)} trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} · 95% VaR ${pct(varq)} · 95% ES ${pct(es)}`)));
     const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
-    // kenar kutuları: dışarıda kalan işlemler ilk/son kutuda (VaR ve ES tüm işlemlerle hesaplanır)
-    // kenar kutusu, aralığı dışındakilerle birlikte o kutunun bütün işlemlerini taşır (hover etiketiyle aynı sınır)
+    // kenar kutuları: dışarıda kalan pozisyonlar ilk/son kutuda (VaR ve ES tüm pozisyonlarla hesaplanır)
+    // kenar kutusu, aralığı dışındakilerle birlikte o kutunun bütün pozisyonlarını taşır (hover etiketiyle aynı sınır)
     const eLo = pct((start + size) / 100), eHi = pct((start + (nb - 1) * size) / 100), cLo = cnt[0], cHi = cnt[nb - 1];
-    const edgeTr = [nLo ? `ilk kutu ${eLo} ve altındaki ${nf(cLo)} işlemi` : "", nHi ? `son kutu ${eHi} ve üstündeki ${nf(cHi)} işlemi` : ""].filter(Boolean).join(", ");
+    const edgeTr = [nLo ? `ilk kutu ${eLo} ve altındaki ${nf(cLo)} pozisyonu` : "", nHi ? `son kutu ${eHi} ve üstündeki ${nf(cHi)} pozisyonu` : ""].filter(Boolean).join(", ");
     const edgeEn = [nLo ? `the first bin holds the ${nf(cLo)} trades at or below ${eLo}` : "", nHi ? `the last bin holds the ${nf(cHi)} trades at or above ${eHi}` : ""].filter(Boolean).join("; ");
     $("tailNote").textContent = L(
-      `${name}, ${k.f} fonlama${mTxt}: ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} arasında açılan ${nf(rows.length)} tamamlanmış ${nf(k.days)} günlük işlem. Kârla kapanan işlemlerin %${nf(hurtWinners * 100)}'i vade içinde bir noktada zarardaydı.${edgeTr ? ` Grafikte ${edgeTr} içerir; VaR ve ES bütün işlemlerle hesaplanır.` : ""}`,
+      `${name}, ${k.f} fonlama${mTxt}: ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} arasında açılan ${nf(rows.length)} tamamlanmış ${nf(k.days)} günlük pozisyon. Kârla kapanan pozisyonların %${nf(hurtWinners * 100)}'i vade içinde bir noktada zarardaydı.${edgeTr ? ` Grafikte ${edgeTr} içerir; VaR ve ES bütün pozisyonlarla hesaplanır.` : ""}`,
       `${name}, ${k.f} funding${mTxt}: ${nf(rows.length)} completed ${nf(k.days)}-day trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])}. ${nf(hurtWinners * 100)}% of the trades that closed with a profit were at a loss at some point during their life.${edgeEn ? ` In the chart ${edgeEn}; VaR and ES use all trades.` : ""}`);
   }
 
@@ -631,7 +631,7 @@
   function renderAll() { renderHeat(); renderCvrChart(); renderVolChart(); syncInputs(); renderTables(); }
   function buildTailTargets() {
     const sel = $("tailTarget"), cur = sel.value || "TRY";
-    sel.innerHTML = `<option value="EM8">${L("EM-8 sepeti (eşit ağırlık)", "EM-8 basket (equal weight)")}</option>` +
+    sel.innerHTML = `<option value="EM8">${L("EM-8 sepeti (eşit ağırlıklı)", "EM-8 basket (equally weighted)")}</option>` +
       allCurs().map((c) => `<option value="${c}">${c}</option>`).join("");
     sel.value = cur;
   }

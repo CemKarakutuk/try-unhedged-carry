@@ -423,7 +423,7 @@
     const unit = k.annual ? L("yıllıklandırılmış getiri", "annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`);
     const sign = (x) => (x < 0 ? " neg" : x > 0 ? " pos" : "");
     const kpis = !main ? "" : `<div class="kpis">` +
-      `<div class="kpi"><span class="kpi-l">${L("Pozitif sıklığı", "Share positive")}</span><b class="kpi-v">${pct(main.pos, 0)}</b>` +
+      `<div class="kpi"><span class="kpi-l">${L("Pozitif getiri payı", "Share positive")}</span><b class="kpi-v">${pct(main.pos, 0)}</b>` +
       `<span class="kpi-s">${L(`${nf(Math.round(main.pos * main.n))} / ${nf(main.n)} açılış günü`, `${nf(Math.round(main.pos * main.n))} of ${nf(main.n)} opening days`)}</span></div>` +
       `<div class="kpi"><span class="kpi-l">${L("Medyan", "Median")}</span><b class="kpi-v${sign(main.med)}">${pct(main.med)}</b>` +
       `<span class="kpi-s">${unit}</span></div>` +
@@ -478,7 +478,7 @@
       ? L(`Girilen ${nf(n)} günlük vade veri döneminin sonunu aşıyor; hesap son veri günü olan ${fdate(S.dates[j])} tarihine kadar yapıldı.`,
           `The ${nf(n)}-day holding period runs past the end of the data; the calculation runs to the last data day, ${fdate(S.dates[j])}.`)
       : (days !== n ? L(`Vade sonu tatil ya da hafta sonuna denk geldiğinden pozisyon ilk değerleme gününde, ${nf(days)}. günde kapatıldı.`,
-          `The holding period ends on a weekend or holiday, so the position closes on the next valuation day, after ${nf(days)} days.`) : "");
+          `The holding period ends on a weekend or holiday, so the trade closes on the next valuation day, after ${nf(days)} days.`) : "");
 
     // Günlük döküm
     const rows = [];

@@ -71,7 +71,7 @@
     <label class="ctl">
       <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
       <select id="margin">
-        <option value="0" data-tr="Yok (referans faiz)" data-en="None (reference rate)">Yok (referans faiz)</option>
+        <option value="0" data-tr="0" data-en="0">0</option>
         <option value="25" data-tr="+25 bps" data-en="+25 bps">+25 bps</option>
         <option value="50" data-tr="+50 bps" data-en="+50 bps">+50 bps</option>
         <option value="100" data-tr="+100 bps" data-en="+100 bps">+100 bps</option>
@@ -110,7 +110,7 @@
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
       <span data-lang="tr">Her nokta, o gün açılıp girilen gün sayısı sonunda kapatılan pozisyonun o süredeki getirisidir; grafiğin sol üstünden yıllıklandırılmış getiriye geçebilirsiniz. Bir güne tıklayarak aşağıdaki hesaplamayı o tarihten başlatabilirsiniz. Çift tıklama tüm döneme döner.</span>
-      <span data-lang="en">Each point is the return of a position opened on that day and closed after the entered number of days, over that period; switch to the annualised return at the top left of the chart. Click a day to start the calculation below from that date. Double-click to return to the full period.</span>
+      <span data-lang="en">Each point is the return of a trade opened on that day and closed after the entered number of days, over that period; switch to the annualised return at the top left of the chart. Click a day to start the calculation below from that date. Double-click to return to the full period.</span>
     </p>
     <p class="intro">
       <span data-lang="tr">Bu çalışma, düşük faizli bir para biriminde gecelik borçlanıp Türk lirası gecelik referans faizi TLREF ile değerlendirilen carry trade'in 2019'dan bu yana sağladığı brüt getiriyi inceler. Fonlama tarafında gecelik referans faizleri kullanılır: ABD'de SOFR, Euro Bölgesi'nde €STR, Birleşik Krallık'ta SONIA ve Japonya'da TONA. Getiri, borçlanılan döviz cinsinden ve borçlanılan tutara göre hesaplanır.</span>
@@ -125,7 +125,7 @@
     <h2><span class="num">2</span><span data-lang="tr">Hesaplama</span><span data-lang="en">Calculation</span></h2>
     <p class="lead">
       <span data-lang="tr">Açılış tarihini seçin ya da grafikte bir güne tıklayın, gün sayısını yazın. Pozisyonun her değerleme günündeki TL bakiyesi, borcu, kuru ve değeri aşağıda hesaplanır.</span>
-      <span data-lang="en">Choose an opening date or click a day on the chart, then enter the number of days. The position's TL balance, debt, exchange rate and value on every valuation day are calculated below.</span>
+      <span data-lang="en">Choose an opening date or click a day on the chart, then enter the number of days. The trade's TL balance, debt, exchange rate and value on every valuation day are calculated below.</span>
     </p>
     <div class="period-controls">
       <label class="ctl"><span class="ctl-label"><span data-lang="tr">Açılış tarihi</span><span data-lang="en">Opening date</span></span><input type="date" id="cStart"></label>
@@ -135,7 +135,7 @@
     <div class="cards" id="cards"></div>
     <p class="chart-note" id="calcNote"></p>
     <details class="rolls" open>
-      <summary><span data-lang="tr">Hesap dökümü: her değerleme gününde faiz, borç, kur ve pozisyon değeri</span><span data-lang="en">Calculation detail: interest, debt, exchange rate and position value on each valuation day</span></summary>
+      <summary><span data-lang="tr">Hesap dökümü: her değerleme gününde faiz, borç, kur ve pozisyon değeri</span><span data-lang="en">Calculation detail: interest, debt, exchange rate and trade value on each valuation day</span></summary>
       <div class="toolbar">
         <button type="button" class="btn" id="dlCalc"><span data-lang="tr">Hesap dökümünü indir (CSV)</span><span data-lang="en">Download calculation detail (CSV)</span></button>
       </div>
@@ -147,7 +147,7 @@
     <h2><span class="num">3</span><span data-lang="tr">Metodoloji</span><span data-lang="en">Methodology</span></h2>
     <div class="cols">
       <div>
-        <h3><span data-lang="tr">Carry Trade Getirisinin Hesaplanması</span><span data-lang="en">Calculating the Carry Trade Return</span></h3>
+        <h3><span data-lang="tr">Carry trade getirisinin hesaplanması</span><span data-lang="en">Calculating the Carry Trade Return</span></h3>
         <div data-lang="tr">
           <p>Bu model, yabancı para borçlanılarak Türk lirasına yatırım yapılan, kur riskinden korunmasız (unhedged) bir carry trade stratejisinin tarihsel getirilerini hesaplar.</p>
           <p>Yatırımcı, açılış tarihinde yabancı para borçlanır ve TCMB döviz alış kurundan TL'ye çevirir. TL bakiye TLREF üzerinden faiz kazanırken yabancı para borcu da ilgili gecelik referans faiz ve seçilen borçlanma marjıyla büyür. Vade sonunda TL bakiye döviz satış kurundan yabancı paraya çevrilir ve birikmiş borç geri ödenir.</p>
@@ -184,7 +184,7 @@
           <p>Transaction fees, taxes and other implementation costs are not included.</p>
         </div>
 
-        <h3><span data-lang="tr">Gecelik Faiz Birikimi</span><span data-lang="en">Overnight Interest Accrual</span></h3>
+        <h3><span data-lang="tr">Gecelik faiz birikimi</span><span data-lang="en">Overnight Interest Accrual</span></h3>
         <div data-lang="tr">
           <p>Modelde TLREF (TRY), SOFR (USD), €STR (EUR), SONIA (GBP) ve TONA (JPY) kullanılır.</p>
           <p>Her faiz oranı, ait olduğu işlem tarihinden sonraki işlem tarihine kadar geçerlidir. Hafta sonları ve tatillerde son geçerli oran, aradaki takvim günü sayısı kadar uygulanır.</p>
@@ -221,7 +221,7 @@
           </tbody>
         </table></div>
 
-        <h3><span data-lang="tr">Borçlanma Marjı</span><span data-lang="en">Borrowing Margin</span></h3>
+        <h3><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing Margin</span></h3>
         <div data-lang="tr">
           <p>Gecelik referans faizler, yatırımcıların gerçek borçlanma maliyetlerini doğrudan göstermez. Bu nedenle model, yabancı para fonlama faizine sabit bir borçlanma marjı eklenmesine izin verir.</p>
           <p>Marj dahil yıllık fonlama faizi:</p>
@@ -266,7 +266,7 @@
         </div>
       </div>
       <div>
-        <h3><span data-lang="tr">Döviz Kurları, Makas ve Kur Riski</span><span data-lang="en">Exchange Rates, Spread and Currency Risk</span></h3>
+        <h3><span data-lang="tr">Döviz kurları, makas ve kur riski</span><span data-lang="en">Exchange Rates, Spread and Currency Risk</span></h3>
         <div data-lang="tr">
           <p>Modelde TCMB'nin USD/TRY, EUR/TRY, GBP/TRY ve JPY/TRY gösterge spot kurları kullanılır.</p>
           <p><strong>Kur makası açıkken</strong> girişte döviz alış, çıkışta döviz satış kuru kullanılır. <strong>Kur makası kapalıyken</strong> her iki tarihte de orta kur kullanılır.</p>

@@ -199,7 +199,7 @@
         range: yRange(x0, x1), autorange: false,
         title: { text: k.mode === "ret"
           ? (k.ann ? L("Yıllıklandırılmış getiri (%)", "Annualised return (%)") : L(`${nf(k.days)} günlük getiri (%)`, `${nf(k.days)}-day return (%)`))
-          : (k.ann ? L("Getiri farkı, yıllıklandırılmış (puan)", "Return spread, annualised (pp)") : L("TRY − EM getiri farkı (yüzde puan)", "TRY − EM return spread (percentage points)")),
+          : (k.ann ? L("Getiri farkı, yıllıklandırılmış (yüzde puan)", "Return spread, annualised (pp)") : L("TRY − EM getiri farkı (yüzde puan)", "TRY − EM return spread (percentage points)")),
           font: { color: css("--muted"), size: 12 } } },
     };
     const prevRange = gd.layout && gd.layout.xaxis && gd.layout.xaxis.autorange !== true && gd.layout.xaxis.range;
@@ -309,7 +309,7 @@
     const diff = k.mode === "diff";
     const head = diff
       ? [L("TRY − para birimi", "TRY − currency"), L("Ortak gün", "Common days"), L("TRY önde (gün)", "TRY ahead (days)"), L("Medyan fark", "Median spread"), L("Ortalama fark", "Mean spread"), L("En düşük", "Min"), L("En yüksek", "Max")]
-      : [L("Para birimi", "Currency"), L("Pozisyon", "Positions"), L("Pozitif", "Positive"), L("Medyan", "Median"), L("Ortalama", "Mean"), L("En düşük", "Min"), L("En yüksek", "Max"),
+      : [L("Para birimi", "Currency"), L("Pozisyon sayısı", "Trades"), L("Pozitif", "Positive"), L("Medyan", "Median"), L("Ortalama", "Mean"), L("En düşük", "Min"), L("En yüksek", "Max"),
         L("Ort. faiz getirisi", "Mean interest leg"), L("Ort. kur değişimi", "Mean FX change"), L("TRY'yi geçtiği gün", "Days above TRY")];
     let h = `<thead><tr>${head.map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>`;
     let nOpen = 0;
@@ -335,14 +335,14 @@
     }
     $("statTable").innerHTML = h + "</tbody>";
     $("statNote").textContent = L(
-      `Seçili aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon.${diff ? " “TRY önde”: TRY getirisinin daha yüksek olduğu günlerin payı." : ""}${k.ann ? " Bütün getiri sütunları yıllıklandırılmıştır." : ""}`,
-      `Selected range: ${nf(nOpen)} positions opened ${fdate(lo)} – ${fdate(hi)}.${diff ? " “TRY ahead”: share of days on which the TRY return was higher." : ""}${k.ann ? " All return columns are annualised." : ""}`);
+      `Seçili aralık: ${fdate(lo)} – ${fdate(hi)} açılışlı ${nf(nOpen)} pozisyon.${diff ? " “TRY önde”: TRY getirisinin daha yüksek olduğu günlerin payı." : ""}${k.ann ? " Tüm getiri sütunları yıllıklandırılmıştır." : ""}`,
+      `Selected range: ${nf(nOpen)} trades opened ${fdate(lo)} – ${fdate(hi)}.${diff ? " “TRY ahead”: share of days on which the TRY return was higher." : ""}${k.ann ? " All return columns are annualised." : ""}`);
   }
 
   // ── Tablolar ──────────────────────────────────────────────────────────
   function convTable() {
     const D = S.d;
-    let h = `<thead><tr><th>${L("Faiz", "Rate")}</th><th>${L("Kaynak", "Source")}</th><th>${L("Esas", "Convention")}</th><th>${L("İlk / son gözlem", "First / last observation")}</th></tr></thead><tbody>`;
+    let h = `<thead><tr><th>${L("Faiz", "Rate")}</th><th>${L("Kaynak", "Source")}</th><th>${L("Gün sayımı", "Day count")}</th><th>${L("İlk / son gözlem", "First / last observation")}</th></tr></thead><tbody>`;
     for (const [c, C] of Object.entries(D.cur).sort(([a], [b]) => curOrder(a, b))) {
       let extra = "";
       if (C.splice) extra = L(` (${fdate(C.splice.date)} öncesi ${C.splice.before_tr})`, ` (${C.splice.before_en} before ${fdate(C.splice.date)})`);
@@ -356,7 +356,7 @@
   function statusTable() {
     const st = S.st;
     if (!st || !st.sources) { $("dataStatus").hidden = true; return; }
-    const lab = { ok: L("güncel", "ok"), unavailable: L("alınamadı", "unavailable"), validation_failed: L("doğrulanamadı", "failed validation") };
+    const lab = { ok: L("güncel", "up to date"), unavailable: L("alınamadı", "unavailable"), validation_failed: L("doğrulanamadı", "failed validation") };
     let h = `<thead><tr><th>${L("Veri seti", "Dataset")}</th><th>${L("Kaynak", "Source")}</th><th>${L("Son deneme", "Last attempt")}</th><th>${L("Son gözlem", "Latest observation")}</th><th>${L("Not", "Note")}</th></tr></thead><tbody>`;
     for (const s of st.sources) {
       const lasts = Object.values(s.coverage || {}).map((c) => c.last).filter(Boolean).sort();
