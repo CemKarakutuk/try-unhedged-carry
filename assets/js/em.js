@@ -62,7 +62,25 @@
     f: sel("fSeg"), mode: sel("modeSeg"),
     days: Math.max(1, Math.min(2500, Math.round(parseFloat($("days").value) || 365))),
     curs: chosen(), ann: sel("annSeg") === "ann",
+    mbps: Math.max(0, parseInt($("margin").value, 10) || 0),      // borçlanma marjı, baz puan
   });
+  const CACHE = {};
+  /* Borçlanma marjı, TRY sayfasıyla aynı kural (app.js fIdx): her değerleme aralığında borç faktörü
+   * I_F(t)/I_F(t−1) + marj × gün / B olur; marj her gecelik faize eklenir ve aralıklar boyunca bileşik işler. */
+  function fIdxM(f, bps) {
+    const F = S.d.funding[f];
+    if (!bps) return F.idx;
+    const key = `m|${f}|${bps}`;
+    if (CACHE[key]) return CACHE[key];
+    const D = S.d.dates, out = new Array(S.N).fill(null);
+    for (let t = 0; t < S.N; t++) {
+      if (F.idx[t] == null) continue;
+      out[t] = t > 0 && F.idx[t - 1] != null && out[t - 1] != null
+        ? out[t - 1] * (F.idx[t] / F.idx[t - 1] + bps / 1e4 * dayDiff(D[t - 1], D[t]) / F.basis)
+        : F.idx[t];
+    }
+    return (CACHE[key] = out);
+  }
 
   // ── Hesap ─────────────────────────────────────────────────────────────
   function exitIdx(i, n, from) {
@@ -72,8 +90,8 @@
     return j < S.N ? j : null;
   }
   /* c para birimine, f dövizinde borçlanarak n gün: açılış günü i için satır */
-  function compute(c, f, n) {
-    const C = S.d.cur[c], F = S.d.funding[f], D = S.d.dates;
+  function compute(c, f, n, mbps) {
+    const C = S.d.cur[c], F = S.d.funding[f], D = S.d.dates, FI = fIdxM(f, mbps);
     const pre = [0];                                       // politika faizi kullanılan gün sayısı (önek toplamı)
     for (let i = 0; i < S.N; i++) pre.push(pre[i] + (C.pol[i] === "1" ? 1 : 0));
     const out = new Array(S.N).fill(null);
@@ -81,10 +99,10 @@
     for (let i = 0; i < S.N - 1; i++) {
       j = exitIdx(i, n, j);
       if (j == null) break;
-      const a = [C.idx[i], C.idx[j], F.idx[i], F.idx[j], C.fx[i], C.fx[j], F.fx[i], F.fx[j]];
+      const a = [C.idx[i], C.idx[j], FI[i], FI[j], C.fx[i], C.fx[j], F.fx[i], F.fx[j]];
       if (a.some((v) => v == null)) continue;
       const s0 = C.fx[i] / F.fx[i], s1 = C.fx[j] / F.fx[j];          // F başına C
-      const gc = C.idx[j] / C.idx[i], gf = F.idx[j] / F.idx[i];
+      const gc = C.idx[j] / C.idx[i], gf = FI[j] / FI[i];
       const r = s0 / s1 * gc - gf, m = dayDiff(D[i], D[j]);
       out[i] = { i, j, n: m, r, ann: annualize(r, m), fx: s1 / s0 - 1, gc: gc - 1, gf: gf - 1, pol: pre[j + 1] - pre[i] > 0,
         gcA: annualize(gc - 1, m), fxA: annualize(s1 / s0 - 1, m) };
@@ -93,7 +111,7 @@
   }
   function computeAll(k) {
     S.rows = {};
-    for (const c of new Set([...k.curs, "TRY"])) S.rows[c] = compute(c, k.f, k.days);
+    for (const c of new Set([...k.curs, "TRY"])) S.rows[c] = compute(c, k.f, k.days, k.mbps);
   }
   /* Grafikte çizilen değer (getiri ya da TRY − C farkı), yüzde */
   /* Seçili ölçü: dönem getirisi ya da yıllıklandırılmış getiri */
@@ -192,8 +210,8 @@
     if (layout.xaxis.range) rescaleY();
     const [frTr, frEn] = CITY[k.f];
     $("mainCaption").textContent = isEN()
-      ? `Figure 1. Gross return of borrowing ${k.f} overnight at ${F.rate} in ${frEn}, converting into the selected currency and earning its overnight reference rate, held for ${nf(k.days)} days (in ${k.f}, %, ${k.ann ? "annualised: (1 + R)^(365/days) − 1" : "not annualised"})${k.mode === "diff" ? "; shown as the TRY return minus the other currency's return" : ""}. ECB mid rates, no FX spread.`
-      : `Şekil 1. ${frTr} ${F.rate} ile gecelik ${k.f} borçlanıp seçilen para birimine çevrilen ve o para biriminin gecelik referans faiziyle değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.f} bazında, %, ${k.ann ? "yıllıklandırılmış: (1 + R)^(365/gün) − 1" : "yıllıklandırılmamış"})${k.mode === "diff" ? "; TRY getirisi eksi diğer para biriminin getirisi olarak" : ""}. ECB orta kurları, kur makası yok.`;
+      ? `Figure 1. Gross return of borrowing ${k.f} overnight at ${F.rate}${k.mbps ? ` + ${k.mbps} bps` : ""} in ${frEn}, converting into the selected currency and earning its overnight reference rate, held for ${nf(k.days)} days (in ${k.f}, %, ${k.ann ? "annualised: (1 + R)^(365/days) − 1" : "not annualised"})${k.mode === "diff" ? "; shown as the TRY return minus the other currency's return" : ""}. ECB mid rates, no FX spread.`
+      : `Şekil 1. ${frTr} ${F.rate}${k.mbps ? ` + ${k.mbps} bps` : ""} ile gecelik ${k.f} borçlanıp seçilen para birimine çevrilen ve o para biriminin gecelik referans faiziyle değerlendirilen pozisyonun ${nf(k.days)} günlük brüt getirisi (${k.f} bazında, %, ${k.ann ? "yıllıklandırılmış: (1 + R)^(365/gün) − 1" : "yıllıklandırılmamış"})${k.mode === "diff" ? "; TRY getirisi eksi diğer para biriminin getirisi olarak" : ""}. ECB orta kurları, kur makası yok.`;
     updateStats();
     syncRange();
   }
@@ -369,7 +387,7 @@
     const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `carry_${k.mode === "ret" ? "returns" : "try_return_spread"}_${k.f}_${k.days}d${S.range ? `_${lo}_${hi}` : ""}.csv`;
+    a.download = `carry_${k.mode === "ret" ? "returns" : "try_return_spread"}_${k.f}${k.mbps ? `_m${k.mbps}` : ""}_${k.days}d${S.range ? `_${lo}_${hi}` : ""}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -412,6 +430,7 @@
     let t = null;
     $("days").addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 250); });
     $("dlMain").addEventListener("click", download);
+    $("margin").addEventListener("change", () => { S.keepZoom = true; render(); S.keepZoom = false; });
     for (const id of ["dFrom", "dTo"]) $(id).addEventListener("change", applyRange);
     $("dAll").addEventListener("click", resetRange);
     document.documentElement.lang = LANG;

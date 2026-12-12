@@ -4,7 +4,7 @@
  *
  *   CVR_t = (hedef faiz_t − fonlama faizi_t − marj) / σ_63(t)
  *   σ_w(t) = son w işlem gününün çapraz kur (hedef / fonlama) günlük log değişimlerinin std'si · √252
- *   Breakeven: n günlük pozisyonda R = S0/S1 · gC − gF' < 0  ⇔  S1/S0 − 1 > gC/gF' − 1 (breakeven değer kaybı)
+ *   Breakeven: n günlük pozisyonda (gF' marjlı, bileşik) R = S0/S1 · gC − gF' < 0  ⇔  S1/S0 − 1 > gC/gF' − 1 (breakeven değer kaybı)
  */
 (() => {
   "use strict";
@@ -56,6 +56,7 @@
   const CVR_WIN = 63, ANN = Math.sqrt(252);
 
   const S = { d: null, N: 0, range: null, cache: {}, syncing: false };
+  const CACHE = S.cache;
   const sel = (id) => document.querySelector(`#${id} [aria-checked=true]`).dataset.c;
   const has = (c) => S.d.cur[c] && S.d.cur[c].idx.some((v) => v != null);
   const allCurs = () => Object.keys(COLOR).filter(has);
@@ -95,21 +96,44 @@
     return (S.cache[key] = out);
   }
   /* CVR ve bileşenleri, her değerleme günü için */
+  /* Kotasyonlar farklı (ACT/360, ACT/365 basit gecelik; Selic 252 iş günü bileşik): faiz farkından önce hepsi
+   * ortak esasa, yıllık sürekli bileşik orana (ACT/365) çevrilir. Kur volatilitesi de logaritmik değişimlerden
+   * hesaplandığı için pay ve payda aynı esasta olur.
+   *   basit gecelik, esas B:  ρ = 365 · ln(1 + r / B)
+   *   Selic (252 iş günü):     ρ = ln(1 + r)
+   * Marj fonlama faizine eklenip aynı çevrimden geçer (marj günlük bileşik işler). */
+  const ccRate = (r, basis) => (basis === 252 ? 100 * Math.log(1 + r / 100) : 100 * 365 * Math.log(1 + r / 100 / basis));
   function cvr(c, f, m) {
     const key = `c|${c}|${f}|${m}`;
     if (S.cache[key]) return S.cache[key];
     const P = pair(c, f), v = vol(c, f, CVR_WIN), out = new Array(S.N).fill(null);
-    const rc = P.C.rates, rf = P.F.rates;
+    const rc = P.C.rates, rf = P.F.rates, bc = P.C.basis, bf = P.F.basis;
     if (rc && rf) for (let i = 0; i < S.N; i++) {
       if (rc[i] == null || rf[i] == null || v[i] == null || v[i] <= 0) continue;
-      const carry = rc[i] - rf[i] - m;                                      // yüzde puan
+      const carry = ccRate(rc[i], bc) - ccRate(rf[i] + m, bf);              // yüzde puan, ortak esas
       out[i] = { y: carry / (v[i] * 100), carry, vol: v[i], rc: rc[i], rf: rf[i], pol: P.C.pol[i] === "1" };
     }
     return (S.cache[key] = out);
   }
+  /* Borçlanma marjı, TRY sayfasıyla aynı kural (app.js fIdx): her değerleme aralığında borç faktörü
+   * I_F(t)/I_F(t−1) + marj × gün / B olur; marj her gecelik faize eklenir ve aralıklar boyunca bileşik işler. */
+  function fIdxM(f, bps) {
+    const F = S.d.funding[f];
+    if (!bps) return F.idx;
+    const key = `m|${f}|${bps}`;
+    if (CACHE[key]) return CACHE[key];
+    const D = S.d.dates, out = new Array(S.N).fill(null);
+    for (let t = 0; t < S.N; t++) {
+      if (F.idx[t] == null) continue;
+      out[t] = t > 0 && F.idx[t - 1] != null && out[t - 1] != null
+        ? out[t - 1] * (F.idx[t] / F.idx[t - 1] + bps / 1e4 * dayDiff(D[t - 1], D[t]) / F.basis)
+        : F.idx[t];
+    }
+    return (CACHE[key] = out);
+  }
   /* n günlük pozisyonlar: breakeven ve gerçekleşen kur değişimi (açılış günü [lo, hi]) */
   function breakeven(c, f, m, n, lo, hi) {
-    const P = pair(c, f), D = S.d.dates, C = P.C, F = P.F, rows = [];
+    const P = pair(c, f), D = S.d.dates, C = P.C, FI = fIdxM(f, Math.round(m * 100)), rows = [];
     let j = 1;
     for (let i = 0; i < S.N - 1; i++) {
       if (D[i] < lo || D[i] > hi) continue;
@@ -117,8 +141,8 @@
       j = Math.max(j, i + 1);
       while (j < S.N && D[j] < target) j++;
       if (j >= S.N) break;
-      if ([P.s[i], P.s[j], C.idx[i], C.idx[j], F.idx[i], F.idx[j]].some((v) => v == null)) continue;
-      const gc = C.idx[j] / C.idx[i], gf = F.idx[j] / F.idx[i] + m / 100 * dayDiff(D[i], D[j]) / F.basis;
+      if ([P.s[i], P.s[j], C.idx[i], C.idx[j], FI[i], FI[j]].some((v) => v == null)) continue;
+      const gc = C.idx[j] / C.idx[i], gf = FI[j] / FI[i];                       // marj bileşik (TRY sayfasıyla aynı)
       rows.push({ i, j, be: gc / gf - 1, dep: P.s[j] / P.s[i] - 1 });
     }
     return rows;
@@ -314,8 +338,8 @@
     const trace = {
       type: "heatmap", x: curs, y: FUND, z, text, customdata: cd, texttemplate: "%{text}", textfont: { size: narrow() ? 11 : 13, color: ink },
       colorscale: [[0, css("--loss")], [0.5, "#f7f7f7"], [1, css("--gain")]], zmid: 0, zmin: -lim, zmax: lim, xgap: 3, ygap: 3,
-      hovertemplate: `<b>%{x} / %{y}</b><br>CVR: %{z:.2f}%{customdata[4]}<br>${L("Faiz farkı (marj sonrası)", "Rate differential (after margin)")}: %{customdata[0]}` +
-        `<br>%{x} ${L("faizi", "rate")}: %{customdata[2]} · %{y} ${L("faizi", "rate")}: %{customdata[3]}<br>${L("63 günlük kur volatilitesi", "63-day FX volatility")}: %{customdata[1]}` +
+      hovertemplate: `<b>%{x} / %{y}</b><br>CVR: %{z:.2f}%{customdata[4]}<br>${L("Faiz farkı (marj sonrası, ortak esas)", "Rate differential (after margin, common basis)")}: %{customdata[0]}` +
+        `<br>${L("Kotasyon", "Quoted")}: %{x} %{customdata[2]} · %{y} %{customdata[3]}<br>${L("63 günlük kur volatilitesi", "63-day FX volatility")}: %{customdata[1]}` +
         `<br>${L("Kur değişimi: günlük", "FX change: daily")} %{customdata[5]} · ${L("63 günlük", "63-day")} %{customdata[6]} (${L("yıllık", "annualised")} %{customdata[7]})<extra></extra>`,
       colorbar: { title: { text: "CVR", side: "right" }, thickness: 12, len: 0.9 },
     };
@@ -386,12 +410,201 @@
     $("beTable").innerHTML = h + "</tbody>";
     const a = o0 == null ? lo : D[o0], b = o1 == null ? hi : D[o1];
     $("beNote").textContent = L(
-      `${fdate(a)} – ${fdate(b)} arasında açılan ${nf(k.days)} günlük pozisyonlar. Breakeven, faiz kazancını silen kur değer kaybıdır: gC / gF − 1. Breakeven'ı aşan pozisyon zararla kapanır.`,
-      `${nf(k.days)}-day positions opened ${fdate(a)} – ${fdate(b)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A position beyond it closes at a loss.`);
+      `${fdate(a)} – ${fdate(b)} arasında açılan ${nf(k.days)} günlük pozisyonlar. Breakeven, faiz kazancını silen kur değer kaybıdır: gC / gF − 1. Breakeven'ı aşan pozisyon zararla kapanır. Marj gecelik fonlama faizine eklenir ve borçla birlikte günlük bileşik işler.`,
+      `${nf(k.days)}-day positions opened ${fdate(a)} – ${fdate(b)}. The breakeven is the depreciation that wipes out the interest gain: gC / gF − 1. A position beyond it closes at a loss. The margin is added to the overnight funding rate and compounds daily with the debt.`);
+    renderTail();
+  }
+
+
+  // ── Getiri dağılımı ve kuyruk riski: %95 VaR, %95 ES, vade içi en kötü K/Z (MAE) ──
+  const EM8 = ["BRL", "HUF", "IDR", "INR", "MXN", "PLN", "TRY", "ZAR"];       // Bloomberg EM-8 carry sepeti
+  /* i günü açılan pozisyonun t günündeki değeri (borçlanılan tutara göre getiri), marj bileşik */
+  function mtm(c, f, FI, i, t) {
+    const P = pair(c, f), C = P.C;
+    if (P.s[i] == null || P.s[t] == null || C.idx[i] == null || C.idx[t] == null || FI[i] == null || FI[t] == null) return null;
+    return P.s[i] / P.s[t] * (C.idx[t] / C.idx[i]) - FI[t] / FI[i];
+  }
+  /* Açılış günü [lo, hi] olan, vadesi dolmuş n günlük pozisyonlar: kapanış getirisi ve vade içi en kötü değer */
+  function tailRows(target, f, bps, n, lo, hi) {
+    const key = `t|${target}|${f}|${bps}|${n}|${lo}|${hi}`;
+    if (S.cache[key]) return S.cache[key];
+    const D = S.d.dates, FI = fIdxM(f, bps), members = target === "EM8" ? EM8 : [target], rows = [];
+    let j = 1;
+    for (let i = 0; i < S.N - 1; i++) {
+      if (D[i] < lo || D[i] > hi) continue;
+      const end = addDays(D[i], n);
+      j = Math.max(j, i + 1);
+      while (j < S.N && D[j] < end) j++;
+      if (j >= S.N) break;
+      let worst = 0, ok = true, r = null;
+      for (let t = i + 1; t <= j && ok; t++) {
+        let sum = 0;
+        for (const c of members) { const v = mtm(c, f, FI, i, t); if (v == null) { ok = false; break; } sum += v; }
+        if (!ok) break;
+        const v = sum / members.length;
+        if (v < worst) worst = v;
+        if (t === j) r = v;
+      }
+      if (ok && r != null) rows.push({ i, j, r, mae: worst, n: dayDiff(D[i], D[j]) });
+    }
+    return (S.cache[key] = rows);
+  }
+
+  /* Yıllıklandırma yalnızca vade ≥ 30 gün iken: daha kısa vadede (1 + R)^(365/gün) birkaç günlük oynaklığı
+     anlamsız büyüklüklere (5 günde +%5 → yıllık +%3.000'ün üstü) şişirir. */
+  const ANN_MIN = 30;
+  function annOn(k) {
+    const ok = k.days >= ANN_MIN, b = $("tailAnnSeg").querySelector('[data-c="ann"]');
+    b.disabled = !ok;
+    b.title = ok ? "" : L(`Yıllıklandırma ${ANN_MIN} günden kısa vadede anlamlı değil`, `Annualising is not meaningful below ${ANN_MIN} days`);
+    if (!ok && sel("tailAnnSeg") === "ann")
+      for (const x of $("tailAnnSeg").querySelectorAll("button")) x.setAttribute("aria-checked", String(x.dataset.c === "per"));
+    return ok && sel("tailAnnSeg") === "ann";
+  }
+  const annVal = (ann) => (p) => (ann ? (1 + p.r > 0 ? Math.pow(1 + p.r, 365 / p.n) - 1 : -1) : p.r);
+  const qtl = (v, q) => v[Math.min(v.length - 1, Math.max(0, Math.floor(q * (v.length - 1))))];   // v sıralı
+  const pctAxis = { ticksuffix: "%", exponentformat: "none", separatethousands: true };
+  /* Yalnızca kapanış getirileri (MAE'siz, hızlı): kümülatif dağılım görünümü için */
+  function finalRows(target, f, bps, n, lo, hi) {
+    const key = `fr|${target}|${f}|${bps}|${n}|${lo}|${hi}`;
+    if (S.cache[key]) return S.cache[key];
+    const D = S.d.dates, FI = fIdxM(f, bps), members = target === "EM8" ? EM8 : [target], rows = [];
+    let j = 1;
+    for (let i = 0; i < S.N - 1; i++) {
+      if (D[i] < lo || D[i] > hi) continue;
+      const end = addDays(D[i], n);
+      j = Math.max(j, i + 1);
+      while (j < S.N && D[j] < end) j++;
+      if (j >= S.N) break;
+      let sum = 0, ok = true;
+      for (const c of members) { const v = mtm(c, f, FI, i, j); if (v == null) { ok = false; break; } sum += v; }
+      if (ok) rows.push({ i, j, r: sum / members.length, n: dayDiff(D[i], D[j]) });
+    }
+    return (S.cache[key] = rows);
+  }
+  /* Kümülatif dağılım (ECDF): seçili para birimleri ve EM-8 sepeti aynı grafikte; −%20 ve 0 eşiklerinde paylar tabloda */
+  function renderEcdf() {
+    const k = cfg(), D = S.d.dates, [lo, hi] = range(), gd = $("tailChart"), ann = annOn(k), val = annVal(ann);
+    const bps = Math.round(k.m * 100), TH = (Number($("tailTh").value) || -20) / 100, thTxt = pct(TH, 0);
+    const list = [...k.curs, "EM8"], traces = [];
+    let h = `<thead><tr><th>${L("Para birimi", "Currency")}</th><th>${L("İşlem", "Trades")}</th><th>${L("Sıfırın altında", "Below zero")}</th>` +
+      `<th>${L(`${thTxt} altında`, `Below ${thTxt}`)}</th><th>${L("Medyan", "Median")}</th></tr></thead><tbody>`;
+    let o0 = null, o1 = null, xlo = Infinity, xhi = -Infinity;
+    for (const c of list) {
+      const rows = finalRows(c, k.f, bps, k.days, lo, hi);
+      if (rows.length < 20) continue;
+      if (o0 == null || rows[0].i < o0) o0 = rows[0].i;
+      if (o1 == null || rows[rows.length - 1].i > o1) o1 = rows[rows.length - 1].i;
+      const v = rows.map(val).sort((a, b) => a - b), n = v.length;
+      xlo = Math.min(xlo, qtl(v, 0.005)); xhi = Math.max(xhi, qtl(v, 0.995));
+      const below = (t) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (v[m] < t) a = m + 1; else b = m; } return a / n; };
+      const isB = c === "EM8", label = isB ? L("EM-8 sepeti", "EM-8 basket") : c;
+      traces.push({ x: v.map((x) => x * 100), y: v.map((_, q) => ((q + 1) / n) * 100), type: "scatter", mode: "lines", name: label,
+        line: { color: isB ? css("--ink") : COLOR[c], width: c === "TRY" ? 2.6 : isB ? 2.2 : 1.6, shape: "hv", dash: isB ? "dash" : "solid" },
+        hovertemplate: L(`${label}<br>getirisi ≤ %%{x:.1f} olan işlemler: %%{y:.0f}<extra></extra>`, `${label}: %{y:.0f}% of trades ≤ %{x:.1f}%<extra></extra>`) });
+      h += `<tr><td>${isB ? label : `<span class="swatch" style="background:${COLOR[c]}"></span> ${flag(c)}${c}`}</td><td>${nf(n)}</td>` +
+        `<td class="${below(0) > 0.5 ? "neg" : ""}">${pct(below(0), 0)}</td><td>${pct(below(TH), 0)}</td><td class="${cls(v[n >> 1])}">${pct(v[n >> 1])}</td></tr>`;
+    }
+    $("ecdfTable").innerHTML = h + "</tbody>";
+    if (!traces.length) return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed positions for this range and holding period."));
+    if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
+    const layout = baseLayout(L("Bu getirinin altında kalan işlemlerin payı (%)", "Share of trades at or below this return (%)"));
+    Object.assign(layout, { hovermode: "closest", dragmode: false, showlegend: true,
+      legend: { orientation: "h", x: 1, xanchor: "right", y: 1.02, yanchor: "bottom", font: { size: 12, color: css("--ink-2") }, bgcolor: "rgba(0,0,0,0)" } });
+    layout.margin.t = 56;
+    // eksen uç %0,5'leri dışarıda bırakır (tablodaki paylar tüm işlemlerle hesaplanır)
+    const a0 = Math.min(xlo * 100, TH * 100, 0), b0 = Math.max(xhi * 100, 0), pad = (b0 - a0) * 0.03;
+    layout.xaxis = { showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: false, ...pctAxis, range: [a0 - pad, b0 + pad], fixedrange: true, linecolor: css("--ink-2"),
+      title: { text: ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`), font: { color: css("--muted"), size: 12 } } };
+    layout.yaxis.range = [0, 100]; layout.yaxis.autorange = false; layout.yaxis.ticksuffix = "%";
+    layout.shapes = [0, TH * 100].map((x) => ({ type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1,
+      line: { color: x === 0 ? css("--ink") : css("--loss"), width: 1.2, dash: x === 0 ? "solid" : "dash" } }));
+    layout.annotations = [{ x: TH * 100, y: 0.97, xref: "x", yref: "paper", xanchor: "right", yanchor: "top", xshift: -4, showarrow: false,
+      text: thTxt, font: { color: css("--loss"), size: 12 } }];
+    Plotly.react(gd, traces, layout, Object.assign(plotConfig(), { displayModeBar: false }));
+    const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
+    $("tailNote").textContent = L(
+      `${k.f} fonlama${mTxt}, ${fdate(D[o0])} – ${fdate(D[o1])} arasında açılan tamamlanmış ${nf(k.days)} günlük işlemler${ann ? ", yıllıklandırılmış" : ""}. Bir çizginin belirli bir getirideki yüksekliği, işlemlerin o getiri ya da altında kapanan payıdır. Para birimleri yukarıdaki seçimden gelir; EM-8 sepeti kesikli çizgi.`,
+      `${k.f} funding${mTxt}, completed ${nf(k.days)}-day trades opened ${fdate(D[o0])} – ${fdate(D[o1])}${ann ? ", annualised" : ""}. The height of a line at a given return is the share of trades that closed at or below it. Currencies follow the selection above; the EM-8 basket is dashed.`);
+  }
+  function renderTail() {
+    const ecdf = sel("tailView") === "ecdf";
+    $("tailTargetBox").hidden = ecdf; $("tailKpiBox").hidden = ecdf; $("ecdfBox").hidden = !ecdf; $("tailThBox").hidden = !ecdf;
+    if (ecdf) return renderEcdf();
+    const k = cfg(), D = S.d.dates, [lo, hi] = range(), gd = $("tailChart");
+    // yıllıklandırılmış: (1 + R)^(365 / gün) − 1, gerçek açılış–kapanış gün sayısıyla (VaR, ES ve histogram); MAE dönem bazında kalır
+    const target = $("tailTarget").value || "TRY", ann = annOn(k), val = annVal(ann);
+    const rows = tailRows(target, k.f, Math.round(k.m * 100), k.days, lo, hi);
+    const name = target === "EM8" ? L("EM-8 sepeti", "EM-8 basket") : target;
+    if (rows.length < 20) {
+      $("tailKpis").innerHTML = "";
+      $("tailNote").textContent = "";
+      return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed positions for this range and holding period."));
+    }
+    const rs = rows.map(val).sort((a, b) => a - b);
+    const kq = Math.max(1, Math.ceil(0.05 * rs.length));                   // en kötü %5'lik dilimdeki işlem sayısı
+    const varq = rs[kq - 1], es = rs.slice(0, kq).reduce((a, b) => a + b, 0) / kq;
+    let w = rows[0];
+    for (const p of rows) if (p.mae < w.mae) w = p;
+    const maes = rows.map((p) => p.mae).sort((a, b) => a - b), medMae = maes[maes.length >> 1];
+    const hurtWinners = rows.filter((p) => p.r > 0 && p.mae < 0).length / Math.max(1, rows.filter((p) => p.r > 0).length);
+    const annTxt = ann ? L(" · yıllıklandırılmış", " · annualised") : "";
+    const tile = (lab, v, sub) => `<div class="kpi"><span class="kpi-l">${lab}</span><b class="kpi-v${v < 0 ? " neg" : v > 0 ? " pos" : ""}">${pct(v)}</b><span class="kpi-s">${sub}</span></div>`;
+    $("tailKpis").innerHTML =
+      tile(L("%95 Historical VaR", "95% historical VaR"), varq, L(`${nf(rows.length)} işlemin en kötü %5'i (${nf(kq)} işlem) bu eşiğin altında${annTxt}`, `worst 5% of ${nf(rows.length)} trades (${nf(kq)}) at or below this${annTxt}`)) +
+      tile(L("%95 Expected Shortfall", "95% expected shortfall"), es, L(`en kötü ${nf(kq)} işlemin ortalaması${annTxt}`, `average of the worst ${nf(kq)} trades${annTxt}`)) +
+      tile(L("Vade içi en kötü K/Z (MAE)", "Worst intra-term P/L (MAE)"), w.mae,
+        L(`${fdate(D[w.i])} açılış, kapanış ${pct(w.r)} · medyan MAE ${pct(medMae)} · dönem bazında`, `opened ${fdate(D[w.i])}, closed ${pct(w.r)} · median MAE ${pct(medMae)} · period basis`));
+    if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
+    // Kutular elle: sıfır her zaman bir kutu sınırı, böylece hiçbir kutu kayıp ve kazancı karıştırmaz.
+    // Kayıp kutuları kırmızı (VaR'ın altındaki kuyruk koyu kırmızı), kazanç kutuları yeşil.
+    // Uç değerler: kutu aralığı %0,5 – %99,5 yüzdelikleri (ES dahil); dışarıdakiler kenar kutularında toplanır
+    const xs = rows.map((p) => val(p) * 100), xsS = [...xs].sort((a, b) => a - b);
+    const lo0 = Math.min(qtl(xsS, 0.005), es * 100, 0), hi0 = Math.max(qtl(xsS, 0.995), 0);
+    const raw = (hi0 - lo0) / 70, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const size = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((v) => v >= raw) || raw;
+    const start = Math.floor(lo0 / size) * size, nb = Math.max(1, Math.ceil((hi0 - start) / size + 1e-9));
+    const cnt = new Array(nb).fill(0);
+    for (const x of xs) cnt[Math.min(nb - 1, Math.max(0, Math.floor((x - start) / size)))]++;
+    const nLo = xs.filter((x) => x < start).length, nHi = xs.filter((x) => x >= start + nb * size).length;
+    const ctr = cnt.map((_, b) => start + (b + 0.5) * size);
+    const vq = varq * 100, lossC = css("--loss"), gainC = css("--gain"), tailC = "#9b1c1c";
+    const col = ctr.map((c) => (c >= 0 ? gainC : c + size / 2 <= vq + 1e-9 ? tailC : lossC));
+    const rng = ctr.map((c, b) => b === 0 && nLo ? `≤ ${pct((c + size / 2) / 100)}` : b === nb - 1 && nHi ? `≥ ${pct((c - size / 2) / 100)}` : `${pct((c - size / 2) / 100)} – ${pct((c + size / 2) / 100)}`);
+    const layout = baseLayout(L("İşlem sayısı", "Number of trades"));
+    Object.assign(layout, { hovermode: "closest", showlegend: false, dragmode: false });
+    layout.margin.t = 48;
+    layout.xaxis = { showgrid: false, ticks: "outside", ticklen: 4, tickcolor: css("--rule"), linecolor: css("--ink-2"), zeroline: true, zerolinecolor: css("--ink"), zerolinewidth: 1.4, fixedrange: true,
+      ...pctAxis, title: { text: ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`), font: { color: css("--muted"), size: 12 } } };
+    layout.yaxis.range = undefined; layout.yaxis.autorange = true;
+    const lossShare = xs.filter((x) => x < 0).length / xs.length;
+    layout.shapes = [
+      { type: "line", xref: "x", yref: "paper", x0: vq, x1: vq, y0: 0, y1: 1, line: { color: tailC, width: 2, dash: "dash" } },
+      { type: "line", xref: "x", yref: "paper", x0: es * 100, x1: es * 100, y0: 0, y1: 1, line: { color: tailC, width: 2, dash: "dot" } },
+    ];
+    layout.annotations = [
+      { x: vq, y: 0.97, xref: "x", yref: "paper", yanchor: "top", xanchor: "left", xshift: 4, showarrow: false, text: `VaR ${pct(varq)}`, font: { color: tailC, size: 12 } },
+      { x: es * 100, y: 0.88, xref: "x", yref: "paper", yanchor: "top", xanchor: "right", xshift: -4, showarrow: false, text: `ES ${pct(es)}`, font: { color: tailC, size: 12 } },
+      { x: 0.99, y: 0.98, xref: "paper", yref: "paper", xanchor: "right", yanchor: "top", showarrow: false, align: "right",
+        text: `<span style="color:${lossC}">■</span> ${L("Zarar", "Loss")} ${pct(lossShare, 0)}   <span style="color:${gainC}">■</span> ${L("Kâr", "Profit")} ${pct(1 - lossShare, 0)}`,
+        font: { color: css("--ink-2"), size: 12 } },
+    ];
+    Plotly.react(gd, [{ type: "bar", x: ctr, y: cnt, width: size * 0.7, marker: { color: col, opacity: 0.9, line: { width: 0 } }, customdata: rng,
+      hovertemplate: `%{customdata}<br>${L("işlem", "trades")}: %{y}<extra></extra>` }], layout, Object.assign(plotConfig(), { displayModeBar: false }));
+    const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
+    $("tailNote").textContent = L(
+      `${name}, ${k.f} fonlama${mTxt}: ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} arasında açılan ${nf(rows.length)} tamamlanmış ${nf(k.days)} günlük işlem. Kârla kapanan işlemlerin %${nf(hurtWinners * 100)}'i vade içinde bir noktada zarardaydı.${k.days < ANN_MIN ? ` Yıllıklandırma ${ANN_MIN} günden kısa vadede kapalı.` : ""}`,
+      `${name}, ${k.f} funding${mTxt}: ${nf(rows.length)} completed ${nf(k.days)}-day trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])}. ${nf(hurtWinners * 100)}% of the trades that closed with a profit were at a loss at some point during their life.${k.days < ANN_MIN ? ` Annualising is off below ${ANN_MIN} days.` : ""}`);
   }
 
   // ── Arayüz ────────────────────────────────────────────────────────────
   function renderAll() { renderHeat(); renderCvrChart(); renderVolChart(); syncInputs(); renderTables(); }
+  function buildTailTargets() {
+    const sel = $("tailTarget"), cur = sel.value || "TRY";
+    sel.innerHTML = `<option value="EM8">${L("EM-8 sepeti (eşit ağırlık)", "EM-8 basket (equal weight)")}</option>` +
+      allCurs().map((c) => `<option value="${c}">${c}</option>`).join("");
+    sel.value = cur;
+  }
   function buildChecks() {
     $("curChecks").innerHTML = allCurs().map((c) =>
       `<label><input type="checkbox" id="ck_${c}" checked> <span class="swatch" style="background:${COLOR[c]}"></span>${flag(c)}${c}</label>`).join("");
@@ -411,6 +624,7 @@
     if (!S.d) return;
     const m = S.d.meta;
     $("metaLine").textContent = L(`Değerleme günleri: ${fdate(m.start)} – ${fdate(m.end)} · Kurlar: ${m.fx_tr}`, `Valuation days: ${fdate(m.start)} – ${fdate(m.end)} · FX: ${m.fx_en}`);
+    buildTailTargets();
     renderAll();
   }
   function applyDates() {
@@ -439,6 +653,20 @@
     $("dAll").addEventListener("click", () => { S.range = null; applyRange(); });
     let t = null;
     $("days").addEventListener("input", () => { clearTimeout(t); t = setTimeout(renderTables, 250); });
+    $("tailTarget").addEventListener("change", renderTail);
+    $("tailTh").addEventListener("change", renderTail);
+    $("tailView").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[role=radio]");
+      if (!b) return;
+      for (const x of $("tailView").querySelectorAll("button")) x.setAttribute("aria-checked", String(x === b));
+      renderTail();
+    });
+    $("tailAnnSeg").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[role=radio]");
+      if (!b) return;
+      for (const x of $("tailAnnSeg").querySelectorAll("button")) x.setAttribute("aria-checked", String(x === b));
+      renderTail();
+    });
     let rt = null;
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderHeat, 200); });
     document.documentElement.lang = LANG;

@@ -45,6 +45,8 @@
   .risk-table td:first-child { white-space: nowrap; }
   .risk-table .note { color: var(--muted); font-size: .8rem; }
   .neg { color: var(--loss); } .pos { color: var(--gain); }
+  #tailAnnSeg button:disabled { opacity: .45; cursor: not-allowed; }
+  .tail-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -89,6 +91,10 @@
         <option value="300">+300 bps</option>
       </select>
     </label>
+    <label class="ctl">
+      <span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
+      <input id="days" class="days" type="number" min="1" max="2500" step="1" value="365">
+    </label>
     <div class="ctl">
       <span class="ctl-label" id="rangeLabel"><span data-lang="tr">Tarih aralığı</span><span data-lang="en">Date range</span></span>
       <div class="range-row" role="group" aria-labelledby="rangeLabel">
@@ -107,17 +113,8 @@
 
 <main class="wrap">
 
-  <section class="block" id="cvr">
-    <h2><span class="num">1</span><span id="cvrTitle">Carry-to-volatility</span></h2>
-    <div class="chart-box"><div id="cvrChart" class="chart chart-risk" role="img" aria-label="Carry-to-volatility"></div></div>
-    <p class="chart-note">
-      <span data-lang="tr">Kesikli çizgi: BIS politika faizi. Grafikte yakınlaştırmak bütün sayfanın tarih aralığını değiştirir; çift tıklama tüm döneme döner.</span>
-      <span data-lang="en">Dashed line: BIS policy rate. Zooming on a chart changes the date range for the whole page; double-click returns to the full period.</span>
-    </p>
-  </section>
-
   <section class="block" id="harita">
-    <h2><span class="num">2</span><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
+    <h2><span class="num">1</span><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
     <div class="heat-head">
       <label class="ctl"><span class="ctl-label"><span data-lang="tr">Tarih</span><span data-lang="en">Date</span></span><input type="date" id="hmDate"></label>
       <p class="chart-note" id="heatNote" style="margin:0"></p>
@@ -130,8 +127,17 @@
       <b id="hmLabel"></b>
     </div>
     <p class="chart-note">
-      <span data-lang="tr">CVR = (hedef gecelik faiz − gecelik fonlama faizi − borçlanma marjı) / son 63 işlem gününün yıllıklandırılmış çapraz kur volatilitesi. 1'in üzeri, faiz farkının tipik kur dalgalanmasından büyük olduğunu gösterir. Yıldızlı (*) hücreler BIS politika faiziyle hesaplanmıştır.</span>
-      <span data-lang="en">CVR = (target overnight rate − overnight funding rate − borrowing margin) / annualised cross-rate volatility over the last 63 trading days. Above 1 means the rate differential exceeds typical FX fluctuation. Cells marked * use the BIS policy rate.</span>
+      <span data-lang="tr">CVR = (hedef gecelik faiz − gecelik fonlama faizi − borçlanma marjı) / son 63 işlem gününün yıllıklandırılmış çapraz kur volatilitesi. 1'in üzeri, faiz farkının tipik kur dalgalanmasından büyük olduğunu gösterir. Faizler farkı alınmadan önce ortak esasa (yıllık sürekli bileşik, ACT/365) çevrilir. Yıldızlı (*) hücreler BIS politika faiziyle hesaplanmıştır.</span>
+      <span data-lang="en">CVR = (target overnight rate − overnight funding rate − borrowing margin) / annualised cross-rate volatility over the last 63 trading days. Above 1 means the rate differential exceeds typical FX fluctuation. Rates are converted to a common basis (annual continuously compounded, ACT/365) before the difference is taken. Cells marked * use the BIS policy rate.</span>
+    </p>
+  </section>
+
+  <section class="block" id="cvr">
+    <h2><span class="num">2</span><span id="cvrTitle">Carry-to-volatility</span></h2>
+    <div class="chart-box"><div id="cvrChart" class="chart chart-risk" role="img" aria-label="Carry-to-volatility"></div></div>
+    <p class="chart-note">
+      <span data-lang="tr">Kesikli çizgi: BIS politika faizi. Grafikte yakınlaştırmak bütün sayfanın tarih aralığını değiştirir; çift tıklama tüm döneme döner.</span>
+      <span data-lang="en">Dashed line: BIS policy rate. Zooming on a chart changes the date range for the whole page; double-click returns to the full period.</span>
     </p>
   </section>
 
@@ -153,10 +159,43 @@
 
   <section class="block" id="basabas">
     <h2><span class="num">4</span><span data-lang="tr">Breakeven değer kaybı</span><span data-lang="en">Breakeven depreciation</span></h2>
-    <label class="ctl" style="max-width:12em"><span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
-      <input id="days" class="days" type="number" min="1" max="2500" step="1" value="365"></label>
     <div class="scroll"><table class="risk-table" id="beTable"></table></div>
     <p class="chart-note" id="beNote"></p>
+  </section>
+
+  <section class="block" id="kuyruk">
+    <h2><span class="num">5</span><span data-lang="tr">Getiri dağılımı ve kuyruk riski</span><span data-lang="en">Return distribution and tail risk</span></h2>
+    <div class="tail-head">
+      <div class="ctl">
+        <span class="ctl-label"><span data-lang="tr">Görünüm</span><span data-lang="en">View</span></span>
+        <div class="seg" role="radiogroup" aria-label="Görünüm" id="tailView">
+          <button type="button" role="radio" data-c="hist" aria-checked="true">Histogram</button>
+          <button type="button" role="radio" data-c="ecdf" aria-checked="false"><span data-lang="tr">Kümülatif dağılım</span><span data-lang="en">Cumulative distribution</span></button>
+        </div>
+      </div>
+      <label class="ctl" id="tailThBox" hidden><span class="ctl-label"><span data-lang="tr">Kayıp eşiği</span><span data-lang="en">Loss threshold</span></span>
+        <select id="tailTh">
+          <option value="-5">−%5</option><option value="-10">−%10</option><option value="-15">−%15</option>
+          <option value="-20" selected>−%20</option><option value="-25">−%25</option><option value="-30">−%30</option>
+          <option value="-40">−%40</option><option value="-50">−%50</option>
+        </select></label>
+      <label class="ctl" id="tailTargetBox" style="max-width:20em"><span class="ctl-label"><span data-lang="tr">Hedef</span><span data-lang="en">Target</span></span>
+        <select id="tailTarget"></select></label>
+    </div>
+    <div class="stats" id="tailKpiBox"><div class="kpis" id="tailKpis"></div></div>
+    <div class="chart-box">
+      <div class="seg seg-sm chart-mode" role="radiogroup" aria-label="Getiri ölçüsü" id="tailAnnSeg">
+        <button type="button" role="radio" data-c="per" aria-checked="true"><span data-lang="tr">Dönem getirisi</span><span data-lang="en">Period return</span></button>
+        <button type="button" role="radio" data-c="ann" aria-checked="false"><span data-lang="tr">Yıllıklandırılmış</span><span data-lang="en">Annualised</span></button>
+      </div>
+      <div id="tailChart" class="chart" style="height:380px" role="img" aria-label="Getiri dağılımı"></div>
+    </div>
+    <div class="scroll" id="ecdfBox" hidden><table class="risk-table" id="ecdfTable"></table></div>
+    <p class="chart-note" id="tailNote"></p>
+    <p class="chart-note">
+      <span data-lang="tr"><b>%95 Historical VaR:</b> tamamlanmış carry işlemlerinin en kötü %5'lik dilimi. <b>%95 Expected Shortfall (ES):</b> en kötü %5'lik dilimdeki işlemlerin ortalama kaybı. <b>Vade içindeki en kötü K/Z (MAE):</b> tek bir pozisyonun vade boyunca gördüğü en derin zarar. <b>EM-8 sepeti:</b> Bloomberg EM-8 carry trade index sepetinin para birimleri (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), açılışta eşit ağırlıklı.</span>
+      <span data-lang="en"><b>95% historical VaR:</b> the worst 5% bucket of completed carry trades. <b>95% expected shortfall (ES):</b> the average loss of the trades in that worst 5%. <b>Worst intra-term P/L (MAE):</b> the deepest loss a single position saw during its life. <b>EM-8 basket:</b> the currencies of the Bloomberg EM-8 carry trade index basket (BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR), equally weighted at opening.</span>
+    </p>
   </section>
 
 </main>
@@ -172,6 +211,6 @@
   </div>
 </footer>
 
-<script src="assets/js/risk.js?v=2"></script>
+<script src="assets/js/risk.js?v=3"></script>
 </body>
 </html>

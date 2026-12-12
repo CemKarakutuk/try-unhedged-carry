@@ -7,7 +7,7 @@ Live site: [cemkarakutuk.github.io/try-unhedged-carry](https://cemkarakutuk.gith
 | --- | --- |
 | **TRY carry trade** (`index.html`) | Borrow overnight in USD, EUR, GBP or JPY, earn TLREF, convert back after n days. Optional CBRT reserves, CBRT policy rate and event lines. |
 | **EM return comparison** (`em.html`) | The same position for TRY and nine EM currencies (BRL, COP, CZK, HUF, IDR, INR, MXN, PLN, ZAR). |
-| **Risk** (`risk.html`) | Carry-to-volatility heatmap, FX volatility and breakeven depreciation. |
+| **Risk** (`risk.html`) | Carry-to-volatility heatmap, FX volatility, breakeven depreciation, and 95% VaR, expected shortfall and worst intra-term P/L (MAE) for any currency or the equally weighted EM-8 basket. |
 
 Companion site: [TRY Deposit Returns & Dollarization Analytics](https://cemkarakutuk.github.io/try-deposit-analytics/).
 
@@ -24,7 +24,8 @@ The return is gross (no taxes or fees) and relative to the amount borrowed.
 - **TRY page:** CBRT indicative buying/selling rates, shifted to the day they are set (15:30, previous business day).
 - **EM and Risk pages:** ECB reference rates for every currency, TRY included. COP uses the BanRep TRM.
 - **Gaps:** days without a market rate use the BIS policy rate, drawn dashed.
-- **CVR:** `(r_C − r_F − margin) / σ_63`, where σ_63 is the annualised volatility of daily log changes of the ECB cross rate over 63 trading days.
+- **Borrowing margin:** added to the funding rate on every accrual interval and compounded, the same way on all three pages.
+- **CVR:** `(ρ_C − ρ_F,margin) / σ_63`. Rates are first converted to annual continuously compounded ACT/365 (`ρ = 365·ln(1 + r/B)`; Selic `ρ = ln(1 + r)`), matching σ_63, the annualised volatility of daily log changes of the ECB cross rate over 63 trading days.
 
 ## Data
 

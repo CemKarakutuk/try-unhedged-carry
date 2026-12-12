@@ -78,6 +78,18 @@
       <span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
       <input id="days" class="days" type="number" min="1" max="2500" step="1" value="365">
     </label>
+    <label class="ctl">
+      <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
+      <select id="margin">
+        <option value="0" selected>0</option>
+        <option value="25">+25 bps</option>
+        <option value="50">+50 bps</option>
+        <option value="100">+100 bps</option>
+        <option value="150">+150 bps</option>
+        <option value="250">+250 bps</option>
+        <option value="300">+300 bps</option>
+      </select>
+    </label>
     <div class="ctl">
       <span class="ctl-label" id="modeLabel"><span data-lang="tr">Grafik</span><span data-lang="en">Chart</span></span>
       <div class="seg" role="radiogroup" aria-labelledby="modeLabel" id="modeSeg">
@@ -126,8 +138,8 @@
 
   <section class="block prose" id="yontem">
     <h2><span class="num">2</span><span data-lang="tr">Yöntem</span><span data-lang="en">Method</span></h2>
-    <p data-lang="tr">TRY modelindeki pozisyon her para birimi için aynı şekilde kurulur: fonlama dövizinde gecelik borçlanılır, tutar hedef para birimine çevrilip gecelik faizle değerlendirilir, vade sonunda geri çevrilip borç ödenir. Getiri borçlanılan tutara göre ve brüttür.</p>
-    <p data-lang="en">The position of the TRY model is built the same way for every currency: borrow overnight in the funding currency, convert into the target currency and earn its overnight rate, then convert back and repay at maturity. The return is gross and relative to the amount borrowed.</p>
+    <p data-lang="tr">TRY modelindeki pozisyon her para birimi için aynı şekilde kurulur: fonlama dövizinde gecelik borçlanılır, tutar hedef para birimine çevrilip gecelik faizle değerlendirilir, vade sonunda geri çevrilip borç ödenir. Getiri borçlanılan tutara göre ve brüttür. Marj gecelik fonlama faizine eklenir ve borçla birlikte günlük bileşik işler.</p>
+    <p data-lang="en">The position of the TRY model is built the same way for every currency: borrow overnight in the funding currency, convert into the target currency and earn its overnight rate, then convert back and repay at maturity. The return is gross and relative to the amount borrowed. The margin is added to the overnight funding rate and compounds daily with the debt.</p>
     <p class="formula">R = S(t0) / S(t1) · I_C(t1) / I_C(t0) − I_F(t1) / I_F(t0)</p>
     <p data-lang="tr"><strong>Kurlar.</strong> TRY dahil bütün para birimleri ECB referans kurlarıyla (14:10 CET) ve euro üzerinden çapraz hesaplanır; COP için Banco de la República'nın TRM kuru kullanılır.</p>
     <p data-lang="en"><strong>Exchange rates.</strong> All currencies, TRY included, use ECB reference rates (14:10 CET), crossed through the euro; COP uses Banco de la República's TRM.</p>
@@ -163,6 +175,6 @@
   </div>
 </footer>
 
-<script src="assets/js/em.js?v=15"></script>
+<script src="assets/js/em.js?v=16"></script>
 </body>
 </html>
