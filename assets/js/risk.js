@@ -161,6 +161,27 @@
   const plotConfig = () => ({ responsive: true, displaylogo: false, locale: isEN() ? "en" : "tr", displayModeBar: window.innerWidth >= 700 ? "hover" : false,
     modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d"] });
   const narrow = () => window.innerWidth < 700;
+  // Kuyruk riski grafikleri: araç çubuğunda yalnızca PNG indirme. İndirilen görsele başlık ve alt satır
+  // (ayarlar, VaR/ES, kaynak) eklenir; sayfadaki grafik değişmez.
+  const SITE = "cemkarakutuk.github.io/try-unhedged-carry";
+  // Plotly aynı adlı düğmeyi yeniden kullanır; bu yüzden başlık bilgisi kapanışta değil grafik üzerinde (gd.__png) tutulur.
+  function pngConfig(gd, name, title, sub) {
+    gd.__png = { name, title, sub };
+    const btn = { name: "png", title: L("PNG indir", "Download PNG"), icon: Plotly.Icons.camera, click: (gd) => {
+      const { name, title, sub } = gd.__png, lay = JSON.parse(JSON.stringify(gd.layout)), top = 62;
+      lay.margin = Object.assign({}, lay.margin, { t: (lay.margin.t || 0) + top });
+      lay.title = { text: `<b>${title}</b><br><span style="font-size:12px;color:${css("--muted")}">${sub} · ${SITE}</span>`,
+        x: 0.01, xanchor: "left", y: 0.985, yanchor: "top", font: { size: 15, color: css("--ink") } };
+      lay.paper_bgcolor = "#ffffff"; lay.plot_bgcolor = "#ffffff";
+      Plotly.toImage({ data: gd.data, layout: lay, config: { locale: isEN() ? "en" : "tr" } },
+        { format: "png", width: gd.offsetWidth, height: gd.offsetHeight + top, scale: 2 }).then((url) => {
+        const a = document.createElement("a");
+        a.href = url; a.download = name.replace(/[^\w.-]+/g, "_") + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    } };
+    return Object.assign(plotConfig(), { displayModeBar: window.innerWidth >= 700 ? "hover" : false, modeBarButtons: [[btn]] });
+  }
   function baseLayout(ytitle) {
     const ink = css("--ink"), rule = css("--rule");
     return {
@@ -450,17 +471,9 @@
     return (S.cache[key] = rows);
   }
 
-  /* Yıllıklandırma yalnızca vade ≥ 30 gün iken: daha kısa vadede (1 + R)^(365/gün) birkaç günlük oynaklığı
-     anlamsız büyüklüklere (5 günde +%5 → yıllık +%3.000'ün üstü) şişirir. */
-  const ANN_MIN = 30;
-  function annOn(k) {
-    const ok = k.days >= ANN_MIN, b = $("tailAnnSeg").querySelector('[data-c="ann"]');
-    b.disabled = !ok;
-    b.title = ok ? "" : L(`Yıllıklandırma ${ANN_MIN} günden kısa vadede anlamlı değil`, `Annualising is not meaningful below ${ANN_MIN} days`);
-    if (!ok && sel("tailAnnSeg") === "ann")
-      for (const x of $("tailAnnSeg").querySelectorAll("button")) x.setAttribute("aria-checked", String(x.dataset.c === "per"));
-    return ok && sel("tailAnnSeg") === "ann";
-  }
+  /* Yıllıklandırma her vadede açık: kısa vadede uç değerler büyür; histogram ve ECDF ekseni
+     yüzdeliklere göre çizilir (sol %0,5; sağ %99,5; 365 günden kısa vadede yıllıklandırılmışta %95), uçlar kenar kutularında toplanır. */
+  const annOn = () => sel("tailAnnSeg") === "ann";
   const annVal = (ann) => (p) => (ann ? (1 + p.r > 0 ? Math.pow(1 + p.r, 365 / p.n) - 1 : -1) : p.r);
   const qtl = (v, q) => v[Math.min(v.length - 1, Math.max(0, Math.floor(q * (v.length - 1))))];   // v sıralı
   const pctAxis = { ticksuffix: "%", exponentformat: "none", separatethousands: true };
@@ -496,7 +509,7 @@
       if (o0 == null || rows[0].i < o0) o0 = rows[0].i;
       if (o1 == null || rows[rows.length - 1].i > o1) o1 = rows[rows.length - 1].i;
       const v = rows.map(val).sort((a, b) => a - b), n = v.length;
-      xlo = Math.min(xlo, qtl(v, 0.005)); xhi = Math.max(xhi, qtl(v, 0.995));
+      xlo = Math.min(xlo, qtl(v, 0.005)); xhi = Math.max(xhi, qtl(v, ann && k.days < 365 ? 0.95 : 0.995));
       const below = (t) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (v[m] < t) a = m + 1; else b = m; } return a / n; };
       const isB = c === "EM8", label = isB ? L("EM-8 sepeti", "EM-8 basket") : c;
       traces.push({ x: v.map((x) => x * 100), y: v.map((_, q) => ((q + 1) / n) * 100), type: "scatter", mode: "lines", name: label,
@@ -514,14 +527,19 @@
     layout.margin.t = 56;
     // eksen uç %0,5'leri dışarıda bırakır (tablodaki paylar tüm işlemlerle hesaplanır)
     const a0 = Math.min(xlo * 100, TH * 100, 0), b0 = Math.max(xhi * 100, 0), pad = (b0 - a0) * 0.03;
-    layout.xaxis = { showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: false, ...pctAxis, range: [a0 - pad, b0 + pad], fixedrange: true, linecolor: css("--ink-2"),
+    layout.xaxis = { showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: false, ...pctAxis, range: [ann ? Math.max(a0 - pad, -102) : a0 - pad, b0 + pad], fixedrange: true, linecolor: css("--ink-2"),
       title: { text: ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`), font: { color: css("--muted"), size: 12 } } };
     layout.yaxis.range = [0, 100]; layout.yaxis.autorange = false; layout.yaxis.ticksuffix = "%";
     layout.shapes = [0, TH * 100].map((x) => ({ type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1,
       line: { color: x === 0 ? css("--ink") : css("--loss"), width: 1.2, dash: x === 0 ? "solid" : "dash" } }));
     layout.annotations = [{ x: TH * 100, y: 0.97, xref: "x", yref: "paper", xanchor: "right", yanchor: "top", xshift: -4, showarrow: false,
-      text: thTxt, font: { color: css("--loss"), size: 12 } }];
-    Plotly.react(gd, traces, layout, Object.assign(plotConfig(), { displayModeBar: false }));
+      text: thTxt, bgcolor: css("--panel"), borderpad: 2, font: { color: css("--loss"), size: 12 } }];
+    layout.paper_bgcolor = css("--panel");   // PNG şeffaf olmasın
+    const mT = k.m ? ` + ${nf(k.m * 100)} bps` : "";
+    Plotly.react(gd, traces, layout, pngConfig(gd, `carry_kumulatif_dagilim_${k.f}_${k.days}g${k.m ? `_m${Math.round(k.m * 100)}` : ""}${ann ? "_yillik" : ""}`,
+      L(`Carry getirilerinin kümülatif dağılımı · ${k.f} fonlama${mT} · ${nf(k.days)} gün${ann ? " · yıllıklandırılmış" : ""}`,
+        `Cumulative distribution of carry returns · ${k.f} funding${mT} · ${nf(k.days)} days${ann ? " · annualised" : ""}`),
+      L(`${fdate(D[o0])} – ${fdate(D[o1])} açılış`, `opened ${fdate(D[o0])} – ${fdate(D[o1])}`)));
     const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
     $("tailNote").textContent = L(
       `${k.f} fonlama${mTxt}, ${fdate(D[o0])} – ${fdate(D[o1])} arasında açılan tamamlanmış ${nf(k.days)} günlük işlemler${ann ? ", yıllıklandırılmış" : ""}. Bir çizginin belirli bir getirideki yüksekliği, işlemlerin o getiri ya da altında kapanan payıdır. Para birimleri yukarıdaki seçimden gelir; EM-8 sepeti kesikli çizgi.`,
@@ -560,7 +578,8 @@
     // Kayıp kutuları kırmızı (VaR'ın altındaki kuyruk koyu kırmızı), kazanç kutuları yeşil.
     // Uç değerler: kutu aralığı %0,5 – %99,5 yüzdelikleri (ES dahil); dışarıdakiler kenar kutularında toplanır
     const xs = rows.map((p) => val(p) * 100), xsS = [...xs].sort((a, b) => a - b);
-    const lo0 = Math.min(qtl(xsS, 0.005), es * 100, 0), hi0 = Math.max(qtl(xsS, 0.995), 0);
+    // yıllıklandırılmışta kazanç kuyruğu kısa vadede çok uzar (5 günde +%5 → yıllık +%3.000'ün üstü): sağ sınır %95 yüzdeliği
+    const lo0 = Math.min(qtl(xsS, 0.005), es * 100, 0), hi0 = Math.max(qtl(xsS, ann && k.days < 365 ? 0.95 : 0.995), 0);
     const raw = (hi0 - lo0) / 70, mag = Math.pow(10, Math.floor(Math.log10(raw)));
     const size = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((v) => v >= raw) || raw;
     const start = Math.floor(lo0 / size) * size, nb = Math.max(1, Math.ceil((hi0 - start) / size + 1e-9));
@@ -573,28 +592,39 @@
     const rng = ctr.map((c, b) => b === 0 && nLo ? `≤ ${pct((c + size / 2) / 100)}` : b === nb - 1 && nHi ? `≥ ${pct((c - size / 2) / 100)}` : `${pct((c - size / 2) / 100)} – ${pct((c + size / 2) / 100)}`);
     const layout = baseLayout(L("İşlem sayısı", "Number of trades"));
     Object.assign(layout, { hovermode: "closest", showlegend: false, dragmode: false });
-    layout.margin.t = 48;
+    layout.margin.t = 76;   // üstte iki şerit: seçim düğmeleri + zarar/kâr payı, altında VaR/ES etiketleri
     layout.xaxis = { showgrid: false, ticks: "outside", ticklen: 4, tickcolor: css("--rule"), linecolor: css("--ink-2"), zeroline: true, zerolinecolor: css("--ink"), zerolinewidth: 1.4, fixedrange: true,
       ...pctAxis, title: { text: ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.days)} günlük getiri`, `${nf(k.days)}-day return`), font: { color: css("--muted"), size: 12 } } };
     layout.yaxis.range = undefined; layout.yaxis.autorange = true;
     const lossShare = xs.filter((x) => x < 0).length / xs.length;
     layout.shapes = [
-      { type: "line", xref: "x", yref: "paper", x0: vq, x1: vq, y0: 0, y1: 1, line: { color: tailC, width: 2, dash: "dash" } },
-      { type: "line", xref: "x", yref: "paper", x0: es * 100, x1: es * 100, y0: 0, y1: 1, line: { color: tailC, width: 2, dash: "dot" } },
+      { type: "line", xref: "x", yref: "paper", x0: vq, x1: vq, y0: 0, y1: 1.07, line: { color: tailC, width: 1.6, dash: "dash" } },
+      { type: "line", xref: "x", yref: "paper", x0: es * 100, x1: es * 100, y0: 0, y1: 1.07, line: { color: tailC, width: 1.6, dash: "dot" } },
     ];
     layout.annotations = [
-      { x: vq, y: 0.97, xref: "x", yref: "paper", yanchor: "top", xanchor: "left", xshift: 4, showarrow: false, text: `VaR ${pct(varq)}`, font: { color: tailC, size: 12 } },
-      { x: es * 100, y: 0.88, xref: "x", yref: "paper", yanchor: "top", xanchor: "right", xshift: -4, showarrow: false, text: `ES ${pct(es)}`, font: { color: tailC, size: 12 } },
-      { x: 0.99, y: 0.98, xref: "paper", yref: "paper", xanchor: "right", yanchor: "top", showarrow: false, align: "right",
+      { x: vq, y: 1, xref: "x", yref: "paper", yanchor: "bottom", xanchor: "left", xshift: 2, yshift: 2, showarrow: false, text: `VaR ${pct(varq)}`, font: { color: tailC, size: 12 } },
+      { x: es * 100, y: 1, xref: "x", yref: "paper", yanchor: "bottom", xanchor: "right", xshift: -2, yshift: 2, showarrow: false, text: `ES ${pct(es)}`, font: { color: tailC, size: 12 } },
+      { x: 1, y: 1, xref: "paper", yref: "paper", xanchor: "right", yanchor: "bottom", yshift: 30, showarrow: false, align: "right",
         text: `<span style="color:${lossC}">■</span> ${L("Zarar", "Loss")} ${pct(lossShare, 0)}   <span style="color:${gainC}">■</span> ${L("Kâr", "Profit")} ${pct(1 - lossShare, 0)}`,
         font: { color: css("--ink-2"), size: 12 } },
     ];
     Plotly.react(gd, [{ type: "bar", x: ctr, y: cnt, width: size * 0.7, marker: { color: col, opacity: 0.9, line: { width: 0 } }, customdata: rng,
-      hovertemplate: `%{customdata}<br>${L("işlem", "trades")}: %{y}<extra></extra>` }], layout, Object.assign(plotConfig(), { displayModeBar: false }));
+      hovertemplate: `%{customdata}<br>${L("işlem", "trades")}: %{y}<extra></extra>` }],
+      Object.assign(layout, { paper_bgcolor: css("--panel") }),
+      pngConfig(gd, `carry_getiri_dagilimi_${target}_${k.f}_${k.days}g${k.m ? `_m${Math.round(k.m * 100)}` : ""}${ann ? "_yillik" : ""}`,
+        L(`${name} carry getirisi dağılımı · ${k.f} fonlama${k.m ? ` + ${nf(k.m * 100)} bps` : ""} · ${nf(k.days)} gün${ann ? " · yıllıklandırılmış" : ""}`,
+          `${name} carry return distribution · ${k.f} funding${k.m ? ` + ${nf(k.m * 100)} bps` : ""} · ${nf(k.days)} days${ann ? " · annualised" : ""}`),
+        L(`${nf(rows.length)} işlem, ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} açılış · %95 VaR ${pct(varq)} · %95 ES ${pct(es)}`,
+          `${nf(rows.length)} trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} · 95% VaR ${pct(varq)} · 95% ES ${pct(es)}`)));
     const mTxt = k.m ? L(`, marj +${nf(k.m * 100)} bps`, `, margin +${nf(k.m * 100)} bps`) : "";
+    // kenar kutuları: dışarıda kalan işlemler ilk/son kutuda (VaR ve ES tüm işlemlerle hesaplanır)
+    // kenar kutusu, aralığı dışındakilerle birlikte o kutunun bütün işlemlerini taşır (hover etiketiyle aynı sınır)
+    const eLo = pct((start + size) / 100), eHi = pct((start + (nb - 1) * size) / 100), cLo = cnt[0], cHi = cnt[nb - 1];
+    const edgeTr = [nLo ? `ilk kutu ${eLo} ve altındaki ${nf(cLo)} işlemi` : "", nHi ? `son kutu ${eHi} ve üstündeki ${nf(cHi)} işlemi` : ""].filter(Boolean).join(", ");
+    const edgeEn = [nLo ? `the first bin holds the ${nf(cLo)} trades at or below ${eLo}` : "", nHi ? `the last bin holds the ${nf(cHi)} trades at or above ${eHi}` : ""].filter(Boolean).join("; ");
     $("tailNote").textContent = L(
-      `${name}, ${k.f} fonlama${mTxt}: ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} arasında açılan ${nf(rows.length)} tamamlanmış ${nf(k.days)} günlük işlem. Kârla kapanan işlemlerin %${nf(hurtWinners * 100)}'i vade içinde bir noktada zarardaydı.${k.days < ANN_MIN ? ` Yıllıklandırma ${ANN_MIN} günden kısa vadede kapalı.` : ""}`,
-      `${name}, ${k.f} funding${mTxt}: ${nf(rows.length)} completed ${nf(k.days)}-day trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])}. ${nf(hurtWinners * 100)}% of the trades that closed with a profit were at a loss at some point during their life.${k.days < ANN_MIN ? ` Annualising is off below ${ANN_MIN} days.` : ""}`);
+      `${name}, ${k.f} fonlama${mTxt}: ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])} arasında açılan ${nf(rows.length)} tamamlanmış ${nf(k.days)} günlük işlem. Kârla kapanan işlemlerin %${nf(hurtWinners * 100)}'i vade içinde bir noktada zarardaydı.${edgeTr ? ` Grafikte ${edgeTr} içerir; VaR ve ES bütün işlemlerle hesaplanır.` : ""}`,
+      `${name}, ${k.f} funding${mTxt}: ${nf(rows.length)} completed ${nf(k.days)}-day trades opened ${fdate(D[rows[0].i])} – ${fdate(D[rows[rows.length - 1].i])}. ${nf(hurtWinners * 100)}% of the trades that closed with a profit were at a loss at some point during their life.${edgeEn ? ` In the chart ${edgeEn}; VaR and ES use all trades.` : ""}`);
   }
 
   // ── Arayüz ────────────────────────────────────────────────────────────
