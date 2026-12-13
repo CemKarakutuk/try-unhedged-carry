@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T14:23:06Z",
+ "generated": "2026-12-13T07:11:11Z",
  "schema": 1,
  "sources": [
   {
@@ -18,8 +18,8 @@
      "count": 1996
     }
    },
-   "lastAttempt": "2026-12-12T14:14:07Z",
-   "lastSuccess": "2026-12-12T14:14:07Z",
+   "lastAttempt": "2026-12-13T07:01:13Z",
+   "lastSuccess": "2026-12-13T07:01:13Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -44,10 +44,10 @@
      "count": 1999
     }
    },
-   "lastAttempt": "2026-12-12T14:14:08Z",
-   "lastSuccess": "2026-12-12T14:14:08Z",
+   "lastAttempt": "2026-12-13T07:01:37Z",
+   "lastSuccess": "2026-12-13T07:01:37Z",
    "status": "ok",
-   "message": "api: +2 new, 0 revised"
+   "message": "api: +0 new, 0 revised"
   },
   {
    "key": "zar",
@@ -70,10 +70,10 @@
      "count": 2052
     }
    },
-   "lastAttempt": "2026-12-12T14:14:09Z",
+   "lastAttempt": "2026-12-13T07:01:38Z",
    "lastSuccess": "2026-12-12T14:14:09Z",
-   "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "status": "unavailable",
+   "message": "SARB MMRD855A: HTTP 500 after 5 attempts"
   },
   {
    "key": "fx_ecb",
@@ -146,8 +146,8 @@
      "count": 2036
     }
    },
-   "lastAttempt": "2026-12-12T14:14:11Z",
-   "lastSuccess": "2026-12-12T14:14:11Z",
+   "lastAttempt": "2026-12-13T07:02:07Z",
+   "lastSuccess": "2026-12-13T07:02:07Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -167,8 +167,8 @@
      "count": 2905
     }
    },
-   "lastAttempt": "2026-12-12T14:14:14Z",
-   "lastSuccess": "2026-12-12T14:14:14Z",
+   "lastAttempt": "2026-12-13T07:02:11Z",
+   "lastSuccess": "2026-12-13T07:02:11Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -188,8 +188,8 @@
      "count": 1938
     }
    },
-   "lastAttempt": "2026-12-12T14:14:15Z",
-   "lastSuccess": "2026-12-12T14:14:15Z",
+   "lastAttempt": "2026-12-13T07:02:13Z",
+   "lastSuccess": "2026-12-13T07:02:13Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -209,8 +209,8 @@
      "count": 2005
     }
    },
-   "lastAttempt": "2026-12-12T14:14:16Z",
-   "lastSuccess": "2026-12-12T14:14:16Z",
+   "lastAttempt": "2026-12-13T07:02:13Z",
+   "lastSuccess": "2026-12-13T07:02:13Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -230,8 +230,8 @@
      "count": 2000
     }
    },
-   "lastAttempt": "2026-12-12T14:14:18Z",
-   "lastSuccess": "2026-12-12T14:14:18Z",
+   "lastAttempt": "2026-12-13T07:02:16Z",
+   "lastSuccess": "2026-12-13T07:02:16Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -251,7 +251,7 @@
      "count": 1883
     }
    },
-   "lastAttempt": "2026-12-12T14:14:19Z",
+   "lastAttempt": "2026-12-13T07:02:20Z",
    "lastSuccess": "2026-12-11T10:02:54Z",
    "status": "unavailable",
    "message": "CNB CZEONIA: URLError: timed out after 5 attempts"
@@ -272,8 +272,8 @@
      "count": 1924
     }
    },
-   "lastAttempt": "2026-12-12T14:22:08Z",
-   "lastSuccess": "2026-12-12T14:22:08Z",
+   "lastAttempt": "2026-12-13T07:10:09Z",
+   "lastSuccess": "2026-12-13T07:10:09Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -293,8 +293,8 @@
      "count": 2129
     }
    },
-   "lastAttempt": "2026-12-12T14:22:14Z",
-   "lastSuccess": "2026-12-12T14:22:14Z",
+   "lastAttempt": "2026-12-13T07:10:14Z",
+   "lastSuccess": "2026-12-13T07:10:14Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   },
@@ -354,8 +354,8 @@
      "count": 1991
     }
    },
-   "lastAttempt": "2026-12-12T14:23:06Z",
-   "lastSuccess": "2026-12-12T14:23:06Z",
+   "lastAttempt": "2026-12-13T07:11:11Z",
+   "lastSuccess": "2026-12-13T07:11:11Z",
    "status": "ok",
    "message": "api: +0 new, 0 revised"
   }
