@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T07:11:11Z",
+ "generated": "2026-12-15T11:57:38Z",
  "schema": 1,
  "sources": [
   {
@@ -14,14 +14,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 1996
+     "last": "2026-12-14",
+     "count": 1997
     }
    },
-   "lastAttempt": "2026-12-13T07:01:13Z",
-   "lastSuccess": "2026-12-13T07:01:13Z",
+   "lastAttempt": "2026-12-15T11:56:31Z",
+   "lastSuccess": "2026-12-15T11:56:31Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +1 new, 0 revised"
   },
   {
    "key": "mxn",
@@ -35,19 +35,19 @@
    "coverage": {
     "tiie_fondeo": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 1999
+     "last": "2026-12-14",
+     "count": 2000
     },
     "fondeo_bancario": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 1999
+     "last": "2026-12-14",
+     "count": 2000
     }
    },
-   "lastAttempt": "2026-12-13T07:01:37Z",
-   "lastSuccess": "2026-12-13T07:01:37Z",
+   "lastAttempt": "2026-12-15T11:56:32Z",
+   "lastSuccess": "2026-12-15T11:56:32Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +2 new, 0 revised"
   },
   {
    "key": "zar",
@@ -61,19 +61,19 @@
    "coverage": {
     "zaronia": {
      "first": "2022-08-01",
-     "last": "2026-12-10",
-     "count": 1087
+     "last": "2026-12-14",
+     "count": 1089
     },
     "sabor": {
      "first": "2019-01-02",
-     "last": "2026-12-10",
-     "count": 2052
+     "last": "2026-12-14",
+     "count": 2054
     }
    },
-   "lastAttempt": "2026-12-13T07:01:38Z",
-   "lastSuccess": "2026-12-12T14:14:09Z",
-   "status": "unavailable",
-   "message": "SARB MMRD855A: HTTP 500 after 5 attempts"
+   "lastAttempt": "2026-12-15T11:56:32Z",
+   "lastSuccess": "2026-12-15T11:56:32Z",
+   "status": "ok",
+   "message": "api: +4 new, 0 revised"
   },
   {
    "key": "fx_ecb",
@@ -87,69 +87,69 @@
    "coverage": {
     "TRY": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "BRL": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "MXN": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "ZAR": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "HUF": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "IDR": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "INR": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "PLN": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "CZK": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "USD": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "GBP": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     },
     "JPY": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 2036
+     "last": "2026-12-14",
+     "count": 2037
     }
    },
-   "lastAttempt": "2026-12-13T07:02:07Z",
-   "lastSuccess": "2026-12-13T07:02:07Z",
+   "lastAttempt": "2026-12-15T11:56:34Z",
+   "lastSuccess": "2026-12-15T11:56:34Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +12 new, 0 revised"
   },
   {
    "key": "cop_trm",
@@ -163,14 +163,14 @@
    "coverage": {
     "trm": {
      "first": "2019-01-01",
-     "last": "2026-12-14",
-     "count": 2905
+     "last": "2026-12-15",
+     "count": 2906
     }
    },
-   "lastAttempt": "2026-12-13T07:02:11Z",
-   "lastSuccess": "2026-12-13T07:02:11Z",
+   "lastAttempt": "2026-12-15T11:56:37Z",
+   "lastSuccess": "2026-12-15T11:56:37Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +1 new, 0 revised"
   },
   {
    "key": "cop",
@@ -184,14 +184,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 1938
+     "last": "2026-12-14",
+     "count": 1939
     }
    },
-   "lastAttempt": "2026-12-13T07:02:13Z",
-   "lastSuccess": "2026-12-13T07:02:13Z",
+   "lastAttempt": "2026-12-15T11:56:38Z",
+   "lastSuccess": "2026-12-15T11:56:38Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +1 new, 0 revised"
   },
   {
    "key": "huf",
@@ -205,14 +205,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-10",
-     "count": 2005
+     "last": "2026-12-14",
+     "count": 2007
     }
    },
-   "lastAttempt": "2026-12-13T07:02:13Z",
-   "lastSuccess": "2026-12-13T07:02:13Z",
+   "lastAttempt": "2026-12-15T11:56:39Z",
+   "lastSuccess": "2026-12-15T11:56:39Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +2 new, 0 revised"
   },
   {
    "key": "pln",
@@ -226,14 +226,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-03",
-     "count": 2000
+     "last": "2026-12-07",
+     "count": 2002
     }
    },
-   "lastAttempt": "2026-12-13T07:02:16Z",
-   "lastSuccess": "2026-12-13T07:02:16Z",
+   "lastAttempt": "2026-12-15T11:56:42Z",
+   "lastSuccess": "2026-12-15T11:56:42Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +2 new, 0 revised"
   },
   {
    "key": "czk",
@@ -247,14 +247,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-10",
-     "count": 1883
+     "last": "2026-12-14",
+     "count": 1885
     }
    },
-   "lastAttempt": "2026-12-13T07:02:20Z",
-   "lastSuccess": "2026-12-11T10:02:54Z",
-   "status": "unavailable",
-   "message": "CNB CZEONIA: URLError: timed out after 5 attempts"
+   "lastAttempt": "2026-12-15T11:56:44Z",
+   "lastSuccess": "2026-12-15T11:56:44Z",
+   "status": "ok",
+   "message": "api: +2 new, 0 revised"
   },
   {
    "key": "idr",
@@ -268,14 +268,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-02",
-     "last": "2026-12-11",
-     "count": 1924
+     "last": "2026-12-14",
+     "count": 1925
     }
    },
-   "lastAttempt": "2026-12-13T07:10:09Z",
-   "lastSuccess": "2026-12-13T07:10:09Z",
+   "lastAttempt": "2026-12-15T11:56:45Z",
+   "lastSuccess": "2026-12-15T11:56:45Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +1 new, 0 revised"
   },
   {
    "key": "inr",
@@ -289,14 +289,14 @@
    "coverage": {
     "rate": {
      "first": "2019-01-01",
-     "last": "2026-12-10",
-     "count": 2129
+     "last": "2026-12-14",
+     "count": 2131
     }
    },
-   "lastAttempt": "2026-12-13T07:10:14Z",
-   "lastSuccess": "2026-12-13T07:10:14Z",
+   "lastAttempt": "2026-12-15T11:56:50Z",
+   "lastSuccess": "2026-12-15T11:56:50Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +2 new, 0 revised"
   },
   {
    "key": "bis_cbpol",
@@ -310,18 +310,18 @@
    "coverage": {
     "BRL": {
      "first": "2019-01-01",
-     "last": "2026-12-08",
-     "count": 2899
+     "last": "2026-12-10",
+     "count": 2901
     },
     "MXN": {
      "first": "2019-01-01",
-     "last": "2026-12-08",
-     "count": 2887
+     "last": "2026-12-10",
+     "count": 2889
     },
     "ZAR": {
      "first": "2019-01-02",
-     "last": "2026-12-07",
-     "count": 2389
+     "last": "2026-12-09",
+     "count": 2391
     },
     "COP": {
      "first": "2019-01-01",
@@ -330,13 +330,13 @@
     },
     "HUF": {
      "first": "2019-01-02",
-     "last": "2026-12-02",
-     "count": 2002
+     "last": "2026-12-09",
+     "count": 2007
     },
     "IDR": {
      "first": "2019-01-02",
-     "last": "2026-12-08",
-     "count": 1921
+     "last": "2026-12-09",
+     "count": 1922
     },
     "INR": {
      "first": "2019-01-01",
@@ -345,19 +345,19 @@
     },
     "PLN": {
      "first": "2019-01-02",
-     "last": "2026-12-08",
-     "count": 2004
+     "last": "2026-12-10",
+     "count": 2006
     },
     "CZK": {
      "first": "2019-01-02",
-     "last": "2026-12-07",
-     "count": 1991
+     "last": "2026-12-09",
+     "count": 1993
     }
    },
-   "lastAttempt": "2026-12-13T07:11:11Z",
-   "lastSuccess": "2026-12-13T07:11:11Z",
+   "lastAttempt": "2026-12-15T11:57:37Z",
+   "lastSuccess": "2026-12-15T11:57:37Z",
    "status": "ok",
-   "message": "api: +0 new, 0 revised"
+   "message": "api: +16 new, 0 revised"
   }
  ]
 }
