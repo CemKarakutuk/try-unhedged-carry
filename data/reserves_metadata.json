@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T15:08:55Z",
+ "generated": "2026-12-16T11:41:30Z",
  "methodologyVersion": "2.0.0",
  "unit": "USD billion",
  "sources": {
@@ -50,16 +50,16 @@
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-14",
-   "count": 1994
+   "lastObs": "2026-12-15",
+   "count": 1995
   },
   "TP.AB.A10": {
    "description": "Analytical balance sheet: total FX liabilities",
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-14",
-   "count": 1994
+   "lastObs": "2026-12-15",
+   "count": 1995
   },
   "TP.SWAPTEKTAR.TOTALSTOKALIMYONLU": {
    "description": "Domestic buy-side swap stock",
