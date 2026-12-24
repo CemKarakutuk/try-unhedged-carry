@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T16:45:17Z",
+ "generated": "2026-12-24T14:06:22Z",
  "methodologyVersion": "2.0.0",
  "unit": "USD billion",
  "sources": {
@@ -9,8 +9,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-11",
-   "count": 415
+   "lastObs": "2026-12-18",
+   "count": 416
   },
   "TP.AB.C1": {
    "description": "Gold reserves",
@@ -18,8 +18,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-11",
-   "count": 415
+   "lastObs": "2026-12-18",
+   "count": 416
   },
   "TP.AB.C2": {
    "description": "Foreign currency reserves",
@@ -27,8 +27,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-11",
-   "count": 415
+   "lastObs": "2026-12-18",
+   "count": 416
   },
   "TP.AB.N06": {
    "description": "2A Net international reserves (1+2+3), Stand-By definition",
@@ -36,8 +36,8 @@
    "frequency": "weekly",
    "conversion": "/ USDTRY buying rate set at 15:30 on the balance-sheet date / 1,000,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-11",
-   "count": 415
+   "lastObs": "2026-12-18",
+   "count": 416
   },
   "TP.DK.USD.A.YTL": {
    "description": "CBRT indicative USD/TRY buying rate",
@@ -50,16 +50,16 @@
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-22",
-   "count": 2000
+   "lastObs": "2026-12-23",
+   "count": 2001
   },
   "TP.AB.A10": {
    "description": "Analytical balance sheet: total FX liabilities",
    "nativeUnit": "thousand TRY (expected)",
    "frequency": "daily",
    "firstObs": "2019-01-02",
-   "lastObs": "2026-12-22",
-   "count": 2000
+   "lastObs": "2026-12-23",
+   "count": 2001
   },
   "TP.SWAPTEKTAR.TOTALSTOKALIMYONLU": {
    "description": "Domestic buy-side swap stock",
