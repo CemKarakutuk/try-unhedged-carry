@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T12:32:23Z",
+ "generated": "2026-12-28T16:58:15Z",
  "methodologyVersion": "2.0.0",
  "unit": "USD billion",
  "sources": {
@@ -67,8 +67,8 @@
    "nativeUnit": "million USD",
    "conversion": "/ 1,000",
    "firstObs": "2021-01-04",
-   "lastObs": "2026-12-25",
-   "count": 1502
+   "lastObs": "2026-12-28",
+   "count": 1503
   },
   "TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU": {
    "description": "Domestic sell-side (reverse) swap stock",
@@ -76,8 +76,8 @@
    "nativeUnit": "million USD",
    "conversion": "/ 1,000",
    "firstObs": "2021-01-04",
-   "lastObs": "2026-12-25",
-   "count": 1502
+   "lastObs": "2026-12-28",
+   "count": 1503
   },
   "TP.DOVVARNC.K14": {
    "description": "IRFCL II.2 forwards, futures and swaps (net)",
