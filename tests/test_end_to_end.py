@@ -50,6 +50,9 @@ def fake_api(req, timeout):
             items = [{"Tarih": d.strftime("%d-%m-%Y"),
                       "TP_SWAPTEKTAR_TOTALSTOKALIMYONLU": refs.get(d.strftime("%d-%m-%Y"), "9000"),
                       "TP_SWAPTEKTAR_TOTALSTOKSATIMYONLU": "800"} for d in pd.bdate_range("2026-04-01", "2026-11-25")]
+        elif cols[0] == "TP_KVDB19":                         # short-term external debt (monthly, million USD)
+            items = [{"Tarih": "2026-9", "TP_KVDB19": "173100", "TP_KALANVADE_K20": "240221", "TP_KALANVADE_K1": "23213",
+                      "TP_KALANVADE_K4": "11847", "TP_KALANVADE_K5": "111621", "TP_KALANVADE_K12": "93540"}]
         else:
             items = [{"Tarih": "2026-9", "TP_DOVVARNC_K14": "-40000", "TP_DOVVARNC_K23": "-2000"}]
         return FakeResp(json.dumps({"items": items, "totalCount": len(items)}).encode())

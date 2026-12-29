@@ -38,8 +38,9 @@ fixing; every such day is flagged so the page can mark the positions that use it
 FX: ECB euro reference rates (14:10 CET, TARGET days) for every currency, including
 TRY, so all ten legs use one fixing; crosses through the euro. Valuation days are
 the ECB fixing days. COP is not an ECB currency: the BanRep TRM (COP per USD) is moved
-from the day it is valid to the business day it was set, times the ECB USD rate of
-that day; on Colombian holidays the last TRM is carried (at most FFILL_LIMIT days).
+from the day it is valid to the business day it was set; on Colombian holidays the last
+TRM is carried (at most FFILL_LIMIT days). It is then multiplied by the ECB USD rate of
+the valuation day.
 Note: the TRY study itself uses CBRT buying/selling rates; here TRY uses the ECB mid
 rate so that it is computed exactly like the other currencies (no FX spread for any).
 
@@ -59,6 +60,7 @@ import numpy as np
 import pandas as pd
 
 import store
+import tlref_gaps
 from update_data import accrual_index
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -110,7 +112,8 @@ def market_series(ccy: str) -> tuple[pd.Series, dict]:
     """Market overnight rate in native units on its own fixing dates, plus notes."""
     note = {}
     if ccy == "TRY":
-        return store.read(STORE / "evds_tlref.csv", ["TP_BISTTLREF_ORAN"])["TP_BISTTLREF_ORAN"].dropna(), note
+        s = store.read(STORE / "evds_tlref.csv", ["TP_BISTTLREF_ORAN"])["TP_BISTTLREF_ORAN"].dropna()
+        return tlref_gaps.fill(s), note
     if ccy == "MXN":
         df = read_raw("mxn.csv", ["tiie_fondeo", "fondeo_bancario"])
         t, f = df["tiie_fondeo"].dropna(), df["fondeo_bancario"].dropna()
@@ -219,8 +222,9 @@ def build() -> tuple[dict, pd.DataFrame, list[str], list[str]]:
         pol_day = carried(flag.astype(float), days).fillna(0.0) > 0.5          # fixing in force is a policy rate
         if c == "COP":
             trm = trm_by_trade_date(read_raw("cop_trm.csv", ["trm"])["trm"])
-            usd = fx["USD"].reindex(trm.index)
-            per_eur = carried((trm * usd).dropna(), days)
+            # Carry COP per USD, then convert at that day's ECB rate: carrying COP per EUR
+            # would turn a EUR/USD move on a Colombian holiday into a false peso move.
+            per_eur = carried(trm, days) * fx["USD"].reindex(days)
         else:
             per_eur = fx[c].reindex(days)
         n_pol = int((pol_day & idx.notna()).sum())

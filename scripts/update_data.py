@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import tlref_gaps
 from store import write_if_changed, write_json_if_changed
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -229,7 +230,7 @@ def main() -> None:
     files, loaded = load_inputs()
     ev = loaded["evds"]
     fixes = {
-        "TLREF": clean(ev["TLREF"]),
+        "TLREF": tlref_gaps.fill(clean(ev["TLREF"])),   # EVDS'nin boş bıraktığı günler BIST'ten
         "USD": loaded["sofr"],
         "EUR": loaded["estr"],
         "GBP": loaded["sonia"],

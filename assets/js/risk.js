@@ -171,7 +171,7 @@
       const { name, title, sub } = gd.__png, lay = JSON.parse(JSON.stringify(gd.layout)), top = 62;
       lay.margin = Object.assign({}, lay.margin, { t: (lay.margin.t || 0) + top });
       lay.title = { text: `<b>${title}</b><br><span style="font-size:12px;color:${css("--muted")}">${sub} · ${SITE}</span>`,
-        x: 0.01, xanchor: "left", y: 0.985, yanchor: "top", font: { size: 15, color: css("--ink") } };
+        x: 0.01, xanchor: "left", y: 1 - 26 / (gd.offsetHeight + top), yanchor: "top", font: { size: 15, color: css("--ink") } };
       lay.paper_bgcolor = "#ffffff"; lay.plot_bgcolor = "#ffffff";
       Plotly.toImage({ data: gd.data, layout: lay, config: { locale: isEN() ? "en" : "tr" } },
         { format: "png", width: gd.offsetWidth, height: gd.offsetHeight + top, scale: 2 }).then((url) => {
@@ -276,6 +276,88 @@
     Plotly.react(gd, traces, layout, plotConfig());
     bind(gd);
   }
+  // ── CVR değişiminin kaynakları ────────────────────────────────────────
+  /* Δln CVR = Δln(faiz farkı) − Δln(vol): h değerleme günü önceki CVR'a göre. Yalnızca iki uçta da faiz farkı pozitifse. */
+  function decomp(c, f, m, h) {
+    const key = `d|${c}|${f}|${m}|${h}`;
+    if (S.cache[key]) return S.cache[key];
+    const v = cvr(c, f, m), out = new Array(S.N).fill(null);
+    for (let i = h; i < S.N; i++) {
+      const a = v[i - h], b = v[i];
+      if (!a || !b || a.carry <= 0 || b.carry <= 0) continue;
+      const r = Math.log(b.carry / a.carry), w = -Math.log(b.vol / a.vol);   // w: volatilitenin katkısı (düşüş = pozitif)
+      out[i] = { r, w, d: r + w };
+    }
+    return (S.cache[key] = out);
+  }
+  const volOnly = (p) => !!p && p.d > 0 && p.r < 0;                            // CVR arttı, faiz farkı daraldı
+  /* Seçili aralıkta CVR'ın yükseldiği günler ve bunların faiz farkı daralırken olanları */
+  function volOnlyShare(ds, lo, hi) {
+    const D = S.d.dates;
+    let up = 0, vo = 0;
+    for (let i = 0; i < S.N; i++) if (ds[i] && D[i] >= lo && D[i] <= hi && ds[i].d > 0) { up++; if (volOnly(ds[i])) vo++; }
+    return { up, vo, share: up ? vo / up : null };
+  }
+  function renderDecomp() {
+    const gd = $("decChart"), k = cfg(), D = S.d.dates, [lo, hi] = range(), h = parseInt(sel("decWin"), 10) || 63;
+    const c = $("decTarget").value || "TRY", sg = (x) => (x > 0 ? "+" : "") + num(x), arrow = (a, b) => `${a} → ${b}`;
+    const wTxt = { 21: L("1 aylık", "1-month"), 63: L("3 aylık", "3-month"), 252: L("1 yıllık", "1-year") }[h];
+    // aralığın sonunda (ya da ondan önce) CVR'ın hesaplanabildiği son gün
+    const lastValid = (x) => { const v = cvr(x, k.f, k.m); let i = lastIdx(hi); while (i >= 0 && !v[i]) i--; return i >= h && D[i] >= lo ? i : -1; };
+
+    // Kutucuklar ve grafik: tek para birimi
+    const ds = decomp(c, k.f, k.m, h), i = lastValid(c), v = cvr(c, k.f, k.m), p = i < 0 ? null : ds[i];
+    const tile = (lab, z, sub) => `<div class="kpi"><span class="kpi-l">${lab}</span><b class="kpi-v ${cls(z)}">${z == null ? "–" : sg(z)}</b><span class="kpi-s">${sub}</span></div>`;
+    if (i < 0) $("decKpis").innerHTML = "";
+    else {
+      const a = v[i - h], b = v[i];
+      $("decKpis").innerHTML =
+        tile("Δln CVR", p && p.d, `CVR ${arrow(num(a && a.y), num(b.y))} · ${fdate(D[i - h])} → ${fdate(D[i])}`) +
+        tile(L("Faiz farkı katkısı", "Rate differential contribution"), p && p.r, `${L("faiz farkı", "rate differential")} ${arrow(num(a && a.carry), ppt(b.carry, 2))}`) +
+        tile(L("Volatilite katkısı", "Volatility contribution"), p && p.w, `${L("63 günlük volatilite", "63-day volatility")} ${arrow(pct(a && a.vol), pct(b.vol))}`);
+    }
+    const inR = ds.map((q, n) => (q && D[n] >= lo && D[n] <= hi ? q : null)), n = inR.filter(Boolean).length;
+    if (!n) {
+      $("decNote").textContent = "";
+      return msg(gd, L("Bu aralıkta ayrıştırma yapılamıyor: faiz farkı pozitif değil ya da veri yetersiz.", "No decomposition for this range: the rate differential is not positive or data are insufficient."));
+    }
+    if (gd.querySelector(".chart-msg")) gd.innerHTML = "";
+    const cR = css("--accent"), cV = css("--real"), cY = "rgba(245,200,60,.30)";
+    // işaretine göre iki yığın: pozitif katkılar sıfırın üstünde, negatifler altında
+    const area = (f, name, color, key, pos, leg) => ({ x: D, y: ds.map((q) => (q ? (pos ? Math.max(f(q), 0) : Math.min(f(q), 0)) : 0)), type: "scatter", mode: "lines",
+      stackgroup: pos ? "pos" : "neg", line: { width: 0, color }, fillcolor: color, opacity: 1, name, legendgroup: key, showlegend: leg, hoverinfo: "skip" });
+    const rN = L("Faiz farkı katkısı", "Differential contribution"), vN = L("Volatilite katkısı", "Volatility contribution"), rf = (q) => q.r, vf = (q) => q.w;
+    const traces = [area(rf, rN, cR, "r", true, true), area(vf, vN, cV, "v", true, true), area(rf, rN, cR, "r", false, false), area(vf, vN, cV, "v", false, false),
+      { x: D, y: ds.map((q) => (q ? q.d : null)), type: "scatter", mode: "lines", name: "Δln CVR", line: { color: css("--ink"), width: 1.8 }, connectgaps: false,
+        customdata: ds.map((q, j) => (q ? [sg(q.d), sg(q.r), sg(q.w), arrow(num(v[j - h].y), num(v[j].y)), volOnly(q) ? `<br><b>${L("Yalnızca volatilite düşüşü", "Lower volatility only")}</b>` : ""] : null)),
+        hovertemplate: `Δln CVR: %{customdata[0]} <span style="color:#6b7682">(CVR %{customdata[3]})</span><br>${rN}: %{customdata[1]}<br>${vN}: %{customdata[2]}%{customdata[4]}<extra></extra>` },
+      { x: [null], y: [null], type: "scatter", mode: "markers", marker: { symbol: "square", size: 11, color: cY }, hoverinfo: "skip",
+        name: L("Faiz farkı daralırken CVR artışı", "CVR up, differential narrower") }];
+    const layout = baseLayout(L(`${wTxt} logaritmik değişim`, `${wTxt} log change`));
+    layout.shapes = [];
+    for (let a = 0; a < S.N; a++) {
+      if (!volOnly(inR[a])) continue;
+      let b = a;
+      while (b + 1 < S.N && volOnly(inR[b + 1])) b++;
+      layout.shapes.push({ type: "rect", xref: "x", yref: "paper", x0: D[a], x1: D[Math.min(b + 1, S.N - 1)], y0: 0, y1: 1, fillcolor: cY, line: { width: 0 }, layer: "below" });
+      a = b;
+    }
+    let mn = 0, mx = 0;
+    for (const q of inR) if (q) { mx = Math.max(mx, Math.max(q.r, 0) + Math.max(q.w, 0)); mn = Math.min(mn, Math.min(q.r, 0) + Math.min(q.w, 0)); }
+    const pad = Math.max((mx - mn) * 0.06, 0.02);
+    layout.xaxis.range = [lo, hi];
+    layout.yaxis.range = [mn - pad, mx + pad]; layout.yaxis.autorange = false;
+    layout.paper_bgcolor = css("--panel");
+    const q = volOnlyShare(ds, lo, hi), mT = k.m ? ` + ${nf(k.m * 100)} bps` : "";
+    Plotly.react(gd, traces, layout, pngConfig(gd, `cvr_ayristirma_${c}_${k.f}_${h}g${k.m ? `_m${Math.round(k.m * 100)}` : ""}`,
+      L(`${c} CVR değişiminin kaynakları · ${k.f} fonlama${mT} · ${wTxt} değişim`, `What drives changes in ${c} CVR · ${k.f} funding${mT} · ${wTxt} change`),
+      `Δln CVR = Δln(${L("faiz farkı", "rate differential")}) − Δln(${L("volatilite", "volatility")})`));
+    bind(gd);
+    $("decNote").textContent = (q.up ? L(
+      `${c}, ${k.f} fonlama: CVR'ın ${wTxt} bazda yükseldiği ${nf(q.up)} günün ${nf(q.vo)} tanesinde (${pct(q.share, 0)}) faiz farkı daralmıştı.`,
+      `${c}, ${k.f} funding: on ${nf(q.vo)} of the ${nf(q.up)} days (${pct(q.share, 0)}) when CVR was up on a ${wTxt} basis, the rate differential had narrowed.`) : "") +
+      (i >= 0 && (v[i].pol || (v[i - h] && v[i - h].pol)) ? L(" Son değişimde BIS politika faizi kullanılmıştır.", " The latest change uses the BIS policy rate.") : "");
+  }
   /* Bir grafikte yakınlaştırma: tarih aralığı bütün sayfada değişir */
   function bind(gd) {
     if (gd.__bound) return;
@@ -301,7 +383,7 @@
         await Plotly.relayout(gd, { "xaxis.range": [lo, hi], "xaxis.autorange": false, "yaxis.range": yRange(gd.__traces, lo, hi, gd.__zero), "yaxis.autorange": false });
       }
     } finally { S.syncing = false; }
-    syncInputs(); renderTables();
+    syncInputs(); renderDecomp(); renderTables();
   }
   function syncInputs() {
     const [lo0, hi0] = fullRange(), [lo, hi] = range();
@@ -628,12 +710,15 @@
   }
 
   // ── Arayüz ────────────────────────────────────────────────────────────
-  function renderAll() { renderHeat(); renderCvrChart(); renderVolChart(); syncInputs(); renderTables(); }
+  function renderAll() { renderHeat(); renderCvrChart(); renderDecomp(); renderVolChart(); syncInputs(); renderTables(); }
   function buildTailTargets() {
     const sel = $("tailTarget"), cur = sel.value || "TRY";
     sel.innerHTML = `<option value="EM8">${L("EM-8 sepeti (eşit ağırlıklı)", "EM-8 basket (equally weighted)")}</option>` +
       allCurs().map((c) => `<option value="${c}">${c}</option>`).join("");
     sel.value = cur;
+    const dt = $("decTarget"), dc = dt.value || "TRY";
+    dt.innerHTML = allCurs().map((c) => `<option value="${c}">${c}</option>`).join("");
+    dt.value = dc;
   }
   function buildChecks() {
     $("curChecks").innerHTML = allCurs().map((c) =>
@@ -683,6 +768,13 @@
     $("dAll").addEventListener("click", () => { S.range = null; applyRange(); });
     let t = null;
     $("days").addEventListener("input", () => { clearTimeout(t); t = setTimeout(renderTables, 250); });
+    $("decTarget").addEventListener("change", renderDecomp);
+    $("decWin").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[role=radio]");
+      if (!b) return;
+      for (const x of $("decWin").querySelectorAll("button")) x.setAttribute("aria-checked", String(x === b));
+      renderDecomp();
+    });
     $("tailTarget").addEventListener("change", renderTail);
     $("tailTh").addEventListener("change", renderTail);
     $("tailView").addEventListener("click", (ev) => {

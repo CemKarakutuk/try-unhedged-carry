@@ -1,5 +1,5 @@
 """CBRT reserve datasets: data/reserves.json, reserves.csv, reserves_daily.csv,
-reserves_metadata.json. Reads data/store/ only (filled by fetch_data.py).
+reserves_metadata.json, and data/kvdb.csv (short-term external debt, for the historical site). Reads data/store/ only (filled by fetch_data.py).
 
 Series offered on the chart (USD billions):
   gross        TP.AB.TOPLAM  weekly, million USD -> / 1e3
@@ -40,7 +40,7 @@ import numpy as np
 import pandas as pd
 
 import store
-from sources import BALANCE_COLS, BY_KEY, FX_COLS, IRFCL_COLS, SWAP_COLS, WEEKLY_COLS
+from sources import BALANCE_COLS, BY_KEY, FX_COLS, IRFCL_COLS, KVDB_COLS, SWAP_COLS, WEEKLY_COLS
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -117,6 +117,25 @@ def foreign_swap_estimate(irfcl: pd.DataFrame, dom_net: pd.Series) -> pd.DataFra
     out["foreign_swap"] = out["total_net_swap"] - out["dom_net_monthend"]      # foreign_swap_est
     out["available_from"] = [d + pd.offsets.MonthBegin(IRFCL_LAG_MONTHS) for d in m.index]
     return out.dropna(subset=["foreign_swap"])
+
+
+KVDB_OUT = {"TP_KVDB19": "st_original_busd", "TP_KALANVADE_K20": "st_remaining_busd", "TP_KALANVADE_K1": "rm_central_bank_busd",
+            "TP_KALANVADE_K4": "rm_general_gov_busd", "TP_KALANVADE_K5": "rm_banks_busd", "TP_KALANVADE_K12": "rm_other_busd"}
+
+
+def write_kvdb() -> int:
+    """data/kvdb.csv: monthly short-term external debt, USD billion, by original maturity and by remaining maturity
+    (debt falling due within 12 months whatever its original maturity). Read by the historical disinflation site.
+    Returns the number of rows written (0 when the store is still empty: nothing is written)."""
+    k = store.read(BY_KEY["kvdb_monthly"].path, KVDB_COLS).dropna(how="all")
+    if k.empty:
+        return 0
+    out = (k[list(KVDB_OUT)] / 1e3).rename(columns=KVDB_OUT)
+    out.index = out.index.strftime("%Y-%m")
+    out = out[~out.index.duplicated(keep="last")]
+    out.index.name = "month"
+    store.write_if_changed(DATA / "kvdb.csv", out.to_csv(float_format="%.6g", lineterminator="\n"))
+    return len(out)
 
 
 def main() -> None:
@@ -267,6 +286,9 @@ def main() -> None:
                                  "formula": "NetABS - ForeignSwap(M*) - DomBuy + DomSell; ForeignSwap = -(II.2+II.3) - DomNet(month-end)"},
         "warnings": warnings,
     }
+    nk = write_kvdb()
+    if nk:
+        print(f"kvdb: {nk} monthly rows -> data/kvdb.csv")
     store.write_json_if_changed(DATA / "reserves_metadata.json", meta, volatile=("generated",),
                                 ensure_ascii=False, indent=1)
     n = series["net"]

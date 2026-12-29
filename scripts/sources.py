@@ -23,6 +23,10 @@ BALANCE_COLS = ["TP_AB_A02", "TP_AB_A10"]
 SWAP_COLS = ["TP_SWAPTEKTAR_TOTALSTOKALIMYONLU", "TP_SWAPTEKTAR_TOTALSTOKSATIMYONLU"]
 IRFCL_COLS = ["TP_DOVVARNC_K14", "TP_DOVVARNC_K23"]
 POLICY_COLS = ["TP_BISPOLFAIZ_TUR"]          # CBRT policy rate as compiled by the BIS, published in EVDS
+# Short-term external debt (monthly, million USD): original maturity total (bie_kvdbs) and remaining maturity
+# (bie_kalanvade: total, central bank, general government, banks, other sectors). Used by the historical
+# disinflation site (historical-carry-trade) through data/kvdb.csv; not shown on this site.
+KVDB_COLS = ["TP_KVDB19", "TP_KALANVADE_K20", "TP_KALANVADE_K1", "TP_KALANVADE_K4", "TP_KALANVADE_K5", "TP_KALANVADE_K12"]
 
 
 def codes(cols):
@@ -138,6 +142,9 @@ DATASETS: list[Dataset] = [
     Dataset("irfcl_monthly", "evds_irfcl_monthly.csv", IRFCL_COLS, "monthly", "CBRT EVDS", evds.PORTAL,
             _evds(IRFCL_COLS, "monthly"), lookback_days=400,
             ranges={c: (-1e7, 1e7) for c in IRFCL_COLS}, unit="million USD (IRFCL template, Section II)"),
+    Dataset("kvdb_monthly", "evds_kvdb_monthly.csv", KVDB_COLS, "monthly", "CBRT EVDS", evds.PORTAL,
+            _evds(KVDB_COLS, "monthly"), backfill_start="2005-01-01", lookback_days=400,
+            ranges={c: (0.0, 1e7) for c in KVDB_COLS}, unit="million USD (short-term external debt statistics)"),
 ]
 BY_KEY = {d.key: d for d in DATASETS}
 
@@ -170,6 +177,9 @@ STATUS_ITEMS = [
     {"id": "swaps", "ds": "swaps_daily", "cols": SWAP_COLS, "freq": "daily", "tol": 7,
      "label_tr": "Yurt içi swap stokları", "label_en": "Domestic swaps",
      "lag_tr": "Ertesi iş günü", "lag_en": "Next business day"},
+    {"id": "kvdb", "ds": "kvdb_monthly", "cols": KVDB_COLS, "freq": "monthly", "tol": 75, "optional": True,
+     "label_tr": "Kısa vadeli dış borç (orijinal ve kalan vade)", "label_en": "Short-term external debt (original and remaining maturity)",
+     "lag_tr": "Ay sonu verisi yaklaşık 7 hafta sonra", "lag_en": "Month-end data released about 7 weeks later"},
     {"id": "irfcl", "ds": "irfcl_monthly", "cols": IRFCL_COLS, "freq": "monthly", "tol": 75,
      "label_tr": "Aylık yurt dışı swap girdileri (IRFCL II.2, II.3)", "label_en": "Monthly foreign swap inputs (IRFCL II.2, II.3)",
      "lag_tr": "Ay sonu verisi izleyen ayın sonuna doğru", "lag_en": "Month-end data released towards the end of the next month"},

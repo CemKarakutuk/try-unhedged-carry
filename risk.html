@@ -147,8 +147,31 @@
     </p>
   </section>
 
+  <section class="block" id="ayristirma">
+    <h2><span class="num">3</span><span data-lang="tr">CVR değişiminin kaynakları</span><span data-lang="en">What drives changes in CVR</span></h2>
+    <div class="tail-head">
+      <label class="ctl"><span class="ctl-label"><span data-lang="tr">Yatırılan para birimi</span><span data-lang="en">Target currency</span></span>
+        <select id="decTarget"></select></label>
+      <div class="ctl">
+        <span class="ctl-label"><span data-lang="tr">Karşılaştırma</span><span data-lang="en">Change over</span></span>
+        <div class="seg" role="radiogroup" aria-label="Karşılaştırma" id="decWin">
+          <button type="button" role="radio" data-c="21" aria-checked="false"><span data-lang="tr">1 ay</span><span data-lang="en">1M</span></button>
+          <button type="button" role="radio" data-c="63" aria-checked="true"><span data-lang="tr">3 ay</span><span data-lang="en">3M</span></button>
+          <button type="button" role="radio" data-c="252" aria-checked="false"><span data-lang="tr">1 yıl</span><span data-lang="en">1Y</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="stats"><div class="kpis" id="decKpis"></div></div>
+    <div class="chart-box"><div id="decChart" class="chart chart-risk" role="img" aria-label="CVR değişiminin kaynakları"></div></div>
+    <p class="chart-note" id="decNote"></p>
+    <p class="chart-note">
+      <span data-lang="tr">Δln CVR = Δln(faiz farkı) − Δln(kur volatilitesi). Volatilite düşerse katkısı pozitiftir. Yalnızca dönemin başında ve sonunda faiz farkı pozitifse hesaplanır; sıfıra yakın faiz farklarında logaritmik değişim çok büyür. Değerler logaritmik değişimdir: +0,10 yaklaşık %10,5 artış demektir. Sarı dönemlerde faiz farkı daralırken CVR yükselmiştir; artış bütünüyle volatilite düşüşünden gelir.</span>
+      <span data-lang="en">Δln CVR = Δln(rate differential) − Δln(FX volatility). A fall in volatility contributes positively. Computed only when the rate differential is positive at both the start and the end of the window; log changes become very large when the differential is near zero. Values are log changes: +0.10 is a rise of about 10.5%. In the yellow periods CVR rose while the rate differential narrowed, so the rise came entirely from lower volatility.</span>
+    </p>
+  </section>
+
   <section class="block" id="vol">
-    <h2><span class="num">3</span><span id="volTitle">Kur volatilitesi</span></h2>
+    <h2><span class="num">4</span><span id="volTitle">Kur volatilitesi</span></h2>
     <div class="chart-box">
       <div class="seg seg-sm chart-mode" role="radiogroup" aria-label="Volatilite penceresi" id="winSeg">
         <button type="button" role="radio" data-c="21" aria-checked="false"><span data-lang="tr">1 ay</span><span data-lang="en">1M</span></button>
@@ -164,13 +187,13 @@
   </section>
 
   <section class="block" id="basabas">
-    <h2><span class="num">4</span><span data-lang="tr">Breakeven değer kaybı</span><span data-lang="en">Breakeven depreciation</span></h2>
+    <h2><span class="num">5</span><span data-lang="tr">Breakeven değer kaybı</span><span data-lang="en">Breakeven depreciation</span></h2>
     <div class="scroll"><table class="risk-table" id="beTable"></table></div>
     <p class="chart-note" id="beNote"></p>
   </section>
 
   <section class="block" id="kuyruk">
-    <h2><span class="num">5</span><span data-lang="tr">Getiri dağılımı ve kuyruk riski</span><span data-lang="en">Return distribution and tail risk</span></h2>
+    <h2><span class="num">6</span><span data-lang="tr">Getiri dağılımı ve kuyruk riski</span><span data-lang="en">Return distribution and tail risk</span></h2>
     <div class="tail-head">
       <div class="ctl">
         <span class="ctl-label"><span data-lang="tr">Görünüm</span><span data-lang="en">View</span></span>
@@ -217,6 +240,6 @@
   </div>
 </footer>
 
-<script src="assets/js/risk.js?v=3"></script>
+<script src="assets/js/risk.js?v=4"></script>
 </body>
 </html>

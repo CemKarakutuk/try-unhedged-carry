@@ -440,3 +440,16 @@ def test_rbi_fetch_month_and_title_check(monkeypatch):
     pages["64063"] = release("November 26, 2026", "5.74")                  # body date differs from title
     with pytest.raises(http.ProviderError, match="title says"):
         rbi.fetch(pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-30"))
+
+
+def test_cop_usd_cross_does_not_move_with_eurusd(em_sandbox):
+    """USD/COP on the page is the TRM in force, also when Colombia is closed and the euro moves."""
+    import update_em as E
+    js, _, _, errors = E.build()
+    assert not errors
+    trm = E.trm_by_trade_date(E.read_raw("cop_trm.csv", ["trm"])["trm"])
+    days = pd.to_datetime(js["dates"])
+    want = E.carried(trm, days).values
+    got = np.array(js["cur"]["COP"]["fx"], float) / np.array(js["funding"]["USD"]["fx"], float)
+    ok = ~np.isnan(want) & ~np.isnan(got)
+    assert ok.sum() > 1500 and np.allclose(got[ok], want[ok], rtol=1e-6)

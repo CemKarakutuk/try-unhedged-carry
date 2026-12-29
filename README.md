@@ -7,7 +7,7 @@ Live site: [cemkarakutuk.github.io/try-unhedged-carry](https://cemkarakutuk.gith
 | --- | --- |
 | **TRY carry trade** (`index.html`) | Borrow overnight in USD, EUR, GBP or JPY, earn TLREF, convert back after n days. Optional CBRT reserves, CBRT policy rate and event lines. |
 | **EM return comparison** (`em.html`) | The same position for TRY and nine EM currencies (BRL, COP, CZK, HUF, IDR, INR, MXN, PLN, ZAR). |
-| **Risk** (`risk.html`) | Carry-to-volatility heatmap, FX volatility, breakeven depreciation, and 95% VaR, expected shortfall and worst intra-term P/L (MAE) for any currency or the equally weighted EM-8 basket. |
+| **Risk** (`risk.html`) | Carry-to-volatility heatmap, decomposition of CVR changes into rate-differential and volatility contributions, FX volatility, breakeven depreciation, and 95% VaR, expected shortfall and worst intra-term P/L (MAE) for any currency or the equally weighted EM-8 basket. |
 
 Companion site: [TRY Deposit Returns & Dollarization Analytics](https://cemkarakutuk.github.io/try-deposit-analytics/).
 

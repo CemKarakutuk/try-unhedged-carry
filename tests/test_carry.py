@@ -11,6 +11,7 @@ import json
 import math
 from datetime import date
 
+import pandas as pd
 import pytest
 
 from conftest import ROOT
@@ -54,10 +55,15 @@ def annualize(r, n):
     return None if (r is None or n <= 0 or 1 + r <= 0) else (1 + r) ** (365 / n) - 1
 
 
-def test_pipeline_reproduces_committed_dataset(sandbox):
+def test_pipeline_reproduces_committed_dataset(sandbox, monkeypatch):
+    import tlref_gaps
     import update_data
     committed_json = json.loads((sandbox / "dataset.json").read_text(encoding="utf-8"))
     committed_csv = (sandbox / "dataset.csv").read_text(encoding="utf-8")
+    pub = dict(zip(committed_json["dates"], committed_json["tl"]["pub"]))
+    if all(pub.get(d) is None for d in tlref_gaps.BIST):
+        # committed before the BIST gap fill: it must still be reproduced exactly without the fill
+        monkeypatch.setattr(tlref_gaps, "BIST", {})
     (sandbox / "dataset.json").unlink()
     (sandbox / "dataset.csv").unlink()
     update_data.main()
@@ -131,3 +137,12 @@ def test_negative_rates_and_jpy_denomination_preserved():
     i0 = DATES.index(eur["start"])
     f0, f1 = fidx(eur, 0), fidx(eur, 25)
     assert f0[i0 + 30] < 1 and f1[i0 + 30] < 1
+
+
+def test_tlref_gaps_fill_only_empty_days_inside_the_range():
+    import tlref_gaps
+    s = pd.Series([1.0, 2.0, 3.0], index=pd.to_datetime(["2022-09-30", "2022-10-10", "2022-10-12"]))
+    out = tlref_gaps.fill(s)
+    assert out["2022-09-30"] == 1.0                              # an EVDS value always wins
+    assert out["2022-10-11"] == tlref_gaps.BIST["2022-10-11"]
+    assert len(out) == 4 and out.index.is_monotonic_increasing   # nothing added outside the range

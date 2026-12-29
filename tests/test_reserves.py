@@ -248,3 +248,21 @@ def test_status_distinguishes_lags():
     assert fetch_data._age(pd.Timestamp("2026-11-27"), today, "daily") == 1
     assert fetch_data._age(pd.Timestamp("2026-12-01"), today, "daily") == 0   # FX dated ahead
     assert fetch_data._age(pd.Timestamp("2026-11-13"), today, "weekly") == 17  # within 21-day tolerance
+
+
+# ── Short-term external debt for the historical site (data/kvdb.csv) ─────────
+def test_kvdb_csv_units_and_empty_store(sandbox):
+    assert update_reserves.write_kvdb() == 0                      # empty store: nothing written
+    assert not (sandbox / "kvdb.csv").exists()
+    idx = pd.to_datetime(["2026-08-01", "2026-09-01"])
+    store.write_frame(BY_KEY["kvdb_monthly"].path, pd.DataFrame(
+        {"TP_KVDB19": [170500.0, 173100.0], "TP_KALANVADE_K20": [238000.0, 240221.0], "TP_KALANVADE_K1": [23000.0, 23213.0],
+         "TP_KALANVADE_K4": [11500.0, 11847.0], "TP_KALANVADE_K5": [110000.0, 111621.0], "TP_KALANVADE_K12": [93500.0, 93540.0]},
+        index=pd.DatetimeIndex(idx, name="date")))
+    assert update_reserves.write_kvdb() == 2
+    k = pd.read_csv(sandbox / "kvdb.csv", index_col=0)
+    assert list(k.index) == ["2026-08", "2026-09"]
+    assert k.loc["2026-09", "st_remaining_busd"] == 240.221          # TCMB Table 5, September 2026
+    assert k.loc["2026-09", "st_original_busd"] == 173.1
+    parts = k.loc["2026-09", ["rm_central_bank_busd", "rm_general_gov_busd", "rm_banks_busd", "rm_other_busd"]].sum()
+    assert parts == pytest.approx(k.loc["2026-09", "st_remaining_busd"], abs=1e-3)
