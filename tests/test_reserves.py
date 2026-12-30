@@ -252,6 +252,8 @@ def test_status_distinguishes_lags():
 
 # ── Short-term external debt for the historical site (data/kvdb.csv) ─────────
 def test_kvdb_csv_units_and_empty_store(sandbox):
+    BY_KEY["kvdb_monthly"].path.unlink(missing_ok=True)           # the live store may already hold data
+    (sandbox / "kvdb.csv").unlink(missing_ok=True)
     assert update_reserves.write_kvdb() == 0                      # empty store: nothing written
     assert not (sandbox / "kvdb.csv").exists()
     idx = pd.to_datetime(["2026-08-01", "2026-09-01"])
