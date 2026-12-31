@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T11:37:35Z",
+ "generated": "2026-12-31T14:44:22Z",
  "methodologyVersion": "2.0.0",
  "unit": "USD billion",
  "sources": {
@@ -9,8 +9,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-18",
-   "count": 416
+   "lastObs": "2026-12-25",
+   "count": 417
   },
   "TP.AB.C1": {
    "description": "Gold reserves",
@@ -18,8 +18,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-18",
-   "count": 416
+   "lastObs": "2026-12-25",
+   "count": 417
   },
   "TP.AB.C2": {
    "description": "Foreign currency reserves",
@@ -27,8 +27,8 @@
    "frequency": "weekly",
    "conversion": "/ 1,000",
    "firstObs": "2019-01-04",
-   "lastObs": "2026-12-18",
-   "count": 416
+   "lastObs": "2026-12-25",
+   "count": 417
   },
   "TP.AB.N06": {
    "description": "2A Net international reserves (1+2+3), Stand-By definition",
