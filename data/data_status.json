@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T20:00:07Z",
+ "generated": "2026-12-31T01:20:49Z",
  "schema": 1,
  "sources": [
   {
@@ -21,7 +21,7 @@
    "lastAttempt": "2026-12-30T19:59:55Z",
    "lastSuccess": "2026-12-30T19:59:55Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -43,7 +43,7 @@
    "lastAttempt": "2026-12-30T19:59:57Z",
    "lastSuccess": "2026-12-30T19:59:57Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -65,7 +65,7 @@
    "lastAttempt": "2026-12-30T19:59:58Z",
    "lastSuccess": "2026-12-30T19:59:58Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -84,11 +84,11 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-24",
    "count": 2018,
-   "lastAttempt": "2026-12-30T19:59:58Z",
-   "lastSuccess": "2026-12-30T19:59:58Z",
+   "lastAttempt": "2026-12-31T01:20:41Z",
+   "lastSuccess": "2026-12-31T01:20:41Z",
    "message": "",
-   "ageDays": 4,
-   "status": "current"
+   "ageDays": 5,
+   "status": "stale"
   },
   {
    "id": "TONA",
@@ -109,7 +109,7 @@
    "lastAttempt": "2026-12-30T19:59:59Z",
    "lastSuccess": "2026-12-30T19:59:59Z",
    "message": "",
-   "ageDays": 2,
+   "ageDays": 3,
    "status": "current"
   },
   {
@@ -223,7 +223,7 @@
    "lastAttempt": "2026-12-30T20:00:00Z",
    "lastSuccess": "2026-12-30T20:00:00Z",
    "message": "",
-   "ageDays": 43,
+   "ageDays": 44,
    "status": "stale"
   },
   {
@@ -246,7 +246,7 @@
    "lastAttempt": "2026-12-30T20:00:02Z",
    "lastSuccess": "2026-12-30T20:00:02Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -271,7 +271,7 @@
    "lastAttempt": "2026-12-30T20:00:01Z",
    "lastSuccess": "2026-12-30T20:00:01Z",
    "message": "",
-   "ageDays": 12,
+   "ageDays": 13,
    "status": "current"
   },
   {
@@ -294,7 +294,7 @@
    "lastAttempt": "2026-12-30T20:00:03Z",
    "lastSuccess": "2026-12-30T20:00:03Z",
    "message": "",
-   "ageDays": 0,
+   "ageDays": 1,
    "status": "current"
   },
   {
@@ -321,7 +321,7 @@
    "lastAttempt": "2026-12-30T20:00:05Z",
    "lastSuccess": "2026-12-30T20:00:05Z",
    "message": "",
-   "ageDays": 60,
+   "ageDays": 61,
    "status": "current"
   },
   {
@@ -344,7 +344,7 @@
    "lastAttempt": "2026-12-30T20:00:05Z",
    "lastSuccess": "2026-12-30T20:00:05Z",
    "message": "",
-   "ageDays": 30,
+   "ageDays": 31,
    "status": "current"
   }
  ]
