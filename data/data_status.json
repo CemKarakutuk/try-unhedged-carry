@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T17:23:07Z",
+ "generated": "2027-01-01T01:41:32Z",
  "schema": 1,
  "sources": [
   {
@@ -21,7 +21,7 @@
    "lastAttempt": "2026-12-31T17:22:52Z",
    "lastSuccess": "2026-12-31T17:22:52Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -40,11 +40,11 @@
    "firstObs": "2019-01-02",
    "lastObs": "2026-12-30",
    "count": 1996,
-   "lastAttempt": "2026-12-31T17:22:54Z",
+   "lastAttempt": "2027-01-01T01:41:20Z",
    "lastSuccess": "2026-12-31T17:22:54Z",
-   "message": "",
-   "ageDays": 1,
-   "status": "current"
+   "message": "NY Fed: no SOFR observations in response",
+   "ageDays": 2,
+   "status": "unavailable"
   },
   {
    "id": "€STR",
@@ -65,7 +65,7 @@
    "lastAttempt": "2026-12-31T17:22:54Z",
    "lastSuccess": "2026-12-31T17:22:54Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -87,7 +87,7 @@
    "lastAttempt": "2026-12-31T17:22:57Z",
    "lastSuccess": "2026-12-31T17:22:57Z",
    "message": "",
-   "ageDays": 2,
+   "ageDays": 3,
    "status": "current"
   },
   {
@@ -109,7 +109,7 @@
    "lastAttempt": "2026-12-31T17:22:57Z",
    "lastSuccess": "2026-12-31T17:22:57Z",
    "message": "",
-   "ageDays": 3,
+   "ageDays": 4,
    "status": "current"
   },
   {
@@ -223,7 +223,7 @@
    "lastAttempt": "2026-12-31T17:23:00Z",
    "lastSuccess": "2026-12-31T17:23:00Z",
    "message": "",
-   "ageDays": 44,
+   "ageDays": 45,
    "status": "stale"
   },
   {
@@ -246,7 +246,7 @@
    "lastAttempt": "2026-12-31T17:23:02Z",
    "lastSuccess": "2026-12-31T17:23:02Z",
    "message": "",
-   "ageDays": 1,
+   "ageDays": 2,
    "status": "current"
   },
   {
@@ -271,7 +271,7 @@
    "lastAttempt": "2026-12-31T17:23:01Z",
    "lastSuccess": "2026-12-31T17:23:01Z",
    "message": "",
-   "ageDays": 6,
+   "ageDays": 7,
    "status": "current"
   },
   {
@@ -294,7 +294,7 @@
    "lastAttempt": "2026-12-31T17:23:03Z",
    "lastSuccess": "2026-12-31T17:23:03Z",
    "message": "",
-   "ageDays": 0,
+   "ageDays": 1,
    "status": "current"
   },
   {
@@ -321,7 +321,7 @@
    "lastAttempt": "2026-12-31T17:23:06Z",
    "lastSuccess": "2026-12-31T17:23:06Z",
    "message": "",
-   "ageDays": 61,
+   "ageDays": 62,
    "status": "current"
   },
   {
@@ -344,7 +344,7 @@
    "lastAttempt": "2026-12-31T17:23:04Z",
    "lastSuccess": "2026-12-31T17:23:04Z",
    "message": "",
-   "ageDays": 31,
+   "ageDays": 32,
    "status": "current"
   }
  ]
