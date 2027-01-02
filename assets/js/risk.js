@@ -590,7 +590,7 @@
       if (rows.length < 20) continue;
       if (o0 == null || rows[0].i < o0) o0 = rows[0].i;
       if (o1 == null || rows[rows.length - 1].i > o1) o1 = rows[rows.length - 1].i;
-      const v = rows.map(val).sort((a, b) => a - b), n = v.length;
+      const v = rows.map(val).sort((a, b) => a - b), n = v.length, med = median(v);
       xlo = Math.min(xlo, qtl(v, 0.005)); xhi = Math.max(xhi, qtl(v, ann && k.days < 365 ? 0.95 : 0.995));
       const below = (t) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (v[m] < t) a = m + 1; else b = m; } return a / n; };
       const isB = c === "EM8", label = isB ? L("EM-8 sepeti", "EM-8 basket") : c;
@@ -598,7 +598,7 @@
         line: { color: isB ? css("--ink") : COLOR[c], width: c === "TRY" ? 2.6 : isB ? 2.2 : 1.6, shape: "hv", dash: isB ? "dash" : "solid" },
         hovertemplate: L(`${label}<br>getirisi ≤ %%{x:.1f} olan pozisyonlar: %%{y:.0f}<extra></extra>`, `${label}: %{y:.0f}% of trades ≤ %{x:.1f}%<extra></extra>`) });
       h += `<tr><td>${isB ? label : `<span class="swatch" style="background:${COLOR[c]}"></span> ${flag(c)}${c}`}</td><td>${nf(n)}</td>` +
-        `<td class="${below(0) > 0.5 ? "neg" : ""}">${pct(below(0), 0)}</td><td>${pct(below(TH), 0)}</td><td class="${cls(v[n >> 1])}">${pct(v[n >> 1])}</td></tr>`;
+        `<td class="${below(0) > 0.5 ? "neg" : ""}">${pct(below(0), 0)}</td><td>${pct(below(TH), 0)}</td><td class="${cls(med)}">${pct(med)}</td></tr>`;
     }
     $("ecdfTable").innerHTML = h + "</tbody>";
     if (!traces.length) return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış pozisyon yok.", "Not enough completed trades for this range and holding period."));
@@ -646,7 +646,7 @@
     const varq = rs[kq - 1], es = rs.slice(0, kq).reduce((a, b) => a + b, 0) / kq;
     let w = rows[0];
     for (const p of rows) if (p.mae < w.mae) w = p;
-    const maes = rows.map((p) => p.mae).sort((a, b) => a - b), medMae = maes[maes.length >> 1];
+    const medMae = median(rows.map((p) => p.mae));
     const hurtWinners = rows.filter((p) => p.r > 0 && p.mae < 0).length / Math.max(1, rows.filter((p) => p.r > 0).length);
     const annTxt = ann ? L(" · yıllıklandırılmış", " · annualised") : "";
     const tile = (lab, v, sub) => `<div class="kpi"><span class="kpi-l">${lab}</span><b class="kpi-v${v < 0 ? " neg" : v > 0 ? " pos" : ""}">${pct(v)}</b><span class="kpi-s">${sub}</span></div>`;
